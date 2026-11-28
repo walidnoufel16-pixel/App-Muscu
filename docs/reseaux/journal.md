@@ -26,3 +26,4 @@ Réseaux : TT = TikTok, IG = Instagram, YT = YouTube Shorts.
 Dates prévues dans les packs : à corriger si une publication a été décalée ou annulée.
 | Lun. 23 nov. | Carrousel « La science dit » · Noter ses séances, ça sert vraiment ? | S4 | TT (photo) | 649 vues, 1,7 image vue sur 6, aucune réaction ; masqué le 25 nov. |
 | Mer. 25 nov. 14 h 17 | Carrousel sondage · Tu suis comment tes séances ? (4 images) | S4 | TT (photo), IG | TT : 686 vues, 7 j'aime, 3 enreg., 0 comm., 1,8 / 4 images, ~6,6 s par vue ; meilleur contenu « suivi » à ce jour |
+| Ven. 27 nov. 17 h 16 | Vidéo · Tu penses déjà à ton repas d'après séance ? (femme au soulevé de terre, 19,6 s) | — | TT | 616 vues, 1,8 s de visionnage moyen, 0,15 % en entier, 2 j'aime, 1 partage, 0 comm., 0 follower |
