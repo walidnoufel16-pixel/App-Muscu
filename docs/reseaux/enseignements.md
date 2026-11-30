@@ -56,8 +56,10 @@ avec la date et la source (fichier de stats). Rayer ou supprimer ce qui est cont
     le conseil et le texte de la question rester l'élément principal. Pas de couverture fixe au début.
 
 15. Depuis le 23 nov. (décision de Walid) : la comm sert à **ramener des testeurs** et parle du **suivi des séances**
-    (dernière fois, records, progression), plus du coaching ni de la création de séance. Chaque pack contient
-    un appel aux testeurs (« Commente TEST ») et chaque lien envoyé porte une étiquette `?src=`.
+    (dernière fois, records, progression), plus du coaching ni de la création de séance. Plus de « Commente TEST »
+    (décision du 30 nov. : 0 commentaire sur le carrousel du 29 nov., 2,1 images vues sur 4, l'appel était en image 4) :
+    une question simple, qui se répond en un mot, dès l'image 2 et dans la légende, plus un commentaire épinglé par nous
+    pour lancer les échanges. L'app n'apparaît qu'en une ligne sur la dernière image. Chaque lien envoyé porte une étiquette `?src=`.
 
 - Captures de l'app : TikTok compresse les images et efface les gris très pâles (les barres grises de Progrès, #ECECEF
   sur blanc, ont disparu sur l'épinglée du 25 nov.). Foncer les gris pâles (vers #C4C4C8) avant de publier, et vérifier
@@ -69,4 +71,4 @@ avec la date et la source (fichier de stats). Rayer ou supprimer ce qui est cont
 - Instagram : taux d'abandon par Reel, enregistrements, partages.
 - YouTube : vues et j'aime par Short.
 - App : arrivées par source dans Admin › Mesure, chemin choisi « noter », premières séances notées.
-- Nombre de commentaires « TEST » et de liens envoyés en message privé.
+- Nombre de commentaires et de liens envoyés en message privé.
