@@ -1,5 +1,5 @@
 /* Modes Suivi et Guidé (lib/logic/mode.ts, docs/produit/mode-suivi/cahier-des-charges.md). */
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { derniereFois, modeDe, modeDuLien, parMode, prochaineSeance, quandRelatif, seancesSuivies } from "@/lib/logic/mode";
 import { ctxLibre, journal } from "@/lib/logic/core";
 import type { Etat, Journal } from "@/lib/logic/types";
@@ -54,6 +54,9 @@ describe("l'accueil du mode Suivi", () => {
 });
 
 describe("la séance en mode Suivi (décision du 26 novembre)", () => {
+  /* date figée : sinon la séance du 20 nov. devient une « reprise après pause » (−10 %) au fil des jours */
+  beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-11-23T09:00")); });
+  afterEach(() => { vi.useRealTimers(); });
   const prev = (series: [number, number][]): Journal => ({ ex: "sq", done: true, feel: null, ts: 1, series: series.map(([v, reps]) => ({ v, reps, ok: true })) });
   const H = [ligne("2026-11-20", "L|0", { sq: [0, 0, 80, 10, 4] })];
   const LOG = { "L|0|a0": { ...prev([[80, 10], [80, 10], [80, 10], [80, 10]]), ts: Date.parse("2026-11-20T18:00") } };
