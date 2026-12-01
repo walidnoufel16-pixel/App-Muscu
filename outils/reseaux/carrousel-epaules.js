@@ -12,9 +12,9 @@ const nb = (t = "") => t.replace(/ ([?!:;%»])/g, "&nbsp;$1").replace(/« /g, "�
 const img = (f) => `data:image/${f.endsWith(".png") ? "png" : "jpeg"};base64,${b64(f)}`;
 
 const EX = [
-  { n: "1", nom: "Développé Arnold", p: "Un développé avec rotation des poignets. Pour l'avant de l'épaule.", cap: process.env.CAPTURE_1 },
-  { n: "2", nom: "Élévations latérales", p: "Le côté de l'épaule&nbsp;: c'est lui qui élargit ta carrure.", cap: process.env.CAPTURE_2 },
-  { n: "3", nom: "Oiseau haltères", p: "L'arrière de l'épaule, souvent oublié.", cap: process.env.CAPTURE_3,
+  { n: "1", nom: "Développé Arnold", p: "Un développé avec rotation des poignets. Pour l'avant de l'épaule.", cap: process.env.CAPTURE_1 || `${O}/sources/capture-1.png` },
+  { n: "2", nom: "Élévations latérales", p: "Le côté de l'épaule&nbsp;: c'est lui qui élargit ta carrure.", cap: process.env.CAPTURE_2 || `${O}/sources/capture-2.png` },
+  { n: "3", nom: "Oiseau haltères", p: "L'arrière de l'épaule, souvent oublié.", cap: process.env.CAPTURE_3 || `${O}/sources/capture-3.png`,
     fin: "Pas de code de triche&nbsp;: note tes charges et monte petit à petit.", q: "Tu es plutôt Jason 1 ou Jason 2&nbsp;? 👇" },
 ];
 

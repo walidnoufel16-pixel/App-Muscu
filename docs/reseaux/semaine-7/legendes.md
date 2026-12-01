@@ -2,7 +2,7 @@
 
 ## Carrousel · Comment passer de ça… à ça (épaules aux haltères)
 Dossier : `carrousel-epaules/` (4 images 1080×1350, sombres). Script : `outils/reseaux/carrousel-epaules.js`
-(`CAPTURE_1`, `CAPTURE_2`, `CAPTURE_3` : fiches Développé Arnold, Élévations latérales, Oiseau haltères).
+(captures des fiches découpées sans « Ton historique » : `sources/capture-1.png` à `capture-3.png`).
 Couverture : deux images de Jason (GTA 6) fournies par Walid, ton humour. Si la publication est retirée pour droits, ne pas la reposter telle quelle.
 
 **Légende (TikTok et Instagram)**
