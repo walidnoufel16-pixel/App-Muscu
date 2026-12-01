@@ -29,7 +29,7 @@ em{font-style:normal;color:#2dd4bf}
 .pseudo{position:absolute;left:80px;bottom:78px;font-size:32px;color:#71717a;font-weight:500}
 h1{font-size:92px;line-height:1.02;font-weight:800;letter-spacing:-3px}
 .duo{display:flex;gap:28px;margin-top:44px}
-.duo figure{flex:1;height:690px;border-radius:32px;overflow:hidden;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.duo figure{flex:1;height:620px;border-radius:32px;overflow:hidden;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .duo img{width:100%;height:100%;object-fit:cover}
 .duo figcaption{position:absolute;left:20px;top:20px;font-size:32px;font-weight:800;background:rgba(10,10,12,.8);padding:8px 22px;border-radius:999px}
 .s{margin-top:36px;font-size:50px;color:#2dd4bf;font-weight:700}
@@ -53,7 +53,7 @@ const capture = (x, h) => x.cap
   const pages = [];
   // 1 · Couverture
   pages.push(`<div style="position:absolute;left:80px;right:80px;top:170px">
-    <h1>Tes épaules&nbsp;:<br>de ça… à&nbsp;<em>ça</em>&nbsp;👀</h1>
+    <h1>Tes épaules&nbsp;:<br>de ça… à&nbsp;<em>ça</em>&nbsp;👀</h1><p style="margin-top:18px;font-size:54px;font-weight:700;color:#d4d4d8">juste avec des haltères</p>
     <div class="duo">
       <figure><img src="${img(`${O}/sources/jason-avant.jpg`)}" style="object-position:50% 60%"><figcaption>Avant</figcaption></figure>
       <figure><img src="${img(`${O}/sources/jason-apres-sans-fleche.jpg`)}" style="object-position:50% 0%"><figcaption>Après</figcaption></figure>
@@ -64,7 +64,7 @@ const capture = (x, h) => x.cap
   EX.forEach((x, i) => {
     const dernier = i === EX.length - 1;
     pages.push(`<div style="position:absolute;left:80px;right:80px;top:180px;bottom:${dernier ? 150 : 140}px;display:flex;flex-direction:column">
-      <div class="num">Exercice ${x.n}/3 · haltères</div>
+      <div class="num">Exercice ${x.n}/3</div>
       <h2>${nb(x.nom)}</h2>
       <p class="p">${nb(x.p)}</p>
       ${capture(x, dernier ? 540 : 700)}
