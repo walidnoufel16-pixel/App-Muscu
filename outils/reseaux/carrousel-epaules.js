@@ -53,10 +53,10 @@ const capture = (x, h) => x.cap
   const pages = [];
   // 1 · Couverture
   pages.push(`<div style="position:absolute;left:80px;right:80px;top:170px">
-    <h1>Comment passer de ça… à <em>ça</em> 👀</h1>
+    <h1>Tes épaules&nbsp;:<br>de ça… à&nbsp;<em>ça</em>&nbsp;👀</h1>
     <div class="duo">
-      <figure><img src="${img(`${O}/sources/jason-avant-epaules.jpg`)}" style="object-position:50% 60%"><figcaption>Avant</figcaption></figure>
-      <figure><img src="${img(`${O}/sources/jason-apres-epaules.jpg`)}" style="object-position:50% 0%"><figcaption>Après</figcaption></figure>
+      <figure><img src="${img(`${O}/sources/jason-avant.jpg`)}" style="object-position:50% 60%"><figcaption>Avant</figcaption></figure>
+      <figure><img src="${img(`${O}/sources/jason-apres-sans-fleche.jpg`)}" style="object-position:50% 0%"><figcaption>Après</figcaption></figure>
     </div>
     <p class="s">Version réaliste, sans code de triche</p>
   </div><div class="pseudo">@oxafit.app</div><div class="glisse">Glisse →</div>`);
