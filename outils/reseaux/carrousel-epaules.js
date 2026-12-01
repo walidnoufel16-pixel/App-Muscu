@@ -55,8 +55,8 @@ const capture = (x, h) => x.cap
   pages.push(`<div style="position:absolute;left:80px;right:80px;top:170px">
     <h1>Comment passer de ça… à <em>ça</em> 👀</h1>
     <div class="duo">
-      <figure><img src="${img(`${O}/sources/jason-avant.jpg`)}" style="object-position:50% 100%"><figcaption>Avant</figcaption></figure>
-      <figure><img src="${img(`${O}/sources/jason-apres.jpg`)}" style="object-position:50% 0%"><figcaption>Après</figcaption></figure>
+      <figure><img src="${img(`${O}/sources/jason-avant.jpg`)}" style="object-position:50% 60%"><figcaption>Avant</figcaption></figure>
+      <figure><img src="${img(`${O}/sources/jason-apres-epaules.jpg`)}" style="object-position:50% 0%"><figcaption>Après</figcaption></figure>
     </div>
     <p class="s">Version réaliste, sans code de triche</p>
   </div><div class="pseudo">@oxafit.app</div><div class="glisse">Glisse →</div>`);
