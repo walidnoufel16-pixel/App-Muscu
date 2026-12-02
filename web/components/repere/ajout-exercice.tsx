@@ -6,7 +6,7 @@
    Mode Suivi : sur le corps, on touche un ou plusieurs muscles ; leurs exercices apparaissent dessous,
    rangés par muscle puis par rôle (Base, Complément, Isolation, avec une ligne d'explication). */
 import { tr } from "@/lib/i18n";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
@@ -15,7 +15,7 @@ import { exosParMuscle } from "./bibliotheque-muscles";
 import { SchemaCorps } from "./schema-corps";
 import { LigneExercice } from "./ligne-exercice";
 import { HandPointingIcon } from "@phosphor-icons/react";
-import { PAT2MUSC } from "@/lib/data/referentiels";
+import { MUSC, PAT2MUSC } from "@/lib/data/referentiels";
 import { enSuivi } from "@/lib/logic/mode";
 import { tactile } from "@/lib/repos";
 import { FiltreMateriel, MaterielRepliable } from "./filtre-materiel";
@@ -49,6 +49,26 @@ export function FeuilleAjout({
   const [zone, setZone] = useState<{ z: string; p: string | null } | null>(null);
   const [q, setQ] = useState("");
   const [n, setN] = useState(0);
+  /* la liste reprend les muscles touchés sur le corps (en Suivi : ceux cochés ; sinon le muscle touché),
+     comme les exercices sous le corps ; « Tout afficher » l'élargit */
+  const [tous, setTous] = useState(false);
+  const mListe = suivi ? m : zone?.p && PAT2MUSC[zone.p] ? [PAT2MUSC[zone.p]] : [];
+  const cleListe = mListe.join();
+  const cleSel = sel.join();
+  const garder = useMemo(
+    () => (cleListe && !tous ? new Set(exosParMuscle(cleListe.split(","), cleSel ? cleSel.split(",") : []).flatMap((x) => x.l)) : undefined),
+    [cleListe, tous, cleSel],
+  );
+  const filtre = cleListe ? (
+    <div className="flex items-center gap-2 rounded-2xl bg-plate-soft px-3.5 py-2.5 text-[13.5px]">
+      <span className="min-w-0 flex-1 truncate">
+        {tous ? tr("Tous les muscles") : <>{tr("Muscles touchés :")} <b className="font-semibold">{mListe.map((k) => MUSC.find((g) => g.k === k)?.n ?? k).join(", ")}</b></>}
+      </span>
+      <button onClick={() => { tactile(5); setTous(!tous); }} className="shrink-0 font-semibold text-plate-ink dark:text-plate">
+        {tous ? tr("Filtrer") : tr("Tout afficher")}
+      </button>
+    </div>
+  ) : undefined;
   const ajouter = (id: string) => {
     onAjouter(id);
     toast.success(tr("Ajouté : {a}", { a: EX[id]?.n || id }), { duration: 1400 });
@@ -72,7 +92,7 @@ export function FeuilleAjout({
             ? <CorpsMuscles sel={sel} m={m} setM={setM} pris={pris} onAjouter={ajouter} onFiche={onFiche} materiel={<MaterielRepliable sel={sel} declare={selDeclare(A)} onChange={setSel} />} />
             : vue === "corps"
             ? <Bibliotheque sel={sel} zone={zone} setZone={setZone} pris={pris} onAjouter={ajouter} onFiche={onFiche} />
-            : <>{suivi && <MaterielRepliable sel={sel} declare={selDeclare(A)} onChange={setSel} />}<ListeRecherche sel={sel} q={q} setQ={setQ} pris={pris} onAjouter={ajouter} onFiche={onFiche} /></>}
+            : <>{suivi && <MaterielRepliable sel={sel} declare={selDeclare(A)} onChange={setSel} />}<ListeRecherche sel={sel} q={q} setQ={setQ} pris={pris} onAjouter={ajouter} onFiche={onFiche} garder={garder} filtre={filtre} /></>}
         </div>
       </DrawerContent>
     </Drawer>

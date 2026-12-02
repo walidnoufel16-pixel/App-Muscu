@@ -143,6 +143,17 @@ const avecSeances = (A) => ({
   ok(await feuille.locator("section[aria-label] h3").count() === 2, "plusieurs muscles : les exercices de chacun, dessous");
   await cap(pg, "3a-feuille-muscles");
   if (process.env.CAPTURES) { await feuille.locator('section[aria-label="Pectoraux"]').scrollIntoViewIfNeeded(); await cap(pg, "3a2-feuille-exercices"); }
+  /* la liste d'exercices reprend les muscles touchés sur le corps ; « Tout afficher » l'élargit */
+  await feuille.getByRole("tab", { name: "Liste d'exercices" }).click();
+  await feuille.getByText("Muscles touchés :").waitFor();
+  const texteListe = await feuille.innerText();
+  ok(/Pectoraux, Triceps/.test(texteListe) && !/Squat barre/i.test(texteListe), "liste d'exercices : filtrée sur les muscles touchés");
+  await cap(pg, "3a3-liste-filtree");
+  await feuille.getByRole("button", { name: "Tout afficher" }).click();
+  ok(/Squat barre/i.test(await feuille.innerText()), "« Tout afficher » : tous les exercices");
+  await feuille.getByRole("button", { name: "Filtrer" }).click();
+  await feuille.getByRole("tab", { name: "Corps", exact: true }).click();
+  await feuille.locator('section[aria-label="Pectoraux"]').waitFor();
   await feuille.locator('section[aria-label="Pectoraux"] button[aria-label^="Ajouter "]').first().click();
   await feuille.locator('section[aria-label="Triceps"] button[aria-label^="Ajouter "]').first().click();
   await feuille.getByRole("button", { name: /^Terminé/ }).click();
