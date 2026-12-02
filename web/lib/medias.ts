@@ -60,8 +60,9 @@ export const PHOTOS_EX: Record<string, { auteur: string; lien: string; us?: stri
   trpush: { auteur: "tsquaredlab", lien: "https://pixabay.com/photos/trainer-gym-sled-training-fitness-7808159/" },
   /* Pexels (27/11/2026, choisies par Walid) : des photos en portrait, posées entières sur un fond flou
      (scripts/photos-pexels.mjs, originaux réduits dans medias/pexels). Le squat barre remplace sa
-     photo Pixabay. */
-  ...Object.fromEntries(["dc", "dh", "dhi", "chpm", "pecdk", "dmh", "pompk", "tr", "tp", "tps", "sq", "sqf", "smith", "gob", "fe", "bul"]
+     photo Pixabay. Le 2/12/2026 : soulevé de terre roumain, hip thrust barre et trap bar (photo
+     d'aperçu ; l'animation de la fiche reste la démonstration). */
+  ...Object.fromEntries(["dc", "dh", "dhi", "chpm", "pecdk", "dmh", "pompk", "tr", "tp", "tps", "sq", "sqf", "smith", "gob", "fe", "bul", "rm", "ht", "trap"]
     .map((id) => [id, { auteur: "Pexels", lien: "https://www.pexels.com", px: true as const }])),
   /* Unsplash : affichées depuis leurs serveurs (règles d'Unsplash, comme les machines et les recettes).
      Soulevé de terre (27/11/2026) revient à la démonstration : sa photo montrait un visage, pas le

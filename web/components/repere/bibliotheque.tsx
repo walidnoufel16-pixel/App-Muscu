@@ -108,9 +108,9 @@ export function parRole(l: string[], muscle?: string) {
 }
 
 /* Les exercices du matériel coché dont un mot commence par `q`, par groupe musculaire. */
-function groupesDe(sel: string[], q: string) {
+function groupesDe(sel: string[], q: string, garder?: Set<string>) {
   const f = sansAccent(q.trim()), g: Record<string, string[]> = {};
-  Object.keys(EX).filter((o) => exoFiltre(o, sel)).forEach((o) => {
+  Object.keys(EX).filter((o) => exoFiltre(o, sel) && (!garder || garder.has(o))).forEach((o) => {
     if (f && !sansAccent(EX[o].n + " " + EX[o].m).split(/[^a-z0-9]+/).some((m) => m.startsWith(f))) return;
     const k = PAT2GRP[EX[o].pat] || (EX[o].pat === "soin" ? tr("Soin & mobilité") : tr("Cardio et mobilité"));
     (g[k] = g[k] || []).push(o);
@@ -136,10 +136,13 @@ function ListeGroupes({ groupes, pris, onAjouter, onFiche }: { groupes: Record<s
   );
 }
 
-export function ListeRecherche({ sel, q, setQ, pris, onAjouter, onFiche }: { sel: string[]; q: string; setQ: (s: string) => void; pris?: (o: string) => boolean; onAjouter?: (o: string) => void; onFiche: (o: string) => void }) {
-  const groupes = useMemo(() => groupesDe(sel, q), [q, sel]);
+/* `garder` : seulement ces exercices (les muscles touchés sur le corps), avec `filtre` au-dessus
+   (le nom des muscles et « Tout afficher »). */
+export function ListeRecherche({ sel, q, setQ, pris, onAjouter, onFiche, garder, filtre }: { sel: string[]; q: string; setQ: (s: string) => void; pris?: (o: string) => boolean; onAjouter?: (o: string) => void; onFiche: (o: string) => void; garder?: Set<string>; filtre?: React.ReactNode }) {
+  const groupes = useMemo(() => groupesDe(sel, q, garder), [q, sel, garder]);
   return (
     <div className="flex flex-col gap-3">
+      {filtre}
       <div className="relative">
         <MagnifyingGlassIcon className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Rechercher un exercice…")} className="h-11 rounded-2xl bg-card pl-10 text-[15px]" />
