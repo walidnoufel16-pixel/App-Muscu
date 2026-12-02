@@ -17,7 +17,7 @@ const EX = [
   { n: "1", nom: "Squat barre", p: "Fessiers et quadriceps&nbsp;: la base.", cap: process.env.CAPTURE_1 || `${O}/sources/capture-1.png` },
   { n: "2", nom: "Soulevé de terre roumain", p: "L'arrière des cuisses et les fessiers, en étirement.", cap: process.env.CAPTURE_2 || `${O}/sources/capture-2.png` },
   { n: "3", nom: "Hip thrust barre", p: "L'exercice qui cible le plus les fessiers.", cap: process.env.CAPTURE_3 || `${O}/sources/capture-3.png`,
-    q: "Chaque semaine, 3 exercices pour un muscle. Abonne-toi pour ne pas rater le prochain 💪" },
+    q: "💾 Enregistre ce post pour ta prochaine séance jambes", sous: "Chaque semaine, 3 exercices pour un muscle&nbsp;: abonne-toi 💪" },
 ];
 
 const css = `*{margin:0;box-sizing:border-box}
@@ -67,9 +67,9 @@ const capture = (x, h) => x.cap
       <div class="num">Exercice ${x.n}/3</div>
       <h2 style="font-size:${x.nom.length > 20 ? 68 : 80}px">${nb(x.nom)}</h2>
       <p class="p" style="margin-top:16px;font-size:42px">${nb(x.p)}</p>
-      ${capture(x, dernier ? 680 : 780)}
-      ${dernier ? `<div class="q" style="font-size:34px;margin-top:30px;padding:20px 30px">${nb(x.q)}</div>` : ""}
-    </div>${dernier ? `<div class="cta"><div style="color:#a1a1aa">Lien dans la bio</div><span>oxafit.app</span></div>` : `<div class="glisse">→</div>`}`);
+      ${capture(x, dernier ? 640 : 780)}
+      ${dernier ? `<div class="q" style="font-size:33px;margin-top:28px;padding:20px 26px">${nb(x.q)}<div style="margin-top:8px;font-size:29px;font-weight:600;color:#a1a1aa">${nb(x.sous)}</div></div>` : ""}
+    </div>${dernier ? `<div class="cta"><div style="color:#a1a1aa">Tes séances notées sur</div><span>oxafit.app</span></div>` : `<div class="glisse">→</div>`}`);
   });
   for (let i = 0; i < pages.length; i++) {
     const haut = `<div class="marque"><img src="data:image/png;base64,${LOGO}">Oxa</div><div class="page">${i + 1}/${total}</div>`;

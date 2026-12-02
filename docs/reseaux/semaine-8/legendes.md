@@ -4,7 +4,7 @@
 Dossier : `carrousel-fessiers/` (4 images 1080×1350, sombres). Script : `outils/reseaux/carrousel-fessiers.js`
 (captures des fiches découpées sans « Ton historique » : `sources/capture-1.png` à `capture-3.png`, photo recadrée, avec le texte « Exécution » de l'app, comme pour les épaules).
 Pour les femmes, après le carrousel épaules (65 % d'hommes). Couverture : photo Pexels choisie par Walid, cadrée de la barre aux fessiers (choix de Walid). Publier plutôt un soir de semaine vers 18 h-19 h (public féminin), à comparer avec les épaules (11 h 23).
-Fin : rendez-vous chaque semaine pour donner une raison de s'abonner (0 follower sur le carrousel épaules).
+Fin : « Enregistre ce post » en gros, « abonne-toi » en petit, barre du bas « Tes séances notées sur oxafit.app ».
 
 **Légende (TikTok et Instagram)**
 ```
