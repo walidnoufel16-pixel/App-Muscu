@@ -57,7 +57,7 @@ const capture = (x, h) => x.cap
   pages.push(`<div style="position:absolute;left:80px;right:80px;top:170px">
     <h1 style="font-size:84px">Fessiers et jambes&nbsp;:<br>les <em>3 seuls</em> exercices dont tu as besoin</h1>
     <div class="duo" style="margin-top:40px">
-      <figure style="height:690px"><img src="${img(`${O}/sources/couverture-pexels.jpg`)}" style="object-position:50% 30%"></figure>
+      <figure style="height:690px"><img src="${img(`${O}/sources/couverture-pexels.jpg`)}" style="object-position:50% 50%"></figure>
     </div>
   </div><div class="pseudo">@oxafit.app</div><div class="glisse">Glisse →</div>`);
   // 2 à 4 · Exercices
