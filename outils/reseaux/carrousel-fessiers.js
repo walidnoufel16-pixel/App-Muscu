@@ -11,11 +11,15 @@ const LOGO = b64(`${RACINE}/docs/reseaux/photo-profil-oxa.png`);
 const nb = (t = "") => t.replace(/ ([?!:;%»])/g, "&nbsp;$1").replace(/« /g, "«&nbsp;");
 const img = (f) => `data:image/${f.endsWith(".png") ? "png" : "jpeg"};base64,${b64(f)}`;
 
+// x.ex : le texte « Exécution » de la fiche dans l'app, mot pour mot.
 const EX = [
-  { n: "1", nom: "Squat barre", p: "Fessiers et quadriceps&nbsp;: la base.", cap: process.env.CAPTURE_1 || `${O}/sources/capture-1.png` },
-  { n: "2", nom: "Soulevé de terre roumain", p: "L'arrière des cuisses et les fessiers, en étirement.", cap: process.env.CAPTURE_2 || `${O}/sources/capture-2.png` },
-  { n: "3", nom: "Hip thrust barre", p: "L'exercice qui cible le plus les fessiers.", cap: process.env.CAPTURE_3 || `${O}/sources/capture-3.png`,
-    fin: "Chaque semaine, 3 exercices pour un muscle.", q: "Abonne-toi pour ne pas rater le prochain 💪" },
+  { n: "1", nom: "Squat barre", cap: process.env.CAPTURE_1 || `${O}/sources/capture-1.png`,
+    ex: "Barre sur le haut des trapèzes, mains posées largeur confortable, coudes sous la barre. Inspire, gaine, puis descends en poussant les genoux vers l'extérieur et les hanches vers l'arrière. Vise au minimum la cuisse parallèle au sol, puis remonte en poussant le sol avec tout le pied." },
+  { n: "2", nom: "Soulevé de terre roumain", cap: process.env.CAPTURE_2 || `${O}/sources/capture-2.png`,
+    ex: "Départ debout, barre contre les cuisses, genoux légèrement fléchis et bloqués dans cette position. Recule les hanches vers l'arrière en laissant la barre glisser le long des jambes, dos plat. Descends jusqu'à sentir l'étirement des ischio-jambiers, en général à mi-tibia, puis reviens en poussant les hanches vers l'avant." },
+  { n: "3", nom: "Hip thrust barre", cap: process.env.CAPTURE_3 || `${O}/sources/capture-3.png`,
+    ex: "Haut du dos calé sur un banc, barre sur le pli de hanche avec un coussin, pieds à plat. Pousse le bassin vers le haut jusqu'à l'alignement épaules-hanches-genoux, marque une seconde en serrant les fessiers, puis redescends en contrôlant.",
+    q: "Chaque semaine, 3 exercices pour un muscle. Abonne-toi pour ne pas rater le prochain 💪" },
 ];
 
 const css = `*{margin:0;box-sizing:border-box}
@@ -58,15 +62,16 @@ const capture = (x, h) => x.cap
       <figure style="height:690px"><img src="${img(`${O}/sources/couverture-pexels.jpg`)}" style="object-position:50% 62%"></figure>
     </div>
   </div><div class="pseudo">@oxafit.app</div><div class="glisse">Glisse →</div>`);
-  // 2 à 4 · Exercices
+  // 2 à 4 · Exercices : la capture (photo et nom), puis le texte « Exécution » de l'app
   EX.forEach((x, i) => {
     const dernier = i === EX.length - 1;
-    pages.push(`<div style="position:absolute;left:80px;right:80px;top:180px;bottom:${dernier ? 150 : 140}px;display:flex;flex-direction:column">
+    pages.push(`<div style="position:absolute;left:80px;right:80px;top:170px;bottom:${dernier ? 150 : 140}px;display:flex;flex-direction:column">
       <div class="num">Exercice ${x.n}/3</div>
-      <h2>${nb(x.nom)}</h2>
-      <p class="p">${nb(x.p)}</p>
-      ${capture(x, dernier ? 540 : 700)}
-      ${dernier ? `<p class="p" style="font-size:40px;margin-top:26px">${nb(x.fin)}</p><div class="q">${nb(x.q)}</div>` : ""}
+      <h2 style="font-size:72px">${nb(x.nom)}</h2>
+      ${capture(x, dernier ? 400 : 470)}
+      <div class="num" style="margin-top:34px;font-size:28px;color:#a1a1aa;letter-spacing:3px">Exécution</div>
+      <p class="p" style="margin-top:10px;font-size:${x.ex.length > 300 ? 35 : 37}px;line-height:1.32">${nb(x.ex)}</p>
+      ${dernier ? `<div class="q" style="font-size:40px;margin-top:24px">${nb(x.q)}</div>` : ""}
     </div>${dernier ? `<div class="cta"><div style="color:#a1a1aa">Lien dans la bio</div><span>oxafit.app</span></div>` : `<div class="glisse">→</div>`}`);
   });
   for (let i = 0; i < pages.length; i++) {
