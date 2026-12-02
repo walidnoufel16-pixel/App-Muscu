@@ -57,7 +57,7 @@ const capture = (x, h) => x.cap
   pages.push(`<div style="position:absolute;left:80px;right:80px;top:170px">
     <h1 style="font-size:84px">Fessiers et jambes&nbsp;:<br>les <em>3 seuls</em> exercices dont tu as besoin</h1>
     <div class="duo" style="margin-top:40px">
-      <figure style="height:690px"><img src="${img(`${O}/sources/couverture-pexels.jpg`)}" style="object-position:50% 62%"></figure>
+      <figure style="height:690px"><img src="${img(`${O}/sources/couverture-pexels.jpg`)}" style="object-position:50% 30%"></figure>
     </div>
   </div><div class="pseudo">@oxafit.app</div><div class="glisse">Glisse →</div>`);
   // 2 à 4 · Exercices
@@ -67,8 +67,8 @@ const capture = (x, h) => x.cap
       <div class="num">Exercice ${x.n}/3</div>
       <h2 style="font-size:${x.nom.length > 20 ? 68 : 80}px">${nb(x.nom)}</h2>
       <p class="p" style="margin-top:16px;font-size:42px">${nb(x.p)}</p>
-      ${capture(x, dernier ? 620 : 780)}
-      ${dernier ? `<div class="q" style="font-size:38px;margin-top:22px">${nb(x.q)}</div>` : ""}
+      ${capture(x, dernier ? 680 : 780)}
+      ${dernier ? `<div class="q" style="font-size:34px;margin-top:30px;padding:20px 30px">${nb(x.q)}</div>` : ""}
     </div>${dernier ? `<div class="cta"><div style="color:#a1a1aa">Lien dans la bio</div><span>oxafit.app</span></div>` : `<div class="glisse">→</div>`}`);
   });
   for (let i = 0; i < pages.length; i++) {
