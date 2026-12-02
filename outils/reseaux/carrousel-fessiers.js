@@ -11,14 +11,12 @@ const LOGO = b64(`${RACINE}/docs/reseaux/photo-profil-oxa.png`);
 const nb = (t = "") => t.replace(/ ([?!:;%»])/g, "&nbsp;$1").replace(/« /g, "«&nbsp;");
 const img = (f) => `data:image/${f.endsWith(".png") ? "png" : "jpeg"};base64,${b64(f)}`;
 
-// x.ex : le texte « Exécution » de la fiche dans l'app, mot pour mot.
+// Comme le carrousel épaules : une phrase sous le titre, puis la capture de la fiche (photo recadrée,
+// nom et muscles, texte « Exécution » ; sans « Ton historique »).
 const EX = [
-  { n: "1", nom: "Squat barre", cap: process.env.CAPTURE_1 || `${O}/sources/capture-1.png`,
-    ex: "Barre sur le haut des trapèzes, mains posées largeur confortable, coudes sous la barre. Inspire, gaine, puis descends en poussant les genoux vers l'extérieur et les hanches vers l'arrière. Vise au minimum la cuisse parallèle au sol, puis remonte en poussant le sol avec tout le pied." },
-  { n: "2", nom: "Soulevé de terre roumain", cap: process.env.CAPTURE_2 || `${O}/sources/capture-2.png`,
-    ex: "Départ debout, barre contre les cuisses, genoux légèrement fléchis et bloqués dans cette position. Recule les hanches vers l'arrière en laissant la barre glisser le long des jambes, dos plat. Descends jusqu'à sentir l'étirement des ischio-jambiers, en général à mi-tibia, puis reviens en poussant les hanches vers l'avant." },
-  { n: "3", nom: "Hip thrust barre", cap: process.env.CAPTURE_3 || `${O}/sources/capture-3.png`,
-    ex: "Haut du dos calé sur un banc, barre sur le pli de hanche avec un coussin, pieds à plat. Pousse le bassin vers le haut jusqu'à l'alignement épaules-hanches-genoux, marque une seconde en serrant les fessiers, puis redescends en contrôlant.",
+  { n: "1", nom: "Squat barre", p: "Fessiers et quadriceps&nbsp;: la base.", cap: process.env.CAPTURE_1 || `${O}/sources/capture-1.png` },
+  { n: "2", nom: "Soulevé de terre roumain", p: "L'arrière des cuisses et les fessiers, en étirement.", cap: process.env.CAPTURE_2 || `${O}/sources/capture-2.png` },
+  { n: "3", nom: "Hip thrust barre", p: "L'exercice qui cible le plus les fessiers.", cap: process.env.CAPTURE_3 || `${O}/sources/capture-3.png`,
     q: "Chaque semaine, 3 exercices pour un muscle. Abonne-toi pour ne pas rater le prochain 💪" },
 ];
 
@@ -40,7 +38,7 @@ h1{font-size:92px;line-height:1.02;font-weight:800;letter-spacing:-3px}
 .num{font-size:38px;font-weight:800;color:#2dd4bf;letter-spacing:1px;text-transform:uppercase}
 h2{font-size:80px;line-height:1.04;font-weight:800;letter-spacing:-2px;margin-top:14px}
 .p{margin-top:22px;font-size:44px;line-height:1.25;color:#d4d4d8;font-weight:500}
-.cap{margin-top:40px;align-self:center;border-radius:32px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+.cap{margin-top:30px;align-self:center;border-radius:32px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
 .vide{display:flex;align-items:center;justify-content:center;text-align:center;border:4px dashed #3f3f46;color:#71717a;font-size:40px;font-weight:600;padding:40px}
 .q{margin-top:26px;padding:26px 36px;border-radius:30px;background:rgba(45,212,191,.12);border:3px solid rgba(45,212,191,.5);font-size:48px;line-height:1.2;font-weight:800}
 .cta{position:absolute;bottom:62px;left:80px;right:80px;display:flex;justify-content:space-between;align-items:center;font-size:34px;font-weight:700}
@@ -62,16 +60,15 @@ const capture = (x, h) => x.cap
       <figure style="height:690px"><img src="${img(`${O}/sources/couverture-pexels.jpg`)}" style="object-position:50% 62%"></figure>
     </div>
   </div><div class="pseudo">@oxafit.app</div><div class="glisse">Glisse →</div>`);
-  // 2 à 4 · Exercices : la capture (photo et nom), puis le texte « Exécution » de l'app
+  // 2 à 4 · Exercices
   EX.forEach((x, i) => {
     const dernier = i === EX.length - 1;
     pages.push(`<div style="position:absolute;left:80px;right:80px;top:170px;bottom:${dernier ? 150 : 140}px;display:flex;flex-direction:column">
       <div class="num">Exercice ${x.n}/3</div>
-      <h2 style="font-size:72px">${nb(x.nom)}</h2>
-      ${capture(x, dernier ? 400 : 470)}
-      <div class="num" style="margin-top:34px;font-size:28px;color:#a1a1aa;letter-spacing:3px">Exécution</div>
-      <p class="p" style="margin-top:10px;font-size:${x.ex.length > 300 ? 35 : 37}px;line-height:1.32">${nb(x.ex)}</p>
-      ${dernier ? `<div class="q" style="font-size:40px;margin-top:24px">${nb(x.q)}</div>` : ""}
+      <h2 style="font-size:${x.nom.length > 20 ? 68 : 80}px">${nb(x.nom)}</h2>
+      <p class="p" style="margin-top:16px;font-size:42px">${nb(x.p)}</p>
+      ${capture(x, dernier ? 620 : 780)}
+      ${dernier ? `<div class="q" style="font-size:38px;margin-top:22px">${nb(x.q)}</div>` : ""}
     </div>${dernier ? `<div class="cta"><div style="color:#a1a1aa">Lien dans la bio</div><span>oxafit.app</span></div>` : `<div class="glisse">→</div>`}`);
   });
   for (let i = 0; i < pages.length; i++) {
