@@ -105,9 +105,13 @@ void main() {
     expect(find.text('${r.ex.length} exercices · environ ${minutesRoutine(r, cat)} min'), findsOneWidget);
     expect(find.text(donneesSoin.avertissement), findsOneWidget);
     /* une autre zone */
+    await t.ensureVisible(find.text('Genoux'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Genoux'));
     await t.pumpAndSettle();
     expect(find.text('Routine · ${routineDe('genoux').nom}'), findsOneWidget);
+    await t.ensureVisible(find.text('Bas du dos'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Bas du dos'));
     await t.pumpAndSettle();
     await t.tap(find.text('Routine · ${r.nom}'));
@@ -135,8 +139,14 @@ void main() {
     await t.pumpAndSettle();
     for (final (k, v) in [('tr', '6'), ('po', '25'), ('di', '10'), ('sq', '40')]) {
       await t.enterText(find.byKey(ValueKey('test-$k')), v);
+      await t.pump();
     }
-    await t.tap(find.text('Voir mon niveau'));
+    for (final v in ['6', '25', '10', '40']) {
+      expect(find.text(v), findsOneWidget, reason: v);
+    }
+    final voir = find.ancestor(of: find.text('Voir mon niveau'), matching: find.bySubtype<ButtonStyleButton>());
+    expect(t.widget<ButtonStyleButton>(voir).onPressed, isNotNull);
+    await t.tap(voir);
     await t.pumpAndSettle();
     final tests = testsDe(c.doc['A'] as Map<String, dynamic>);
     expect([tests.single.tr, tests.single.po, tests.single.di, tests.single.sq, tests.single.d], [6, 25, 10, 40, jourDe(DateTime.now())]);
