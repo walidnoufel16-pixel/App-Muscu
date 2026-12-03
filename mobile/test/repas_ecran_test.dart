@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oxa/donnees/compte.dart';
 import 'package:oxa/ecrans/repas.dart';
+import 'package:oxa/ecrans/repas_elements.dart' show CarteRecette;
 import 'package:oxa/logique/mode.dart' show jourDe;
 import 'package:oxa/logique/modele.dart';
 import 'package:oxa/logique/repas.dart';
@@ -125,7 +126,7 @@ void main() {
     final r = recettesPour(prefsDe(c.a)).firstWhere((x) => x.m == 'repas');
     await t.enterText(find.byType(TextField), r.n);
     await t.pumpAndSettle();
-    await t.tap(find.text(r.n).first);
+    await t.tap(find.descendant(of: find.byType(CarteRecette), matching: find.text(r.n)).first);
     await t.pumpAndSettle();
     expect(find.text('Ingrédients'), findsOneWidget);
     expect(find.text('Ton assiette, selon ton objectif'), findsOneWidget);
