@@ -8,15 +8,43 @@ import '../donnees/compte.dart';
 import '../logique/materiel.dart';
 import 'ma_salle.dart';
 
-class EcranMateriel extends StatefulWidget {
+class EcranMateriel extends StatelessWidget {
   const EcranMateriel({super.key, required this.compte});
   final Compte compte;
 
   @override
-  State<EcranMateriel> createState() => _EcranMaterielState();
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Mon matériel', style: TextStyle(fontWeight: FontWeight.w700))),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        children: [
+          MonMateriel(compte: compte),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+            child: Text(
+              'Sert à choisir les exercices proposés quand tu touches tes muscles sous Mes séances.',
+              style: TextStyle(fontSize: 12.5, height: 1.35, color: c.onSurfaceVariant),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _EcranMaterielState extends State<EcranMateriel> {
+/// Le bloc du matériel (Profil › Mon matériel, et la question « Ton matériel » de la mise en route Guidé) :
+/// chaque choix est rangé tout de suite dans le compte.
+class MonMateriel extends StatefulWidget {
+  const MonMateriel({super.key, required this.compte});
+  final Compte compte;
+
+  @override
+  State<MonMateriel> createState() => _MonMaterielState();
+}
+
+class _MonMaterielState extends State<MonMateriel> {
   bool _occupe = false;
 
   Future<void> _regler(Map<String, dynamic> Function(Map<String, dynamic>) changer) async {
@@ -49,46 +77,31 @@ class _EcranMaterielState extends State<EcranMateriel> {
               shape: const StadiumBorder(),
               onSelected: _occupe ? null : (_) => _regler(changer),
             );
-        return Scaffold(
-          appBar: AppBar(title: const Text('Mon matériel', style: TextStyle(fontWeight: FontWeight.w700))),
-          body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-            children: [
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(22)),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text("Où tu t'entraînes", style: gris),
-                  const SizedBox(height: 8),
-                  Wrap(spacing: 6, runSpacing: 6, children: [
-                    for (var i = 0; i < lieux.length; i++) puce(lieux[i], lieu == i, (d) => choisirLieu(d, i)),
-                  ]),
-                  const SizedBox(height: 16),
-                  Text('En plus', style: gris),
-                  const SizedBox(height: 8),
-                  Wrap(spacing: 6, runSpacing: 6, children: [
-                    puce('Barre de traction', barreDeclaree(a), basculerBarre),
-                    puce('TRX', a['trx'] == true, basculerTrx),
-                    for (var i = 0; i < accessoires.length; i++)
-                      puce(accessoires[i].$2, acc.contains(accessoires[i].$1), (d) => basculerAccessoire(d, i)),
-                  ]),
-                  // les machines et postes absents, seulement en salle complète et en home gym (comme le site)
-                  if (lieu <= 1) ...[
-                    const SizedBox(height: 16),
-                    LienSalle(compte: widget.compte),
-                  ],
-                ]),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-                child: Text(
-                  'Sert à choisir les exercices proposés quand tu touches tes muscles sous Mes séances.',
-                  style: TextStyle(fontSize: 12.5, height: 1.35, color: c.onSurfaceVariant),
-                ),
-              ),
-              if (_occupe) const Padding(padding: EdgeInsets.only(top: 20), child: Center(child: CircularProgressIndicator())),
+        return Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(22)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text("Où tu t'entraînes", style: gris),
+            const SizedBox(height: 8),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              for (var i = 0; i < lieux.length; i++) puce(lieux[i], lieu == i, (d) => choisirLieu(d, i)),
+            ]),
+            const SizedBox(height: 16),
+            Text('En plus', style: gris),
+            const SizedBox(height: 8),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              puce('Barre de traction', barreDeclaree(a), basculerBarre),
+              puce('TRX', a['trx'] == true, basculerTrx),
+              for (var i = 0; i < accessoires.length; i++)
+                puce(accessoires[i].$2, acc.contains(accessoires[i].$1), (d) => basculerAccessoire(d, i)),
+            ]),
+            // les machines et postes absents, seulement en salle complète et en home gym (comme le site)
+            if (lieu <= 1) ...[
+              const SizedBox(height: 16),
+              LienSalle(compte: widget.compte),
             ],
-          ),
+            if (_occupe) const Padding(padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator()),
+          ]),
         );
       },
     );

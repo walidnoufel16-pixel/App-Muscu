@@ -3,7 +3,7 @@
 L'appli iOS et Android d'Oxa. À terme, elle remplace l'appli web ; le site reste une vitrine
 avec les liens vers l'App Store et le Play Store.
 
-**Version actuelle : mode Suivi.** « Créer mon compte » comme sur le site : un surnom et une adresse
+**Version actuelle : mode Suivi, et le début du mode Guidé (profil sportif et mise en route).** « Créer mon compte » comme sur le site : un surnom et une adresse
 facultative, compte créé sans mot de passe (connexion anonyme), l'adresse confirmée par un code
 (`lib/logique/inscription.dart`, `ecrans/adresse.dart`, aussi depuis Profil pour un compte sans adresse).
 Le document rangé à la création est celui du site : mode Suivi verrouillé (`A.suiviSeul`), accueil du site
@@ -16,7 +16,7 @@ Progrès sur le site. La séance en cours est gardée sur le téléphone jusqu'�
 « Nouvelle séance » : un nom, puis les exercices choisis dans le catalogue (recherche, filtre par
 muscle, photos). Le crayon de la séance la modifie (nom, exercices ajoutés, retirés, réordonnés) ou la
 supprime, avec les mêmes règles que le site (`lib/logique/seances.dart`) : elle apparaît aussi sur le site.
-Trois onglets comme sur le site : Séances, Progrès, Profil (pseudo, sexe, matériel, mode Suivi / Guidé,
+Trois onglets comme sur le site : Séances, Progrès, Profil (pseudo, profil sportif, matériel, mode Suivi / Guidé,
 déconnexion, suppression du compte par la fonction Edge `oublier`, comme « Tout effacer » du site).
 
 L'accueil Séances (`ecrans/accueil_suivi.dart`, comme `web/components/repere/accueil-suivi.tsx`), au-dessus de
@@ -43,7 +43,18 @@ traction) et retire les exercices des machines absentes. « Ma salle » (`ecrans
 salle complète et en home gym : les machines et postes par zone (`assets/salle.json`, POSTES et ZONES_SALLE de
 `web/lib/data/salle.ts` copiés par `outils/exporter-exercices.mjs`), à décocher quand ils manquent, « Toutes », « Aucune »,
 photo en grand ; même champ du compte que le site (`A.sansPostes`, `lib/logique/salle.dart`, mêmes cas de test).
-Profil › Sexe se règle aussi dans l'appli.
+Profil › Profil sportif (`ecrans/profil_sportif.dart`, comme `profil-sportif.tsx`) : sexe, âge, taille et poids,
+objectif, niveau, séances par semaine et durée, muscles prioritaires, autres sports, dans les mêmes champs du compte que
+le site (`A.sexe`, `A.profil`, `A.objectif`, `A.regularite`, `A.objHebdo`, `A.duree`, `A.prio`, `A.sport` ; le poids s'ajoute
+aussi aux pesées de Progrès). Toucher une ligne ouvre sa question ; ce qui change est rangé en refermant la feuille
+(`lib/logique/profil_sportif.dart`, mêmes règles que le site).
+
+Mode Guidé, étape 1 (sans Oxa Plan : ni questionnaire, ni programme sur 8 semaines). Passer en Guidé dans Profil ouvre
+la mise en route (`ecrans/mise_en_route.dart`, comme `accueil-premier.tsx`) ; elle s'ouvre aussi d'elle-même pour un compte
+en Guidé qui ne l'a ni faite ni remise à plus tard (`A.accueil`, `A.accueilPasse`). Bienvenue, le profil sportif une question
+par écran avec le matériel et les zones à ménager (`A.blessure`), puis « Tu t'es entraîné ces dernières 48 h ? » : les muscles
+déclarés comptent dans la récupération (`A.avant`), sans fausse séance dans l'historique. « Plus tard » la referme pour de bon.
+On finit sur Mes séances : la séance du jour proposée par Oxa viendra à l'étape 2.
 
 Progrès (`lib/logique/progres.dart`, mêmes calculs et cas de test que `web/app/progres`) :
 la semaine (série de semaines, objectif, séries comparées à la semaine d'avant, calendrier de 4 semaines),

@@ -21,7 +21,8 @@ void grand(WidgetTester t) {
 void main() {
   testWidgets('les trois onglets : Séances, Progrès, Profil', (t) async {
     grand(t);
-    await t.pumpWidget(app(EcranAccueil(compte: compteDe({'SEANCES': []}))));
+    await t.pumpWidget(app(EcranAccueil(compte: compteDe({'A': {'mode': 'suivi'}, 'SEANCES': []}))));
+    await t.pumpAndSettle();
     expect(find.text('Salut Walid'), findsOneWidget);
     await t.tap(find.text('Progrès'));
     await t.pumpAndSettle();
@@ -73,10 +74,10 @@ void main() {
     expect(c.etat, isNotNull);
   });
 
-  testWidgets('sexe et matériel dans Profil : celui du site par défaut', (t) async {
+  testWidgets('profil sportif et matériel dans Profil : celui du site par défaut', (t) async {
     await t.pumpWidget(app(EcranProfil(compte: compteDe({'A': {'mode': 'suivi'}}))));
-    expect(find.text('Sexe'), findsOneWidget);
-    expect(find.text('À régler'), findsOneWidget);
+    expect(find.text('Profil sportif'), findsOneWidget);
+    expect(find.text('À compléter'), findsOneWidget);
     expect(find.text('Salle complète'), findsOneWidget);
     await t.pumpWidget(app(EcranProfil(compte: compteDe({'A': {'sexe': 1, 'materiel': 3}}))));
     expect(find.text('Femme'), findsOneWidget);
