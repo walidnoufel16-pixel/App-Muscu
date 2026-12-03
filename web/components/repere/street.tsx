@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { EX } from "@/lib/data/exercices";
 import { FAMILLES_STREET, MATERIEL_STREET, niveauConseille, PROGRAMMES_STREET, testARefaire, type ProgrammeStreet } from "@/lib/data/street";
 import { jourDe } from "@/lib/logic/historique";
+import { ajouterProgramme, noterTest } from "@/lib/logic/street";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -34,7 +35,7 @@ function TestEntree() {
   const ok = champs.every(([k]) => v[k] !== "");
   const valider = () => {
     const t = { d: auj, tr: +v.tr, po: +v.po, di: +v.di, sq: +v.sq };
-    muter((E) => { E.A.testsStreet = [...(E.A.testsStreet || []), t].slice(-12); });
+    muter((E) => noterTest(E, t));
     const p = PROGRAMMES_STREET.find((x) => x.niv === niveauConseille(t))!;
     toast.success(tr("Niveau conseillé : {nom}", { nom: p.nom }));
     setOuvert(false); setV({ tr: "", po: "", di: "", sq: "" });
@@ -87,16 +88,10 @@ export function useAjouterProgramme() {
   const router = useRouter();
   const muter = useRepere((s) => s.muter);
   return (p: ProgrammeStreet) => {
-    const ajoutees = p.seances.filter((s) => !useRepere.getState().etat.SEANCES.some((x) => x.street === `${p.niv}-${s.k}`)).length;
-    muter((E) => {
-      p.seances.forEach((s) => {
-        const cle = `${p.niv}-${s.k}`;
-        if (!E.SEANCES.some((x) => x.street === cle)) E.SEANCES.push({ nom: `${s.k} · ${s.nom}`, ex: s.ex.map((e) => ({ ...e })), street: cle });
-      });
-    });
-    if (ajoutees) toast.success(tr("Programme {nom} : {n} séances ajoutées à Mes séances", { nom: p.nom, n: ajoutees }));
-    const i = useRepere.getState().etat.SEANCES.findIndex((x) => x.street === `${p.niv}-A`);
-    router.push(`/entrainement/seance?l=${i}`, AVANT);
+    let r = { ajoutees: 0, i: -1 };
+    muter((E) => { r = ajouterProgramme(E, p); });
+    if (r.ajoutees) toast.success(tr("Programme {nom} : {n} séances ajoutées à Mes séances", { nom: p.nom, n: r.ajoutees }));
+    router.push(`/entrainement/seance?l=${r.i}`, AVANT);
   };
 }
 

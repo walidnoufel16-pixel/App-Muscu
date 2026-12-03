@@ -4,23 +4,24 @@
    séance en grand avec « Commencer », puis les autres avec leur « Dernière fois ».
    Dessous, le corps pour composer une séance par muscles (ecrans/corps_du_jour.dart).
    Toucher une séance l'ouvre (ecrans/seance.dart) ; « Nouvelle séance » en crée une (ecrans/editer_seance.dart).
-   Dessous, les séances cardio enregistrées (SEANCES_CARDIO) et « Séance cardio » (le cardio guidé, ecrans/cardio.dart).
+   Tout en bas, dans les deux modes, la seule porte de « Plus d'entraînements » (ecrans/plus_entrainements.dart) :
+   Oxa Street, Soin & mobilité et Cardio (les séances cardio enregistrées et « Séance cardio »).
    Le calendrier de la barre du haut ouvre l'agenda (ecrans/agenda.dart), l'avatar le Profil (avatar_profil.dart).
    Partager une séance (son code, ecrans/partage.dart) et importer une séance avec un code : ici seulement. */
 import 'package:material_ui/material_ui.dart';
 
 import '../donnees/compte.dart';
-import '../logique/cardio.dart';
+import '../logique/cardio.dart' show SeanceCardio;
 import '../logique/mode.dart';
 import '../logique/modele.dart';
 import '../logique/partage.dart' show Import;
 import 'accueil_suivi.dart';
 import 'avatar_profil.dart';
 import 'agenda.dart';
-import 'cardio.dart';
 import 'corps_du_jour.dart';
 import 'editer_seance.dart';
 import 'partage.dart';
+import 'plus_entrainements.dart';
 import 'seance.dart';
 import 'seance_du_jour.dart';
 import 'vignette.dart';
@@ -194,8 +195,6 @@ class EcranMesSeances extends StatelessWidget {
                       label: const Text('Importer une séance avec un code'),
                       style: TextButton.styleFrom(minimumSize: const Size.fromHeight(44)),
                     ),
-                    const SizedBox(height: 20),
-                    _Cardio(compte: compte, etat: e),
                     const SizedBox(height: 24),
                     CorpsDuJour(
                       compte: compte,
@@ -203,6 +202,8 @@ class EcranMesSeances extends StatelessWidget {
                       auj: auj,
                       titre: liste.isEmpty ? "Qu'est-ce que tu travailles aujourd'hui ?" : "Envie d'autre chose ? Choisis tes muscles du jour",
                     ),
+                    const SizedBox(height: 24),
+                    LignePlusEntrainements(compte: compte),
                   ],
                 ],
               ],
@@ -211,58 +212,6 @@ class EcranMesSeances extends StatelessWidget {
         );
       },
     );
-  }
-}
-
-/// Les séances cardio enregistrées, et « Séance cardio » pour en créer une.
-class _Cardio extends StatelessWidget {
-  const _Cardio({required this.compte, required this.etat});
-  final Compte compte;
-  final Etat etat;
-  @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    final l = [
-      for (var i = 0; i < etat.seancesCardio.length; i++)
-        if (SeanceCardio.depuis(etat.seancesCardio[i]) case final s?) (i: i, s: s),
-    ];
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-        child: Text('CARDIO', style: TextStyle(fontSize: 12, letterSpacing: 0.8, fontWeight: FontWeight.w700, color: c.onSurfaceVariant)),
-      ),
-      for (final x in l) ...[
-        InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: () => ouvrirCardio(context, compte, source: CardioEnregistre(x.i)),
-          child: _Carte(
-            enfant: Row(children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(color: c.primaryContainer, borderRadius: BorderRadius.circular(12)),
-                child: Icon(iconeFormat[x.s.f], color: c.onPrimaryContainer),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _Titre(
-                  nom: x.s.nom,
-                  sous: '${formats[x.s.f]!.nom} · ${machines[x.s.m]!.nom} · ${(dureeTotale(construireSeance(x.s.f, x.s.m, x.s.r)) / 60).round()} min',
-                ),
-              ),
-              _BoutonPartager(onTap: () => EcranMesSeances.partager(context, compte, x.i, cardio: true), fait: x.s.code != null),
-            ]),
-          ),
-        ),
-        const SizedBox(height: 8),
-      ],
-      OutlinedButton.icon(
-        onPressed: () => ouvrirCardio(context, compte),
-        icon: const Icon(Icons.monitor_heart_outlined),
-        label: const Text('Séance cardio'),
-        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-      ),
-    ]);
   }
 }
 

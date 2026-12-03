@@ -4,33 +4,22 @@ import { tr } from "@/lib/i18n";
 import { useRouter } from "next/navigation";
 import { FirstAidKitIcon, PlayIcon } from "@phosphor-icons/react";
 import { EX } from "@/lib/data/exercices";
-import { AVERTISSEMENT_SOIN, routineDe, SOIN_DE_BLESSURE, ZONES_SOIN, type RoutineSoin, type ZoneSoin } from "@/lib/data/soin";
-import { zonesActives } from "@/lib/logic/forme";
+import { AVERTISSEMENT_SOIN, routineDe, ZONES_SOIN, type RoutineSoin, type ZoneSoin } from "@/lib/data/soin";
+import { lancerRoutine, minutesRoutine, zonesASoigner } from "@/lib/logic/soin";
 import { useRepere } from "@/lib/store";
 import { AVANT } from "@/lib/nav";
 import { LigneExercice } from "./ligne-exercice";
 import { Vignette } from "./exercice-carte";
 
-/** Durée d'une routine en minutes : séries × (effort + repos), plus le temps de s'installer. */
-export function minutesRoutine(r: RoutineSoin) {
-  const sec = r.ex.reduce((t, e) => {
-    const effort = (EX[e.id]?.ch === "temps" ? e.r : e.r * 3) * (EX[e.id]?.cote ? 2 : 1), repos = (parseInt(e.p) || 0) * (/min/.test(e.p) ? 60 : 1);
-    return t + e.s * (effort + repos) + 20;
-  }, 0);
-  return Math.max(5, Math.round(sec / 60));
-}
+export { minutesRoutine } from "@/lib/logic/soin";
 
 /** Lance une routine : retrouvée dans Mes séances si elle y est déjà, sinon ajoutée (groupe Soin), puis ouverte. */
 export function useLancerRoutine() {
   const router = useRouter();
   const muter = useRepere((s) => s.muter);
   return (z: ZoneSoin) => {
-    const r = routineDe(z);
     let i = useRepere.getState().etat.SEANCES.findIndex((s) => s.soin === z);
-    if (i < 0) {
-      muter((E) => { E.SEANCES.push({ nom: r.nom, ex: r.ex.map((e) => ({ ...e })), soin: z }); });
-      i = useRepere.getState().etat.SEANCES.length - 1;
-    }
+    if (i < 0) muter((E) => { i = lancerRoutine(E, z); });
     router.push(`/entrainement/seance?l=${i}`, AVANT);
   };
 }
@@ -69,9 +58,8 @@ export function VueSoin({ onFiche, zone }: { onFiche: (id: string) => void; zone
 /** Zones de soin à proposer : gênes déclarées et douleur du jour. */
 export function useZonesASoigner(): ZoneSoin[] {
   const A = useRepere((s) => s.etat.A);
-  return [...new Set(zonesActives(A).map((i) => SOIN_DE_BLESSURE[i]).filter(Boolean))];
+  return zonesASoigner(A);
 }
-
 
 /** Échauffement de la séance : la routine de la zone sensible, en option. */
 export function EchauffementSoin({ onFiche }: { onFiche: (id: string) => void }) {
