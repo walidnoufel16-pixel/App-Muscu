@@ -279,9 +279,9 @@ class Compte extends ChangeNotifier {
   }
 
   /// Ajoute une séance à « Mes séances ». Renvoie un message d'erreur, ou null si c'est fait.
-  Future<String?> creerSeance(String nom, List<String> ids) async {
+  Future<String?> creerSeance(String nom, List<String> ids, {List<Map<String, dynamic>?>? reglages}) async {
     try {
-      return await _modifier((doc) => seances.creerSeance(doc, nom, ids, catalogue));
+      return await _modifier((doc) => seances.creerSeance(doc, nom, ids, catalogue, reglages: reglages));
     } catch (e) {
       return 'Enregistrement impossible : vérifie ta connexion et réessaie.';
     }
@@ -290,11 +290,11 @@ class Compte extends ChangeNotifier {
   /// Range une séance construite par Oxa (lib/logique/seances.dart, ajouterSeanceOxa) et renvoie son index,
   /// ou un message d'erreur.
   Future<({String? err, int? i})> ajouterSeanceOxa(String nom, List<Map<String, dynamic>> ex,
-      {required List<String> m, required int duree, required int obj, bool garder = false, String? pour, String? auj}) async {
+      {required List<String> m, required int duree, required int obj, bool garder = false, String? pour, String? auj, List<String> avisIgnores = const []}) async {
     int? i;
     try {
       final err = await _modifier((doc) {
-        final r = seances.ajouterSeanceOxa(doc, nom, ex, m: m, duree: duree, obj: obj, garder: garder, pour: pour, auj: auj);
+        final r = seances.ajouterSeanceOxa(doc, nom, ex, m: m, duree: duree, obj: obj, garder: garder, pour: pour, auj: auj, avisIgnores: avisIgnores);
         i = r.i;
         return r.doc;
       });

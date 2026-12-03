@@ -35,7 +35,10 @@ class SeanceLibre {
   final String? street;
   final bool auto;
   final num? obj;
-  const SeanceLibre({required this.nom, this.ex = const [], this.soin, this.street, this.auto = false, this.obj});
+  /// Les muscles choisis quand Oxa l'a construite (gen.m) et les avis d'Oxa refusés (avisIgnores).
+  final List<String>? genM;
+  final List<String> avisIgnores;
+  const SeanceLibre({required this.nom, this.ex = const [], this.soin, this.street, this.auto = false, this.obj, this.genM, this.avisIgnores = const []});
 
   /// Ce qui identifie la séance : son nom et ses exercices. Sert à vérifier, au moment
   /// d'enregistrer, que la séance n'a pas été modifiée ou déplacée sur le site entre-temps.
@@ -51,6 +54,8 @@ class SeanceLibre {
         street: j['street'] as String?,
         auto: j['auto'] == true,
         obj: (j['obj'] as num?) ?? ((j['gen'] as Map?)?['obj'] as num?),
+        genM: (j['gen'] as Map?)?['m'] is List ? [for (final k in (j['gen'] as Map)['m'] as List) if (k is String) k] : null,
+        avisIgnores: [for (final k in (j['avisIgnores'] as List?) ?? const []) if (k is String) k],
       );
 }
 

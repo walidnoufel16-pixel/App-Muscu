@@ -16,7 +16,7 @@ import '../logique/profil_sportif.dart';
 import '../logique/recommandation.dart';
 import '../logique/recuperation.dart';
 import 'accueil_suivi.dart' show orangeRecup;
-import 'corps_du_jour.dart';
+import 'creer_seance.dart';
 import 'materiel.dart' show MonMateriel;
 import 'profil_sportif.dart';
 import 'seance_du_jour.dart';
@@ -292,20 +292,10 @@ class _EcranMiseEnRouteState extends State<EcranMiseEnRoute> {
     if (fait || demain) Navigator.of(context).pop(true);
   }
 
+  /// « Je choisis mes muscles » : l'assistant « Créer une séance pour moi », comme le site.
   void _choisirMuscles() {
-    final e = compte.etat;
-    if (e == null) return;
-    Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => Scaffold(
-        appBar: AppBar(title: const Text('Mes muscles du jour')),
-        body: ListenableBuilder(
-          listenable: compte,
-          builder: (context, _) => ListView(padding: const EdgeInsets.all(16), children: [
-            CorpsDuJour(compte: compte, etat: compte.etat ?? e, auj: jourDe(DateTime.now()), titre: "Qu'est-ce que tu travailles aujourd'hui ?"),
-          ]),
-        ),
-      ),
-    ));
+    if (compte.etat == null) return;
+    Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => EcranCreerSeance(compte: compte)));
   }
 
   Future<void> _ecarter(String z) async {
