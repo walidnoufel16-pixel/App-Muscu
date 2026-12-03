@@ -73,6 +73,7 @@ flutter:
     - assets/fiches.json
     - assets/corps.json
     - assets/salle.json
+    - assets/repas.json
 
   # To add assets to your application, add an assets section, like this:
   # assets:

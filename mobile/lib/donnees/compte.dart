@@ -20,6 +20,7 @@ import '../logique/mode.dart';
 import '../logique/modele.dart';
 import '../logique/poids.dart' as poids;
 import '../logique/progres.dart' as progres;
+import '../logique/repas.dart' show chargerDonneesRepas;
 import '../logique/retirer.dart' as retirer;
 import '../logique/salle.dart' show Salle;
 import '../logique/seances.dart' as seances;
@@ -104,6 +105,8 @@ class Compte extends ChangeNotifier {
     photos = {for (final e in ph.entries) e.key: Photo.depuis(Map<String, dynamic>.from(e.value as Map))};
     fiches = jsonDecode(await rootBundle.loadString('assets/fiches.json')) as Map<String, dynamic>;
     salle = Salle.depuis(jsonDecode(await rootBundle.loadString('assets/salle.json')) as Map<String, dynamic>);
+    /* aliments, recettes et prix de l'onglet Repas (outils/exporter-repas.mjs) */
+    chargerDonneesRepas(jsonDecode(await rootBundle.loadString('assets/repas.json')) as Map<String, dynamic>);
   }
 
   /// Envoie le code à six chiffres. Pas de création de compte ici : on retrouve celui du site.

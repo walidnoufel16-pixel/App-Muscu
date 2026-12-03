@@ -1,10 +1,14 @@
 // Les trois onglets et le Profil : pseudo, choix du mode (sauf compte limité au mode Suivi),
 // déconnexion et suppression du compte avec confirmation.
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oxa/donnees/compte.dart';
 import 'package:oxa/ecrans/accueil.dart';
 import 'package:oxa/ecrans/profil.dart';
+import 'package:oxa/logique/repas.dart' show chargerDonneesRepas;
 import 'package:oxa/theme.dart';
 
 import 'mes_seances_test.dart' show compteDe;
@@ -19,6 +23,7 @@ void grand(WidgetTester t) {
 }
 
 void main() {
+  chargerDonneesRepas(jsonDecode(File('assets/repas.json').readAsStringSync()) as Map<String, dynamic>);
   testWidgets('les trois onglets : Séances, Repas, Progrès ; le Profil par l\'avatar', (t) async {
     grand(t);
     await t.pumpWidget(app(EcranAccueil(compte: compteDe({'A': {'mode': 'suivi'}, 'SEANCES': []}))));
@@ -27,7 +32,8 @@ void main() {
     expect(find.text('Profil'), findsNothing); // plus un onglet
     await t.tap(find.text('Repas'));
     await t.pumpAndSettle();
-    expect(find.text('Bientôt'), findsOneWidget);
+    expect(find.byTooltip('Préférences repas'), findsOneWidget);
+    expect(find.textContaining('recettes pour toi'), findsOneWidget); // en Suivi : les recettes seulement
     await t.tap(find.text('Progrès'));
     await t.pumpAndSettle();
     expect(find.text('Ta première séance remplira cet écran'), findsOneWidget);
