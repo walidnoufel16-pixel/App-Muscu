@@ -287,6 +287,23 @@ class Compte extends ChangeNotifier {
     }
   }
 
+  /// Range une séance construite par Oxa (lib/logique/seances.dart, ajouterSeanceOxa) et renvoie son index,
+  /// ou un message d'erreur.
+  Future<({String? err, int? i})> ajouterSeanceOxa(String nom, List<Map<String, dynamic>> ex,
+      {required List<String> m, required int duree, required int obj, bool garder = false, String? pour, String? auj}) async {
+    int? i;
+    try {
+      final err = await _modifier((doc) {
+        final r = seances.ajouterSeanceOxa(doc, nom, ex, m: m, duree: duree, obj: obj, garder: garder, pour: pour, auj: auj);
+        i = r.i;
+        return r.doc;
+      });
+      return (err: err, i: err == null ? i : null);
+    } catch (e) {
+      return (err: 'Enregistrement impossible : vérifie ta connexion et réessaie.', i: null);
+    }
+  }
+
   /// Modifie la séance `i`, si elle n'a pas changé sur le site entre-temps (`signature`).
   Future<String?> modifierSeance(int i, String signature, String nom, List<seances.ExModifie> ex) async {
     try {

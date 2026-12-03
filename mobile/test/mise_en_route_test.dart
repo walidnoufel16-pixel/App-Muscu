@@ -145,8 +145,22 @@ void main() {
     expect(c.a['accueil'], isTrue);
     expect(c.a['miseEnRoute'], isTrue);
     expect(c.doc['HIST'], isEmpty);
-    // de retour sur Mes séances
+    // la fin : les muscles, la première séance, les muscles à écarter
+    expect(find.text("Aujourd'hui, tes muscles"), findsOneWidget);
+    expect(find.text('Ischios et fessiers · récupère'), findsOneWidget);
+    expect(find.text('TA PREMIÈRE SÉANCE'), findsOneWidget);
+    expect(find.text('Des muscles à ne pas travailler ?'), findsOneWidget);
+    await t.ensureVisible(find.text('Bras'));
+    await t.tap(find.text('Bras'));
+    await t.pumpAndSettle();
+    expect(c.a['recoSans'], ['bras']);
+    expect(find.text('Biceps · prêt'), findsNothing);
+    expect(find.text('Je choisis mes muscles'), findsOneWidget);
+    await t.tap(find.text('Plus tard'));
+    await t.pumpAndSettle();
+    // de retour sur Mes séances, avec la séance du jour
     expect(find.text('Salut Walid'), findsOneWidget);
+    expect(find.text('TA SÉANCE DU JOUR'), findsOneWidget);
   });
 
   testWidgets('Profil › Profil sportif : les lignes, la feuille, rangé en la refermant', (t) async {

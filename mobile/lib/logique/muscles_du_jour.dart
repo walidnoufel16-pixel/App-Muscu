@@ -4,46 +4,11 @@
    (roleDe de web/lib/logic/roles.ts, parRole de bibliotheque.tsx), avec le matériel du Profil
    (lib/logique/materiel.dart). Logique pure. */
 import 'materiel.dart' show exoFiltre;
+import 'roles.dart';
+export 'roles.dart' show estSoin, estPoly, roleDe;
 import 'mode.dart' show decaler;
 import 'modele.dart';
 import 'progres.dart' show nomMuscle, nomsMuscles, pat2musc, principaux, seriesParMuscle;
-
-/// Exercice de la bibliothèque Soin & mobilité (estSoin de web/lib/data/soin.ts).
-bool estSoin(Exercice? x) => x != null && (x.soin || x.pat == 'soin');
-
-const _polyOui = {'sdts', 'sql', 'rwm', 'tbarp', 'rkp'};
-const _polyNon = {'scap', 'elf', 'scappu', 'trxy', 'trxt', 'curlpc', 'pull'};
-const _explosifs = {'pp', 'pompp', 'jsq', 'ktj', 'fsaut', 'bondl', 'grenou', 'sautl', 'burpsl', 'kbsw', 'kbthr'};
-const _portes = {'ferm', 'trpush', 'trpull'};
-const _sansRole = {'kbtgu', 'kbwm', 'mclimb', 'trxmc', 'corde'};
-const _complements = {
-  'fe', 'fb', 'bul', 'ferh', 'bulsm', 'mont', 'montb', 'fepc',
-  'dci', 'dhi', 'dcism', 'chpi', 'pompe',
-  'rw', 'rh', 'tps', 'rw2', 'rwapp', 'rwm', 'tbarp', 'seal', 'tps1', 'landr', 'rwsu', 'rwhm', 'tbar', 'kbrw', 'kbrw2',
-};
-const _tronc = ['ae', 'ft', 'lo'];
-
-/// Plusieurs articulations et plusieurs muscles qui comptent, hors gainage (estPoly du site).
-bool estPoly(String id, Map<String, Exercice> cat) {
-  if (_polyOui.contains(id)) return true;
-  if (_polyNon.contains(id)) return false;
-  final x = cat[id];
-  return x?.pat2 != null && !_tronc.contains(x!.pat) && !['avb', 'tra', 'add', 'mol'].contains(pat2musc[x.pat2]);
-}
-
-/// Rôle d'un exercice : 'b' base, 'c' complément, 'i' isolation, 'g' gainage, ou null (cardio, soin,
-/// explosif, porté). Avec `muscle` : une base qui ne le travaille qu'en second y compte comme complément.
-String? roleDe(String id, Map<String, Exercice> cat, [String? muscle]) {
-  final x = cat[id];
-  if (x == null || estSoin(x) || x.pat == 'ca' || x.ch == 'dist' || _explosifs.contains(id) || _portes.contains(id) || _sansRole.contains(id)) {
-    return null;
-  }
-  if (_tronc.contains(x.pat) && !_polyOui.contains(id)) return 'g';
-  if (!estPoly(id, cat)) return 'i';
-  final base = _complements.contains(id) ? 'c' : 'b';
-  if (muscle != null && pat2musc[x.pat] != muscle && x.pat2 != null && pat2musc[x.pat2] == muscle) return 'c';
-  return base;
-}
 
 const nomsRoles = {'b': 'Base', 'c': 'Complément', 'i': 'Isolation', 'g': 'Gainage'};
 

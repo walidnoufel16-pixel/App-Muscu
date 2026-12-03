@@ -246,8 +246,12 @@ class Exercice {
   final String? ou;
   final bool bt;
   final String? poste;
+  /// Jamais dans une séance construite par Oxa (horsIA du site) ; côté par côté (cote).
+  final bool horsIA;
+  final bool cote;
   const Exercice(this.n, this.ch,
-      {this.m = '', this.pat = '', this.pat2, this.eq = 0, this.d = 0, this.soin = false, this.acc, this.ou, this.bt = false, this.poste});
+      {this.m = '', this.pat = '', this.pat2, this.eq = 0, this.d = 0, this.soin = false, this.acc, this.ou, this.bt = false, this.poste,
+      this.horsIA = false, this.cote = false});
 
   factory Exercice.depuis(Map<String, dynamic> j) => Exercice(
         j['n'] as String? ?? '',
@@ -262,5 +266,7 @@ class Exercice {
         ou: j['ou'] as String?,
         bt: j['bt'] != null && j['bt'] != false && j['bt'] != 0,
         poste: j['poste'] as String?,
+        horsIA: j['horsIA'] != null && j['horsIA'] != false && j['horsIA'] != 0,
+        cote: j['cote'] != null && j['cote'] != false && j['cote'] != 0,
       );
 }

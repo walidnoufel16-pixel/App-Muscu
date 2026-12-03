@@ -8,6 +8,7 @@
    On part toujours du document brut du compte : tout ce que l'appli ne connaît pas est gardé tel
    quel. ts du document mis à jour : le site voit qu'un autre appareil a écrit et reprend ses séances. */
 import 'dart:convert';
+import 'dart:math' show Random;
 
 import 'charge.dart' show okDe;
 import 'modele.dart';
@@ -197,3 +198,49 @@ Map<String, dynamic> supprimerSeance(Map<String, dynamic> brut, int i, {DateTime
   doc['ts'] = (maintenant ?? DateTime.now()).millisecondsSinceEpoch;
   return doc;
 }
+
+/// Une séance construite par Oxa (séance du jour, « Programmer demain »), rangée comme le site : à la fin
+/// de SEANCES avec ses réglages (gen : muscles, durée, objectif), `auto` tant qu'on ne la garde pas (elle
+/// n'entre pas dans « Mes séances », comme une séance d'Oxa pas gardée sur le site). `pour` : programmée
+/// ce jour-là dans l'agenda (AGENDA), avec le rappel habituel du site pour un jour à venir.
+/// Renvoie le document et l'index de la séance.
+({Map<String, dynamic> doc, int i}) ajouterSeanceOxa(Map<String, dynamic> brut, String nom, List<Map<String, dynamic>> ex,
+    {required List<String> m, required int duree, required int obj, bool garder = false, String? pour, String? auj, String? id, DateTime? maintenant}) {
+  final doc = _copie(brut);
+  final l = _seances(doc);
+  doc['SEANCES'] = [
+    ...l,
+    {
+      'nom': nomOuDefaut(nom),
+      'ex': ex,
+      'obj': obj,
+      'gen': {'m': m, 'd': duree, 'obj': obj},
+      if (!garder) 'auto': true,
+    },
+  ];
+  final i = l.length;
+  if (pour != null) {
+    final a = (doc['A'] as Map?) ?? const {};
+    final avenir = auj == null || pour.compareTo(auj) > 0;
+    final rappel = !avenir
+        ? null
+        : a.containsKey('rappelAgenda')
+        ? a['rappelAgenda']
+        : {'veille': true, 'h': 20};
+    doc['AGENDA'] = [
+      ...((doc['AGENDA'] as List?) ?? const []),
+      {
+        'id': id ?? _nouvelId(maintenant),
+        'd': pour,
+        'nom': nomOuDefaut(nom),
+        'quoi': {'t': 'libre', 'i': i},
+        'rappel': ?rappel,
+      },
+    ];
+  }
+  doc['ts'] = (maintenant ?? DateTime.now()).millisecondsSinceEpoch;
+  return (doc: doc, i: i);
+}
+
+/// Un identifiant court pour l'agenda, comme nouvelId du site (base 36).
+String _nouvelId(DateTime? t) => '${(t ?? DateTime.now()).millisecondsSinceEpoch.toRadixString(36)}${Random().nextInt(1296).toRadixString(36)}';

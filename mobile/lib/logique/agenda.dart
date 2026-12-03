@@ -16,7 +16,9 @@ class Prevu {
   final Famille famille;
   final bool hebdo;
   final List<String> sauf;
-  const Prevu(this.d, this.nom, {this.famille = Famille.muscu, this.hebdo = false, this.sauf = const []});
+  /// Ce qui est programmé, tel que le site le range : { t: libre, i }, { t: reco, m }, { t: course, cle }…
+  final Map<String, dynamic> quoi;
+  const Prevu(this.d, this.nom, {this.famille = Famille.muscu, this.hebdo = false, this.sauf = const [], this.quoi = const {}});
 
   factory Prevu.depuis(Map<String, dynamic> j) {
     final t = (j['quoi'] as Map?)?['t'];
@@ -30,6 +32,7 @@ class Prevu {
           : Famille.muscu,
       hebdo: j['hebdo'] == true,
       sauf: [for (final x in (j['sauf'] as List?) ?? const []) x.toString()],
+      quoi: Map<String, dynamic>.from((j['quoi'] as Map?) ?? const {}),
     );
   }
 }

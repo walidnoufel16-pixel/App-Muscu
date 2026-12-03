@@ -27,6 +27,7 @@ void main() {
   testWidgets('la prochaine séance, puis les autres', (t) async {
     final hier = jourDe(DateTime.now().subtract(const Duration(days: 1)));
     await t.pumpWidget(app(compteDe({
+      'A': {'mode': 'suivi'},
       'SEANCES': [
         {'nom': 'Jambes', 'ex': [{'id': 'sq'}]},
         {'nom': 'Pecs', 'ex': [{'id': 'dc'}]},
