@@ -24,6 +24,8 @@ import '../logique/repas.dart' show chargerDonneesRepas;
 import '../logique/retirer.dart' as retirer;
 import '../logique/salle.dart' show Salle;
 import '../logique/seances.dart' as seances;
+import '../logique/soin.dart' show chargerSoin;
+import '../logique/street.dart' show chargerStreet;
 import '../ecrans/vignette.dart' show Photo;
 import 'brouillon.dart';
 
@@ -107,6 +109,10 @@ class Compte extends ChangeNotifier {
     salle = Salle.depuis(jsonDecode(await rootBundle.loadString('assets/salle.json')) as Map<String, dynamic>);
     /* aliments, recettes et prix de l'onglet Repas (outils/exporter-repas.mjs) */
     chargerDonneesRepas(jsonDecode(await rootBundle.loadString('assets/repas.json')) as Map<String, dynamic>);
+    /* Soin & mobilité et Oxa Street de « Plus d'entraînements » (outils/exporter-entrainements.mjs) */
+    final en = jsonDecode(await rootBundle.loadString('assets/entrainements.json')) as Map<String, dynamic>;
+    chargerSoin(en);
+    chargerStreet(en);
   }
 
   /// Envoie le code à six chiffres. Pas de création de compte ici : on retrouve celui du site.

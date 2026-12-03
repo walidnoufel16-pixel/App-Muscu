@@ -1,9 +1,11 @@
 /* La fiche d'un exercice (comme web/components/repere/fiche-exercice.tsx) : les photos départ et
    fin qui alternent en fondu pour montrer le mouvement, le nom, les muscles, puis Exécution,
-   Erreurs fréquentes et Comment progresser. S'ouvre en touchant un exercice pendant la séance. */
+   Erreurs fréquentes et Comment progresser. S'ouvre en touchant un exercice pendant la séance.
+   Un exercice de street workout montre aussi l'étape d'avant et la suivante dans sa famille (lib/logique/street.dart). */
 import 'package:material_ui/material_ui.dart';
 
 import '../donnees/compte.dart';
+import '../logique/street.dart' show etapesDe, streetPret;
 import 'vignette.dart';
 
 Future<void> ouvrirFiche(BuildContext context, Compte compte, String id) => showModalBottomSheet<void>(
@@ -38,6 +40,20 @@ class _Fiche extends StatelessWidget {
         if ((x?.m ?? '').isNotEmpty) ...[
           const SizedBox(height: 4),
           Text(x!.m, style: TextStyle(fontSize: 14.5, color: gris)),
+        ],
+        /* street workout : l'étape d'avant et la suivante dans la famille de l'exercice */
+        if ((streetPret ? etapesDe(id) : null) case final et? when et.avant != null || et.apres != null) ...[
+          titre('Street workout'),
+          for (final (o, sens) in [(et.avant, "Étape d'avant"), (et.apres, 'Étape suivante')])
+            if (o != null && compte.catalogue[o] != null)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Vignette(photo: compte.photos[o], taille: 44),
+                title: Text(compte.catalogue[o]!.n, maxLines: 2, overflow: TextOverflow.ellipsis),
+                subtitle: Text(sens),
+                trailing: Icon(sens == 'Étape suivante' ? Icons.arrow_forward : Icons.arrow_back, size: 18),
+                onTap: () => ouvrirFiche(context, compte, o),
+              ),
         ],
         Builder(
           builder: (context) {
