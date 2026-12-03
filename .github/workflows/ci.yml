@@ -62,10 +62,11 @@ jobs:
         run: |
           git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
-      - name: Catalogue des exercices à jour
+      - name: Catalogue des exercices et données des repas à jour
         run: |
           node outils/exporter-exercices.mjs
-          git diff --exit-code assets/exercices.json assets/fiches.json assets/corps.json assets/salle.json
+          node outils/exporter-repas.mjs
+          git diff --exit-code assets/exercices.json assets/fiches.json assets/corps.json assets/salle.json assets/repas.json
       - run: flutter pub get
       - name: Analyse
         run: flutter analyze
