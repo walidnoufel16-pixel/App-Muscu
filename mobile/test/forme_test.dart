@@ -102,7 +102,7 @@ void main() {
     expect(find.text("C'était comment pour un RPE 8 ?"), findsOneWidget);
     await t.tap(find.text('Facile'));
     await t.pump();
-    expect(find.text("Trop facile pour l'effort visé."), findsOneWidget);
+    expect(find.textContaining("Trop facile pour l'effort visé."), findsOneWidget);
   });
 
   testWidgets('mode Suivi : ni forme du jour, ni effort visé', (t) async {

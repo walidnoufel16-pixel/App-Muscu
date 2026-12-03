@@ -13,7 +13,7 @@ Widget app(Widget w) => MaterialApp(theme: themeOxa(Brightness.light), home: w);
 
 /// Un téléphone assez haut pour tout le Profil.
 void grand(WidgetTester t) {
-  t.view.physicalSize = const Size(390 * 3, 1100 * 3);
+  t.view.physicalSize = const Size(390 * 3, 1700 * 3);
   t.view.devicePixelRatio = 3;
   addTearDown(t.view.reset);
 }
@@ -49,6 +49,7 @@ void main() {
   });
 
   testWidgets('compte limité au mode Suivi : pas de choix de mode', (t) async {
+    grand(t);
     await t.pumpWidget(app(EcranProfil(compte: compteDe({'A': {'mode': 'suivi', 'suiviSeul': true}}))));
     expect(find.text('Guidé'), findsNothing);
     expect(find.text('Se déconnecter'), findsOneWidget);

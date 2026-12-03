@@ -88,7 +88,7 @@ void main() {
     expect((s['gen'] as Map)['d'], 45);
     expect((s['ex'] as List).first, containsPair('ro', isA<String>()));
     expect((s['ex'] as List).first.containsKey('k'), isFalse);
-    expect(find.text('Terminer la séance'), findsWidgets);
+    expect(find.text('Répondre'), findsOneWidget); // la séance ouverte, en Guidé : « Comment tu te sens ? »
   });
 
   testWidgets('repos après une séance hier (3 par semaine) : cardio doux, programmer demain', (t) async {
