@@ -26,8 +26,9 @@ class CompteLocal extends Compte {
 
   @override
   Future<({String? err, int? i})> ajouterSeanceOxa(String nom, List<Map<String, dynamic>> ex,
-      {required List<String> m, required int duree, required int obj, bool garder = false, String? pour, String? auj}) async {
-    final r = seances.ajouterSeanceOxa(doc, nom, ex, m: m, duree: duree, obj: obj, garder: garder, pour: pour, auj: auj, id: 'test');
+      {required List<String> m, required int duree, required int obj, bool garder = false, String? pour, String? auj, List<String> avisIgnores = const []}) async {
+    final r = seances.ajouterSeanceOxa(doc, nom, ex,
+        m: m, duree: duree, obj: obj, garder: garder, pour: pour, auj: auj, avisIgnores: avisIgnores, id: 'test');
     doc = r.doc;
     etat = Etat.depuis(doc);
     notifyListeners();

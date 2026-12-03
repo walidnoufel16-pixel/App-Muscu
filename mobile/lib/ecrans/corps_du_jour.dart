@@ -2,16 +2,19 @@
    (web/components/repere/corps-du-jour.tsx) dans accueil-suivi.tsx : le corps de face ou de dos, teinté
    selon les séries des 7 derniers jours ; toucher des muscles fait apparaître « Choisir mes exercices »,
    qui propose leurs exercices rangés par rôle (la feuille d'ajout du mode Suivi, ajout-exercice.tsx),
-   puis ouvre la création de séance avec ceux qu'on a cochés. Logique : lib/logique/muscles_du_jour.dart. */
+   puis ouvre la création de séance avec ceux qu'on a cochés. Logique : lib/logique/muscles_du_jour.dart.
+   En mode Guidé, comme le site : « Créer ma séance » ouvre l'assistant avec ces muscles cochés (ecrans/creer_seance.dart). */
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
 import '../donnees/compte.dart';
 import '../logique/materiel.dart';
+import '../logique/mode.dart' show Mode, modeDe;
 import '../logique/modele.dart';
 import '../logique/muscles_du_jour.dart';
 import '../logique/progres.dart' show nomMuscle, pat2musc;
 import 'accueil_suivi.dart' show Silhouettes;
+import 'creer_seance.dart';
 import 'editer_seance.dart';
 import 'materiel.dart';
 import 'vignette.dart';
@@ -39,10 +42,14 @@ class _CorpsDuJourState extends State<CorpsDuJour> {
   Future<void> _choisir() async {
     HapticFeedback.lightImpact();
     final cree = await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (_) => EcranExercicesMuscles(compte: widget.compte, muscles: List.of(_m)),
+      builder: (_) => _guide
+          ? EcranCreerSeance(compte: widget.compte, muscles: List.of(_m))
+          : EcranExercicesMuscles(compte: widget.compte, muscles: List.of(_m)),
     ));
     if (cree == true && mounted) setState(_m.clear);
   }
+
+  bool get _guide => modeDe(widget.etat.a) == Mode.guide;
 
   @override
   Widget build(BuildContext context) {
@@ -142,7 +149,7 @@ class _CorpsDuJourState extends State<CorpsDuJour> {
               style: FilledButton.styleFrom(shape: const StadiumBorder()),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Flexible(
-                  child: Text('Choisir mes exercices · ${_m.map(nomMuscle).join(', ')}',
+                  child: Text('${_guide ? 'Créer ma séance' : 'Choisir mes exercices'} · ${_m.map(nomMuscle).join(', ')}',
                       maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                 ),
                 const SizedBox(width: 8),

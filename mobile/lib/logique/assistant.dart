@@ -14,6 +14,7 @@ import 'charge.dart' show secondesDe;
 import 'materiel.dart' show exoFiltre, selDeclare;
 import 'modele.dart';
 import 'profil_sportif.dart' show groupesDe, prioDe;
+import 'progres.dart' show nomMuscle;
 import 'recuperation.dart' show effortsEndurance, etatGroupes;
 import 'roles.dart';
 
@@ -536,4 +537,23 @@ List<ExGen> seancePour(Etat e, List<String> m, String jour, Map<String, Exercice
       prio: prioDuProfil(a),
       habitudes: habitudes,
       dense: d == 30);
+}
+
+/* ---------------- raccourcis du choix des muscles (raccourcis.ts) ---------------- */
+const raccourcis = [
+  (k: 'full', n: 'Full body', d: 'tout le corps', m: ['pec', 'dos', 'qua', 'isc', 'epa', 'abd']),
+  (k: 'haut', n: 'Haut du corps', d: 'pecs, dos, épaules, bras', m: ['pec', 'dos', 'epa', 'bic', 'tri']),
+  (k: 'bas', n: 'Bas du corps', d: 'jambes et abdos', m: ['qua', 'isc', 'mol', 'abd']),
+];
+
+/// Le raccourci dont ces muscles sont exactement la sélection (dans n'importe quel ordre).
+String? raccourciDe(List<String> m) =>
+    raccourcis.where((x) => x.m.length == m.length && x.m.every(m.contains)).firstOrNull?.k;
+
+/// Le nom d'une séance construite pour ces muscles : celui du raccourci (« Haut du corps »), sinon
+/// « Épaules · Dos » ; « Full body » à partir de 5 muscles (nomSeance du site).
+String nomSeance(List<String> m) {
+  final r = raccourcis.where((x) => x.k == raccourciDe(m)).firstOrNull;
+  if (r != null) return r.n;
+  return m.length < 5 ? m.map(nomMuscle).join(' · ') : 'Full body';
 }

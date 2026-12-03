@@ -3,19 +3,28 @@
    qu'on retire ou réordonne (poignée à droite). La séance s'enregistre dans le compte
    (document relu juste avant d'écrire) et apparaît aussi sur le site. Une séance existante
    peut être supprimée. Depuis le corps de Mes séances (ecrans/corps_du_jour.dart), elle arrive avec le
-   nom des muscles et les exercices déjà cochés. */
+   nom des muscles et les exercices déjà cochés. En mode Guidé, l'avis d'Oxa (ecrans/avis_oxa.dart) au-dessus des
+   exercices, comme le composeur du site, avec séries, répétitions et repos de chaque exercice : ce qu'il règle est
+   enregistré avec la séance ; les avis refusés au choix des muscles (avisIgnores) restent ignorés. */
 import 'package:material_ui/material_ui.dart';
 
 import '../donnees/compte.dart';
+import '../logique/assistant.dart' show ExGen;
+import '../logique/avis_seance.dart' show BrouillonAvis;
+import '../logique/mode.dart';
 import '../logique/seances.dart';
+import 'avis_oxa.dart';
 import 'choix_exercices.dart';
 import 'vignette.dart';
 
-class _Ligne {
-  final String id;
-  /// Position dans la séance avant modification (null : ajouté ici).
+/// Un exercice de la séance, avec sa position avant modification (`o`, null : ajouté ici).
+class _Ligne extends ExGen {
   final int? o;
-  const _Ligne(this.id, [this.o]);
+  final String _avant;
+  _Ligne(super.id, super.s, super.r, super.p, [this.o]) : _avant = '$id|$s|$r|$p';
+
+  /// Inchangée depuis l'ouverture : la séance garde ses propres réglages tels quels.
+  bool get intacte => o != null && _avant == '$id|$s|$r|$p';
 }
 
 class EcranEditerSeance extends StatefulWidget {
@@ -33,7 +42,8 @@ class EcranEditerSeance extends StatefulWidget {
 
 class _EcranEditerSeanceState extends State<EcranEditerSeance> {
   final _nom = TextEditingController();
-  final _lignes = <_Ligne>[];
+  late final BrouillonAvis _brouillon;
+  List<ExGen> get _lignes => _brouillon.ex;
   String? _signature;
   bool _occupe = false;
 
@@ -45,17 +55,26 @@ class _EcranEditerSeanceState extends State<EcranEditerSeance> {
     super.initState();
     final i = widget.i;
     final s = i == null ? null : _compte.etat?.seances[i];
+    _brouillon = BrouillonAvis([], obj: s?.obj?.toInt(), genM: s?.genM, avisIgnores: s?.avisIgnores ?? const [], enregistree: s != null);
     if (s != null) {
       _signature = s.signature;
       _nom.text = s.nom;
       for (var j = 0; j < s.ex.length; j++) {
-        _lignes.add(_Ligne(s.ex[j].id, j));
+        final e = s.ex[j];
+        _lignes.add(_Ligne(e.id, e.s, e.r, e.p, j));
       }
     } else if (i == null) {
       _nom.text = widget.nom ?? '';
-      _lignes.addAll(widget.ids.map(_Ligne.new));
+      _lignes.addAll(widget.ids.map(_nouvelle_));
     }
   }
+
+  _Ligne _nouvelle_(String id) {
+    final d = exParDefaut(id, _compte.catalogue);
+    return _Ligne(id, d['s'] as int, d['r'] as int, d['p'] as String);
+  }
+
+  bool get _guide => modeDe(_compte.etat?.a ?? const {}) == Mode.guide;
 
   @override
   void dispose() {
@@ -73,7 +92,7 @@ class _EcranEditerSeanceState extends State<EcranEditerSeance> {
       builder: (_) => EcranChoixExercices(compte: _compte, dejaPris: {for (final l in _lignes) l.id}),
     ));
     if (ids == null || ids.isEmpty || !mounted) return;
-    setState(() => _lignes.addAll(ids.map(_Ligne.new)));
+    setState(() => _lignes.addAll(ids.map(_nouvelle_)));
   }
 
   Future<void> _enregistrer() async {
@@ -81,10 +100,11 @@ class _EcranEditerSeanceState extends State<EcranEditerSeance> {
     if (_nom.text.trim().isEmpty) return _dire('Donne un nom à ta séance.');
     if (_lignes.isEmpty) return _dire('Ajoute au moins un exercice.');
     setState(() => _occupe = true);
+    Map<String, dynamic>? reg(ExGen l) => l is _Ligne && l.intacte ? null : {'s': l.s, 'r': l.r, 'p': l.p};
     final err = _nouvelle
-        ? await _compte.creerSeance(_nom.text, [for (final l in _lignes) l.id])
+        ? await _compte.creerSeance(_nom.text, [for (final l in _lignes) l.id], reglages: [for (final l in _lignes) reg(l)])
         : await _compte.modifierSeance(
-            widget.i!, _signature!, _nom.text, [for (final l in _lignes) ExModifie(l.id, l.o)]);
+            widget.i!, _signature!, _nom.text, [for (final l in _lignes) ExModifie(l.id, l is _Ligne ? l.o : null, reg(l))]);
     if (!mounted) return;
     setState(() => _occupe = false);
     if (err != null) return _dire(err);
@@ -167,6 +187,8 @@ class _EcranEditerSeanceState extends State<EcranEditerSeance> {
               child: Text(_lignes.isEmpty ? 'EXERCICES' : 'EXERCICES · ${_lignes.length}',
                   style: TextStyle(fontSize: 12, letterSpacing: 0.8, fontWeight: FontWeight.w700, color: gris)),
             ),
+            if (_guide)
+              AvisOxa(compte: _compte, brouillon: _brouillon, auj: jourDe(DateTime.now()), onAppliquer: () => setState(() {})),
             if (_lignes.isEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
@@ -188,8 +210,9 @@ class _EcranEditerSeanceState extends State<EcranEditerSeance> {
           proxyDecorator: (child, _, _) => Material(color: Colors.transparent, elevation: 4, borderRadius: BorderRadius.circular(16), child: child),
           itemBuilder: (context, k) {
             final l = _lignes[k], x = _compte.catalogue[l.id];
+            final reglage = '${l.s} × ${nb(l.r)}${x?.ch == 'temps' ? ' s' : ''} · repos ${l.p}';
             return Padding(
-              key: ValueKey(l.id),
+              key: ObjectKey(l),
               padding: const EdgeInsets.only(bottom: 6),
               child: Container(
                 decoration: BoxDecoration(color: t.colorScheme.surfaceContainer, borderRadius: BorderRadius.circular(16)),
@@ -201,7 +224,9 @@ class _EcranEditerSeanceState extends State<EcranEditerSeance> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(x?.n ?? l.id, maxLines: 2, overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                      if ((x?.m ?? '').isNotEmpty)
+                      if (_guide)
+                        Text(reglage, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: gris))
+                      else if ((x?.m ?? '').isNotEmpty)
                         Text(x!.m, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: gris)),
                     ]),
                   ),

@@ -3,7 +3,7 @@
 L'appli iOS et Android d'Oxa. À terme, elle remplace l'appli web ; le site reste une vitrine
 avec les liens vers l'App Store et le Play Store.
 
-**Version actuelle : mode Suivi, et le mode Guidé sans Oxa Plan (profil sportif, mise en route, séance du jour).** « Créer mon compte » comme sur le site : un surnom et une adresse
+**Version actuelle : mode Suivi, et le mode Guidé sans Oxa Plan (profil sportif, mise en route, séance du jour, avis d'Oxa, bilan de la semaine, « Créer une séance pour moi »).** « Créer mon compte » comme sur le site : un surnom et une adresse
 facultative, compte créé sans mot de passe (connexion anonyme), l'adresse confirmée par un code
 (`lib/logique/inscription.dart`, `ecrans/adresse.dart`, aussi depuis Profil pour un compte sans adresse).
 Le document rangé à la création est celui du site : mode Suivi verrouillé (`A.suiviSeul`), accueil du site
@@ -73,6 +73,25 @@ tant qu'on ne la garde pas) et l'ouvre dans l'écran de séance, qui l'enregistr
 « Programmer demain » la pose dans l'agenda du site (AGENDA, avec le rappel habituel). Pas encore : la veille d'une sortie
 dure du plan de course, les jambes ne sont pas écartées d'office (Oxa Run n'est pas dans l'appli).
 
+Mode Guidé, étape 3. « Créer une séance pour moi » (`ecrans/creer_seance.dart`, comme `web/app/entrainement/assistant`, onglet
+Muscu) : les muscles (Full body, Haut du corps, Bas du corps, sur le corps ou en liste, avec ceux travaillés au passage), la
+suggestion d'Oxa sur ce choix (avisMuscles : « + Lombaires », « + Dos »…, ou « À savoir » pour un muscle qui récupère), le
+matériel du Profil, la durée et l'objectif ; la séance est construite par seancePour (même hasard que le site) et s'ouvre dans
+l'aperçu : « Commencer », « Garder dans Mes séances », « Programmer un jour » (agenda du site, à la date choisie). Une suggestion
+refusée (« Non merci ») est rangée avec la séance (`avisIgnores`) et ne revient plus. L'assistant s'ouvre depuis « Je choisis
+mes muscles » de la mise en route et, en mode Guidé, depuis le corps de Mes séances (« Créer ma séance » avec les muscles cochés ;
+en Suivi, le corps ouvre toujours le choix des exercices).
+L'avis d'Oxa (`ecrans/avis_oxa.dart`, comme `avis-seance.tsx`) dans l'aperçu et dans l'éditeur de séance en mode Guidé : deux
+conseils à la fois (récupération, zones à ménager, volume, équilibre, ordre, réglages), chacun avec son bouton (retirer, ajouter,
+remplacer, déplacer, ajuster) et « Ignorer » ; l'éditeur montre alors séries, répétitions et repos, et enregistre ce que l'avis a
+réglé. Pas de conseil d'équilibre sur une séance qu'Oxa vient de construire. Logique : `lib/logique/avis_seance.dart`, mêmes cas
+de test que `avis-seance.test.ts` (sans les blocs cardio des séances combinées, absents de l'appli ; le gabarit en cases du
+composeur guidé, `gabarit.ts`, n'est pas repris).
+Le bilan de la semaine (`ecrans/bilan_semaine.dart`, comme `bilan-semaine.tsx`), le lundi et le mardi en tête de Progrès :
+séances sur l'objectif en anneau, record, muscle le plus travaillé, celui à travailler ; en feuille, les séries par muscle face à
+la cible du niveau, les records, les protéines si elles sont notées sur le site, et « Partager ma semaine » (copie le texte).
+Logique : `lib/logique/bilan_semaine.dart`, mêmes cas de test que le bilan de `gains-rapides.test.ts`.
+
 Progrès (`lib/logique/progres.dart`, mêmes calculs et cas de test que `web/app/progres`) :
 la semaine (série de semaines, objectif, séries comparées à la semaine d'avant, calendrier de 4 semaines),
 les séries par muscle sur 7 jours, la progression par exercice (charge, séries, 1RM estimé, « Prochaine fois »)
@@ -85,9 +104,10 @@ tant qu'aucune pesée n'est notée, puis la courbe des pesées et « Noter » (A
 - Même projet Supabase que le site : table `etats`, un document JSON par compte.
 - `lib/logique/` : logique pure, reprise de `web/lib/logic/` avec les mêmes cas de test
   (`mode.ts`, la charge proposée de `core.ts`, l'historique de `historique.ts`, la séance du jour de
-  `recommandation.ts`, `assistant.ts`, `generer-seance.ts`, `roles.ts`, `echauffement.ts`, `variantes.ts`).
+  `recommandation.ts`, `assistant.ts`, `generer-seance.ts`, `roles.ts`, `echauffement.ts`, `variantes.ts`, `avis-seance.ts`,
+  `bilan-semaine.ts`).
 - Pour écrire, l'appli relit le document du compte juste avant et n'y change que ce qu'on vient de faire
-  (séance faite, séance créée, modifiée ou supprimée, séance d'Oxa rangée ou programmée, séance retirée de l'historique).
+  (séance faite, séance créée, modifiée ou supprimée, séance d'Oxa rangée ou programmée (avec ses avis refusés), séance retirée de l'historique).
 - `assets/exercices.json` : copie du catalogue du site (avec horsIA et côté par côté, pour les séances construites), à régénérer après chaque changement :
   `node outils/exporter-exercices.mjs` (la CI vérifie qu'elle est à jour). Il copie aussi les textes
   des fiches (`assets/fiches.json`).

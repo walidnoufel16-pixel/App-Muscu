@@ -113,22 +113,30 @@ void archiver(Map<String, dynamic> log, String k) {
 }
 
 /// Ajoute une séance à la fin de « Mes séances ».
+/// `reglages` : séries, répétitions et repos réglés dans l'éditeur (l'avis d'Oxa), sinon ceux par défaut.
 Map<String, dynamic> creerSeance(Map<String, dynamic> brut, String nom, List<String> ids, Map<String, Exercice> cat,
-    {DateTime? maintenant}) {
+    {DateTime? maintenant, List<Map<String, dynamic>?>? reglages}) {
   final doc = _copie(brut);
   doc['SEANCES'] = [
     ..._seances(doc),
-    {'nom': nomOuDefaut(nom), 'ex': [for (final id in ids) exParDefaut(id, cat)]},
+    {
+      'nom': nomOuDefaut(nom),
+      'ex': [
+        for (var n = 0; n < ids.length; n++) {...exParDefaut(ids[n], cat), ...?(reglages != null && n < reglages.length ? reglages[n] : null)},
+      ],
+    },
   ];
   doc['ts'] = (maintenant ?? DateTime.now()).millisecondsSinceEpoch;
   return doc;
 }
 
 /// Un exercice de la séance modifiée : sa position d'avant (`o`, null s'il est nouveau) et son id.
+/// `reg` : séries, répétitions et repos réglés dans l'éditeur (l'avis d'Oxa), qui remplacent les anciens.
 class ExModifie {
   final int? o;
   final String id;
-  const ExModifie(this.id, [this.o]);
+  final Map<String, dynamic>? reg;
+  const ExModifie(this.id, [this.o, this.reg]);
 }
 
 /// Modifie la séance `i` : nouveau nom, exercices gardés (avec leurs réglages), ajoutés, retirés
@@ -144,7 +152,7 @@ Map<String, dynamic> modifierSeance(
   for (var n = 0; n < ex.length; n++) {
     final e = ex[n], o = e.o;
     final a = o != null && o < anciens.length && anciens[o] is Map ? Map<String, dynamic>.from(anciens[o] as Map) : null;
-    final x = a != null && a['id'] == e.id ? a : exParDefaut(e.id, cat);
+    final x = {...(a != null && a['id'] == e.id ? a : exParDefaut(e.id, cat)), ...?e.reg};
     /* un superset ne tient que si les deux exercices restent côte à côte, dans le même ordre */
     final suivant = n + 1 < ex.length ? ex[n + 1].o : null;
     if (x['sup'] != null && (o == null || suivant != o + 1)) x.remove('sup');
@@ -205,7 +213,15 @@ Map<String, dynamic> supprimerSeance(Map<String, dynamic> brut, int i, {DateTime
 /// ce jour-là dans l'agenda (AGENDA), avec le rappel habituel du site pour un jour à venir.
 /// Renvoie le document et l'index de la séance.
 ({Map<String, dynamic> doc, int i}) ajouterSeanceOxa(Map<String, dynamic> brut, String nom, List<Map<String, dynamic>> ex,
-    {required List<String> m, required int duree, required int obj, bool garder = false, String? pour, String? auj, String? id, DateTime? maintenant}) {
+    {required List<String> m,
+    required int duree,
+    required int obj,
+    bool garder = false,
+    String? pour,
+    String? auj,
+    String? id,
+    List<String> avisIgnores = const [],
+    DateTime? maintenant}) {
   final doc = _copie(brut);
   final l = _seances(doc);
   doc['SEANCES'] = [
@@ -215,6 +231,7 @@ Map<String, dynamic> supprimerSeance(Map<String, dynamic> brut, int i, {DateTime
       'ex': ex,
       'obj': obj,
       'gen': {'m': m, 'd': duree, 'obj': obj},
+      if (avisIgnores.isNotEmpty) 'avisIgnores': avisIgnores,
       if (!garder) 'auto': true,
     },
   ];

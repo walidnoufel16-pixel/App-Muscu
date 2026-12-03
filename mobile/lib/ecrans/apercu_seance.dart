@@ -3,17 +3,21 @@
    exercices avec séries, répétitions, repos et rôle, chacun remplaçable par une variante (lib/logique/variantes.dart).
    « Commencer » range la séance comme le site (SEANCES, auto tant qu'on ne la garde pas) et ouvre l'écran de
    séance (ecrans/seance.dart), qui l'enregistre comme les autres. « Garder dans Mes séances » la range sans
-   la commencer ; pour demain, « Programmer demain » la pose dans l'agenda du site. */
+   la commencer ; pour demain, « Programmer demain » la pose dans l'agenda du site, et « Programmer un autre jour »
+   à la date choisie. Au-dessus des exercices, l'avis d'Oxa (ecrans/avis_oxa.dart), comme dans le composeur du site :
+   les avis refusés au choix des muscles (`avisIgnores`) suivent la séance. */
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../donnees/compte.dart';
 import '../logique/assistant.dart';
 import '../logique/echauffement.dart';
-import '../logique/mode.dart' show nb;
+import '../logique/avis_seance.dart' show BrouillonAvis;
+import '../logique/mode.dart' show dateDe, decaler, jourDe, nb;
 import '../logique/roles.dart' show roleDe;
 import '../logique/muscles_du_jour.dart' show nomsRoles;
 import '../logique/variantes.dart';
+import 'avis_oxa.dart';
 import 'fiche.dart';
 import 'seance.dart';
 import 'vignette.dart';
@@ -28,6 +32,9 @@ class EcranApercuSeance extends StatefulWidget {
     this.raison,
     this.pour,
     this.auj,
+    this.duree,
+    this.obj,
+    this.avisIgnores = const [],
   });
   final Compte compte;
   final String nom;
@@ -39,12 +46,18 @@ class EcranApercuSeance extends StatefulWidget {
   final String? pour;
   final String? auj;
 
+  /// Durée et objectif choisis dans l'assistant (sinon ceux du profil), et les suggestions refusées.
+  final int? duree, obj;
+  final List<String> avisIgnores;
+
   @override
   State<EcranApercuSeance> createState() => _EcranApercuSeanceState();
 }
 
 class _EcranApercuSeanceState extends State<EcranApercuSeance> {
-  late final List<ExGen> _ex = [for (final e in widget.ex) e.copie()];
+  late final _brouillon = BrouillonAvis([for (final e in widget.ex) e.copie()],
+      obj: widget.obj ?? objProfil(compte.etat?.a ?? const {}), genM: widget.muscles, avisIgnores: widget.avisIgnores);
+  List<ExGen> get _ex => _brouillon.ex;
   bool _occupe = false;
   bool _echauffement = false;
 
@@ -54,11 +67,17 @@ class _EcranApercuSeanceState extends State<EcranApercuSeance> {
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(t)));
 
-  Future<int?> _ranger({bool garder = false}) async {
+  Future<int?> _ranger({bool garder = false, String? pour}) async {
     final a = compte.etat?.a ?? const {};
     setState(() => _occupe = true);
     final r = await compte.ajouterSeanceOxa(widget.nom, [for (final e in _ex) e.versJson()],
-        m: widget.muscles, duree: dureeProfil(a), obj: objProfil(a), garder: garder, pour: widget.pour, auj: widget.auj);
+        m: widget.muscles,
+        duree: widget.duree ?? dureeProfil(a),
+        obj: widget.obj ?? objProfil(a),
+        garder: garder,
+        pour: pour ?? widget.pour,
+        auj: widget.auj ?? jourDe(DateTime.now()),
+        avisIgnores: widget.avisIgnores);
     if (!mounted) return null;
     setState(() => _occupe = false);
     if (r.err != null) _dire(r.err!);
@@ -83,6 +102,27 @@ class _EcranApercuSeanceState extends State<EcranApercuSeance> {
     m
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(demain ? 'Séance programmée pour demain.' : 'Gardée dans Mes séances.')));
+  }
+
+  /// « Programmer un autre jour » : la date choisie (aujourd'hui compris, jusqu'à 4 semaines), dans l'agenda du site.
+  Future<void> _programmer() async {
+    final auj = widget.auj ?? jourDe(DateTime.now());
+    final d = await showDatePicker(
+      context: context,
+      initialDate: dateDe(decaler(auj, 1)),
+      firstDate: dateDe(auj),
+      lastDate: dateDe(decaler(auj, 28)),
+      helpText: 'Programmer la séance',
+    );
+    if (d == null || !mounted) return;
+    final jour = jourDe(d);
+    final i = await _ranger(pour: jour);
+    if (i == null || !mounted) return;
+    final m = ScaffoldMessenger.of(context);
+    Navigator.of(context).pop(false);
+    m
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(jour == auj ? "Séance programmée aujourd'hui." : 'Séance programmée le ${d.day}/${d.month.toString().padLeft(2, '0')}.')));
   }
 
   Future<void> _changer(int k) async {
@@ -162,6 +202,7 @@ class _EcranApercuSeanceState extends State<EcranApercuSeance> {
           ]),
         ),
         const SizedBox(height: 12),
+        AvisOxa(compte: compte, brouillon: _brouillon, auj: widget.pour ?? widget.auj ?? jourDe(DateTime.now()), onAppliquer: () => setState(() {})),
         for (var k = 0; k < _ex.length; k++) _ligne(k),
       ]),
       bottomNavigationBar: SafeArea(
@@ -177,7 +218,10 @@ class _EcranApercuSeanceState extends State<EcranApercuSeance> {
                 icon: const Icon(Icons.play_arrow),
                 label: const Text('Commencer'),
               ),
-              TextButton(onPressed: _occupe || _ex.isEmpty ? null : _garder, child: const Text('Garder dans Mes séances')),
+              Row(children: [
+                Expanded(child: TextButton(onPressed: _occupe || _ex.isEmpty ? null : _garder, child: const Text('Garder dans Mes séances'))),
+                Expanded(child: TextButton(onPressed: _occupe || _ex.isEmpty ? null : _programmer, child: const Text('Programmer un jour'))),
+              ]),
             ],
           ]),
         ),

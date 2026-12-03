@@ -4,6 +4,7 @@
    logique/poids.dart) ; « Objectif » règle les séances par semaine (A.objHebdo), avec le joker du mois
    et le record ; « Noter » ajoute la pesée du jour (A.poids).
    Plus tard : cardio, défis et badges. */
+import 'bilan_semaine.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -86,6 +87,8 @@ class _ContenuState extends State<_Contenu> {
       children: vide
           ? const [_Vide()]
           : [
+              /* le lundi et le mardi : le bilan de la semaine écoulée (ecrans/bilan_semaine.dart) */
+              CarteBilanSemaine(compte: widget.compte, e: e, auj: widget.auj),
               _Section(
                   titre: 'Cette semaine',
                   action: TextButton.icon(
