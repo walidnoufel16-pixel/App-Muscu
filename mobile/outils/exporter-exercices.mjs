@@ -1,6 +1,7 @@
 /* Copie le catalogue des exercices du site (web/lib/data/exercices.ts) vers l'appli mobile
    (assets/exercices.json), en ne gardant que ce que l'appli lit : nom, muscles, type de charge, mouvement, matériel (eq, acc, ou, bt, poste de
-   « Ma salle ») et charge de départ, soin (exercice de Soin & mobilité) ; et les textes des fiches (web/public/data/fiches.json) ;
+   « Ma salle ») et charge de départ, soin (exercice de Soin & mobilité),
+   horsIA (jamais dans une séance construite par Oxa) et cote (côté par côté) ; et les textes des fiches (web/public/data/fiches.json) ;
    les machines et postes de « Ma salle » (assets/salle.json).
    À relancer après chaque changement du catalogue : node outils/exporter-exercices.mjs */
 import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
@@ -29,6 +30,7 @@ if (ZONES.length < 2 || POSTES.length !== Object.keys(salle.match(/export const 
 writeFileSync(join(ici, "../assets/salle.json"), JSON.stringify({ zones: ZONES, postes: POSTES }) + "\n");
 const sortie = Object.fromEntries(Object.entries(EX).map(([id, e]) => [id, {
   n: e.n, m: e.m, ch: e.ch, pat: e.pat, ...(e.pat2 ? { pat2: e.pat2 } : {}), eq: e.eq, d: e.d, ...(e.soin ? { soin: 1 } : {}),
+  ...(e.horsIA ? { horsIA: 1 } : {}), ...(e.cote ? { cote: 1 } : {}),
   ...(e.acc ? { acc: e.acc } : {}), ...(e.ou ? { ou: e.ou } : {}), ...(e.bt ? { bt: 1 } : {}), ...(POSTE_DE[id] ? { poste: POSTE_DE[id] } : {}),
 }]));
 writeFileSync(join(ici, "../assets/exercices.json"), JSON.stringify(sortie) + "\n");

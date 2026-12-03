@@ -1,5 +1,6 @@
 /* Mes séances (accueil du mode Suivi, comme web/components/repere/accueil-suivi.tsx) : la semaine et la
-   récupération (ecrans/accueil_suivi.dart, sauf pour un compte qui n'a encore rien fait), la prochaine
+   récupération (ecrans/accueil_suivi.dart, sauf pour un compte qui n'a encore rien fait), en mode Guidé la
+   séance du jour proposée par Oxa (ecrans/seance_du_jour.dart), la prochaine
    séance en grand avec « Commencer », puis les autres avec leur « Dernière fois ».
    Dessous, le corps pour composer une séance par muscles (ecrans/corps_du_jour.dart).
    Toucher une séance l'ouvre (ecrans/seance.dart) ; « Nouvelle séance » en crée une (ecrans/editer_seance.dart). */
@@ -12,6 +13,7 @@ import 'accueil_suivi.dart';
 import 'corps_du_jour.dart';
 import 'editer_seance.dart';
 import 'seance.dart';
+import 'seance_du_jour.dart';
 import 'vignette.dart';
 
 class EcranMesSeances extends StatelessWidget {
@@ -59,18 +61,13 @@ class EcranMesSeances extends StatelessWidget {
                   _Erreur(texte: compte.erreur!, reessayer: compte.recharger)
                 else ...[
                   if (e != null) AccueilSuivi(compte: compte, etat: e, auj: auj),
+                  /* mode Guidé : la séance du jour proposée par Oxa */
+                  if (e != null && modeDe(e.a) == Mode.guide) CarteDuJour(compte: compte, etat: e, auj: auj),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
                     child: Text('MES SÉANCES',
                         style: TextStyle(fontSize: 12, letterSpacing: 0.8, fontWeight: FontWeight.w700, color: t.colorScheme.onSurfaceVariant)),
                   ),
-                  if (modeDe(e?.a) == Mode.guide) ...[
-                    _Carte(
-                      enfant: Text('Ton compte est en mode Guidé : les séances proposées par Oxa sont sur le site. Ici, tu notes tes séances à toi.',
-                          style: TextStyle(fontSize: 13.5, height: 1.35, color: t.colorScheme.onSurfaceVariant)),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
                   if (p == null)
                     _Carte(
                       bordure: true,
