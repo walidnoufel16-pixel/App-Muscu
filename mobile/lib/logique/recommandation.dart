@@ -8,9 +8,10 @@
    - Repos imposé par le rythme : séances de la semaine faites ; à 3 par semaine et moins, jamais deux
      jours d'affilée ; à 4, jamais trois.
    - Les séances programmées sur le site (AGENDA) comptent comme faites pour la suite.
-   Pas encore : la veille d'une sortie dure du plan de course (Oxa Run n'est pas dans l'appli), les jambes
-   ne sont pas écartées d'office ; elles le sont la veille d'une autre activité qui les sollicite. */
+   - La veille d'une sortie dure du plan de course (courseDureLe) ou d'une autre activité qui les sollicite,
+     les jambes sont écartées. */
 import 'agenda.dart';
+import 'course.dart' show PlanCourse, genererPlan;
 import 'mode.dart';
 import 'modele.dart';
 import 'progres.dart' show lundiDe, objectifHebdo, pat2musc;
@@ -339,6 +340,21 @@ Map<String, String> _representants(Map<String, Exercice> cat) {
 bool activiteJambesLe(Etat e, String d) => e.activites.any((a) =>
     a['d'] == d && a['int'] is num && (a['int'] as num) > 0 && ((a['m'] as List?) ?? const []).any((g) => g == 'qua' || g == 'isc'));
 
+const _dures = {'longue', 'seuil', 'vma', 'allure', 'hyrox', 'course'};
+
+/// Une sortie exigeante du plan de course (Oxa Run) est-elle programmée ce jour-là dans l'agenda ?
+bool courseDureLe(Etat e, String d, String auj) {
+  final plan = PlanCourse.depuis(e.course);
+  if (plan == null) return false;
+  final p = joursAgenda(e, d, auj, 1).firstOrNull?.prevus.where((x) => x.quoi['t'] == 'course').firstOrNull;
+  final cle = p?.quoi['cle'];
+  if (cle is! String) return false;
+  final kj = [for (final x in cle.split('|')) int.tryParse(x)];
+  if (kj.length < 2 || kj[0] == null || kj[1] == null) return false;
+  final S = genererPlan(plan), k = kj[0]!, j = kj[1]!;
+  return k >= 0 && k < S.length && j >= 0 && j < S[k].seances.length && _dures.contains(S[k].seances[j].type);
+}
+
 /// La séance du jour d'Oxa pour le jour `d` : historique, séances programmées sur le site (elles comptent
 /// comme faites), muscles écartés (A.recoSans), niveau, rythme, course, cardio et activités.
 Recommandation recoPour(Etat e, String d, String auj, Map<String, Exercice> cat) {
@@ -377,7 +393,7 @@ Recommandation recoPour(Etat e, String d, String auj, Map<String, Exercice> cat)
     }
   }
   final ecartes = ecartesDe(e.a['recoSans']);
-  if (activiteJambesLe(e, decaler(d, 1))) {
+  if (courseDureLe(e, decaler(d, 1), auj) || activiteJambesLe(e, decaler(d, 1))) {
     for (final z in const ['qua', 'isc', 'mol']) {
       if (!ecartes.contains(z)) ecartes.add(z);
     }

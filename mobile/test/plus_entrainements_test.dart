@@ -1,13 +1,15 @@
 // « Plus d'entraînements » à l'écran : sa seule porte en bas de l'onglet Séances (Suivi et Guidé), le cardio qui
 // n'a plus de porte dans Mes séances, Soin & mobilité (la routine de la zone sensible lancée et rangée dans le
-// groupe Soin) et Oxa Street (test d'entrée, programme conseillé, programme ajouté, familles). Les écritures sont
-// faites sur un document local (comme le serveur le ferait).
+// groupe Soin), Oxa Street (test d'entrée, programme conseillé, programme ajouté, familles) et Oxa Run (plan créé,
+// posé dans l'agenda, sortie notée depuis le plan : la seule porte de saisie). Les écritures sont faites sur un
+// document local (comme le serveur le ferait).
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oxa/donnees/compte.dart';
+import 'package:oxa/ecrans/course.dart';
 import 'package:oxa/ecrans/mes_seances.dart';
 import 'package:oxa/ecrans/plus_entrainements.dart';
 import 'package:oxa/ecrans/seance.dart';
@@ -74,12 +76,19 @@ void main() {
       expect(ligne, findsOneWidget);
       expect(find.text('Séance cardio'), findsNothing);
       expect(find.text('Vélo du mardi'), findsNothing);
+      /* une sortie de course ne se note nulle part dans Mes séances */
+      expect(find.textContaining('sortie', findRichText: true), findsNothing);
+      expect(find.text('Street workout, course & Hyrox, soin & mobilité, cardio'), findsOneWidget);
       await t.tap(ligne);
       await t.pumpAndSettle();
       expect(find.byType(EcranPlusEntrainements), findsOneWidget);
-      for (final n in ['Oxa Street', 'Soin & mobilité', 'Cardio']) {
+      for (final n in ['Oxa Street', 'Oxa Run', 'Soin & mobilité', 'Cardio']) {
         expect(find.text(n), findsOneWidget);
       }
+      /* dans l'ordre du site : Street, Run, Soin, Cardio */
+      final y = [for (final n in ['Oxa Street', 'Oxa Run', 'Soin & mobilité', 'Cardio']) t.getTopLeft(find.text(n)).dy];
+      expect([...y]..sort(), y);
+      expect(find.text("10 km, semi, marathon ou Hyrox : un plan jusqu'au jour J"), findsOneWidget);
       expect(find.textContaining('Défis'), findsNothing);
       /* Cardio : la séance enregistrée et « Séance cardio » */
       await t.tap(find.text('Cardio'));
@@ -172,5 +181,54 @@ void main() {
     await t.tap(find.text('Familles'));
     await t.pumpAndSettle();
     expect(find.text(donneesStreet.familles.first.n), findsOneWidget);
+  });
+
+  testWidgets('Oxa Run : un plan créé (agenda, renfo dans Mes séances), puis une sortie notée depuis le plan', (t) async {
+    haut(t);
+    final c = CompteLocal({'A': {'mode': 'guide'}, 'SEANCES': <Object>[]});
+    await t.pumpWidget(app(EcranPlusEntrainements(compte: c)));
+    await t.tap(find.text('Oxa Run'));
+    await t.pumpAndSettle();
+    expect(find.byType(EcranCourse), findsOneWidget);
+    expect(find.text('Prépare une course'), findsOneWidget);
+    await t.tap(find.text("Les séances d'un plan"));
+    await t.pumpAndSettle();
+    expect(find.text('Course + ateliers'), findsOneWidget);
+    await t.tap(find.text('Créer mon plan'));
+    await t.pumpAndSettle();
+    expect(find.byType(EcranQuestionnaireCourse), findsOneWidget);
+    /* le chrono de référence : 50 min au 10 km */
+    await t.enterText(find.byKey(const ValueKey('chrono-min')), '50');
+    await t.pump();
+    final creer = find.ancestor(of: find.text('Créer mon plan'), matching: find.bySubtype<ButtonStyleButton>());
+    await t.ensureVisible(creer);
+    await t.pumpAndSettle();
+    expect(t.widget<ButtonStyleButton>(creer).onPressed, isNotNull);
+    await t.tap(creer);
+    await t.pumpAndSettle();
+    final plan = c.doc['COURSE'] as Map;
+    expect([plan['obj'], plan['jours'], plan['renfo'], plan['ref'], plan['jsem']], ['semi', 4, 1, {'km': 10, 'sec': 3000}, [1, 3, 5, 6]]);
+    expect(plan.containsKey('marche'), isFalse);
+    expect([for (final s in c.seances) s['nom']], ['Renfo coureur A']);
+    final agenda = c.doc['AGENDA'] as List;
+    expect(agenda, isNotEmpty);
+    expect(agenda.every((x) => (x as Map)['plan'] == true && (x['quoi'] as Map)['t'] == 'course'), isTrue);
+    expect(find.byType(EcranPlanCourse), findsOneWidget);
+    /* la sortie libre, notée depuis le plan */
+    final libre = find.text('Sortie libre');
+    await t.ensureVisible(libre);
+    await t.pumpAndSettle();
+    await t.tap(libre);
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const ValueKey('sortie-km')), '10,5');
+    await t.pump();
+    await t.enterText(find.byKey(const ValueKey('sortie-min')), '55');
+    await t.pump();
+    await t.tap(find.text('Juste'));
+    await t.pump();
+    await t.tap(find.text('Enregistrer la sortie'));
+    await t.pumpAndSettle();
+    final s = (c.doc['SORTIES'] as List).single as Map;
+    expect([s['km'], s['sec'], s['rpe'], s.containsKey('s')], [10.5, 3300, 7, false]);
   });
 }

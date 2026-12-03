@@ -1,8 +1,9 @@
 /* « Plus d'entraînements », comme l'écran du site (web/app/entrainement/plus/page.tsx) : tout ce qui n'est pas
    la musculation, rangé hors de Mes séances. Sa seule porte : la ligne du bas de l'onglet Séances, dans les deux
-   modes. Il ouvre Oxa Street (ecrans/street.dart), Soin & mobilité (ecrans/soin.dart) et Cardio (ici : les
-   séances cardio enregistrées et « Séance cardio », le cardio guidé d'ecrans/cardio.dart). Oxa Run et Oxa Plan
-   s'y ajouteront. Les défis n'y sont pas : ils restent dans Progrès. Pas de punaise pour épingler sur l'accueil
+   modes. Il ouvre, dans l'ordre du site, Oxa Street (ecrans/street.dart), Oxa Run (ecrans/course.dart : plans
+   10 km, semi, marathon et Hyrox, et la saisie des sorties), Soin & mobilité (ecrans/soin.dart) et Cardio (ici :
+   les séances cardio enregistrées et « Séance cardio », le cardio guidé d'ecrans/cardio.dart). Oxa Plan s'y
+   ajoutera. Les défis n'y sont pas : ils restent dans Progrès. Pas de punaise pour épingler sur l'accueil
    comme sur le site : un entraînement n'a qu'une porte dans l'appli. */
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +11,7 @@ import '../donnees/compte.dart';
 import '../logique/cardio.dart';
 import '../logique/modele.dart';
 import 'cardio.dart';
+import 'course.dart';
 import 'mes_seances.dart';
 import 'seance.dart';
 import 'soin.dart';
@@ -17,11 +19,12 @@ import 'street.dart';
 import 'vignette.dart';
 
 /// Une rubrique de « Plus d'entraînements ».
-enum Rubrique { street, soin, cardio }
+enum Rubrique { street, course, soin, cardio }
 
 /* Les univers de marque (Oxa Street, Oxa Run) ne se traduisent pas ; textes du site (plus-entrainements.tsx). */
 const _def = {
   Rubrique.street: (nom: 'Oxa Street', texte: 'Poids du corps et barre, programmes par niveau', icone: Icons.sports_gymnastics, fond: Color(0xFF3F4A5C)),
+  Rubrique.course: (nom: 'Oxa Run', texte: '10 km, semi, marathon ou Hyrox : un plan jusqu\'au jour J', icone: Icons.directions_run, fond: Color(0xFF9A4A1C)),
   Rubrique.soin: (nom: 'Soin & mobilité', texte: 'Routines courtes par zone, pour bouger sans douleur', icone: Icons.healing_outlined, fond: Color(0xFF5D6B55)),
   Rubrique.cardio: (nom: 'Cardio', texte: 'Fractionné ou endurance, seul ou dans une séance combinée', icone: Icons.monitor_heart_outlined, fond: Color(0xFF9F1239)),
 };
@@ -52,7 +55,7 @@ class LignePlusEntrainements extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text("Plus d'entraînements", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
               const SizedBox(height: 2),
-              Text('Street workout, soin & mobilité, cardio', style: TextStyle(fontSize: 13, color: c.onSurfaceVariant)),
+              Text('Street workout, course & Hyrox, soin & mobilité, cardio', style: TextStyle(fontSize: 13, color: c.onSurfaceVariant)),
             ]),
           ),
           Icon(Icons.chevron_right, color: c.onSurfaceVariant),
@@ -69,6 +72,7 @@ class EcranPlusEntrainements extends StatelessWidget {
   void _ouvrir(BuildContext context, Rubrique r) => Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => switch (r) {
           Rubrique.street => EcranStreet(compte: compte),
+          Rubrique.course => EcranCourse(compte: compte),
           Rubrique.soin => EcranSoin(compte: compte),
           Rubrique.cardio => EcranCardioRubrique(compte: compte),
         },

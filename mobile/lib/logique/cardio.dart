@@ -131,7 +131,13 @@ class Phase {
   final int? tour, tours, bloc, blocs;
   /// Exercice ou rappel affiché sous le chrono.
   final String? consigne;
-  const Phase(this.type, this.duree, this.rpe, {this.titre, this.tour, this.tours, this.bloc, this.blocs, this.consigne});
+  /// Phase sans fin fixe (Oxa Run : un km, un atelier Hyrox, un test) : elle dure jusqu'au bouton qui porte ce
+  /// texte ; `duree` est l'objectif.
+  final String? libre;
+  const Phase(this.type, this.duree, this.rpe, {this.titre, this.tour, this.tours, this.bloc, this.blocs, this.consigne, this.libre});
+
+  /// La même phase, avec une autre durée.
+  Phase avecDuree(int d) => Phase(type, d, rpe, titre: titre, tour: tour, tours: tours, bloc: bloc, blocs: blocs, consigne: consigne, libre: libre);
 }
 
 const nomPhase = {

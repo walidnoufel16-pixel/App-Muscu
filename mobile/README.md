@@ -78,8 +78,8 @@ site : mêmes réglages, même séance (vérifié dans les tests). L'aperçu (`e
 (`lib/logique/echauffement.dart`) et les exercices avec leur rôle (`lib/logique/roles.dart`), chacun remplaçable par une
 variante (`lib/logique/variantes.dart`). « Commencer » la range comme le site (SEANCES, `auto` et `gen`, hors de Mes séances
 tant qu'on ne la garde pas) et l'ouvre dans l'écran de séance, qui l'enregistre comme les autres ; « Garder dans Mes séances » ;
-« Programmer demain » la pose dans l'agenda du site (AGENDA, avec le rappel habituel). Pas encore : la veille d'une sortie
-dure du plan de course, les jambes ne sont pas écartées d'office (Oxa Run n'est pas dans l'appli).
+« Programmer demain » la pose dans l'agenda du site (AGENDA, avec le rappel habituel). La veille d'une sortie dure du plan
+de course (Oxa Run, courseDureLe), les jambes sont écartées.
 
 Mode Guidé, étape 3. « Créer une séance pour moi » (`ecrans/creer_seance.dart`, comme `web/app/entrainement/assistant`, onglet
 Muscu) : les muscles (Full body, Haut du corps, Bas du corps, sur le corps ou en liste, avec ceux travaillés au passage), la
@@ -157,3 +157,13 @@ flutter run
 ```
 
 Identifiant de l'appli : `app.oxafit.oxa` (modifiable tant que rien n'est publié).
+
+Oxa Run (`ecrans/course.dart`, comme `web/components/repere/course.tsx` et `web/app/entrainement/course/page.tsx`) : sa seule
+porte est la rubrique « Oxa Run » de « Plus d'entraînements » (deux modes, juste après Oxa Street). Sans plan : « Prépare une
+course » et le questionnaire (10 km, semi, marathon ou Hyrox ; catégorie et machines pour Hyrox ; chrono récent, « Je débute » ou
+« Pas encore 30 min » ; sorties et jours de la semaine ; renfo). Le plan (COURSE) pose ses sorties dans l'agenda du site et
+range ses séances de renfo dans Mes séances. L'écran du plan : niveau actuel, objectif, allures, la semaine, « Sortie libre »,
+pause et reprise, « Modifier mon plan », tout le plan, suppression. Une séance : son déroulé, le minuteur guidé (phases libres
+« Km fini », « Atelier fini » pour Hyrox) et « Noter ». La saisie d'une sortie (SORTIES) n'existe que là ; elle allège la semaine
+suivante si elle est trop dure ou douloureuse, et relève les allures. Logique : `lib/logique/course.dart`, comparée à la
+référence calculée par le site (`test/course_site.json`, écrite par `web/tests/course-mobile.test.ts`).
