@@ -167,4 +167,33 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Décembre 2026'), findsWidgets);
   });
+
+  testWidgets('vue Semaine : deux semaines en cases, le nom court des séances, deux semaines plus tard', (t) async {
+    t.view.physicalSize = const Size(390 * 3, 1400 * 3);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    final c = CompteLocal({
+      'A': {},
+      'SEANCES': [{'nom': 'Haut du corps', 'ex': [{'id': 'dc', 's': 3, 'r': 8, 'p': '2 min'}]}],
+      'HIST': [ligne('2026-11-03', 'Haut du corps')],
+      'AGENDA': [pecs('2026-11-10')],
+    });
+    await t.pumpWidget(MaterialApp(theme: themeOxa(Brightness.light), home: EcranAgenda(compte: c, aujourdhui: auj)));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Semaine'));
+    await t.pumpAndSettle();
+    expect(find.text('Deux semaines'), findsOneWidget);
+    expect(find.text('Cette semaine et la suivante'), findsOneWidget);
+    expect(find.byKey(const ValueKey('case-2026-11-02')), findsOneWidget);
+    expect(find.byKey(const ValueKey('case-2026-11-15')), findsOneWidget);
+    expect(find.text('Haut du co…'), findsOneWidget); // fait le 3
+    expect(find.text('Pecs'), findsOneWidget); // prévu le 10
+    await t.tap(find.byKey(const ValueKey('case-2026-11-10')));
+    await t.pumpAndSettle();
+    expect(find.text('Prévue'), findsOneWidget);
+    await t.tap(find.byTooltip('Deux semaines plus tard'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('case-2026-11-16')), findsOneWidget);
+    expect(find.text('Cette semaine et la suivante'), findsNothing);
+  });
 }

@@ -10,7 +10,6 @@ import { EnTete } from "@/components/repere/en-tete";
 import { Retour } from "@/components/repere/retour";
 import { Segmente } from "@/components/repere/segmente";
 import { Case, FeuillesAgenda, initiales, jourCourt, jourLong, maj, nomPrevu, sousTitre, type Feuille } from "@/components/repere/agenda";
-import { FeuilleImport } from "@/components/repere/mes-seances";
 import { debutGrille, familleDe, joursAgenda, type JourAgenda } from "@/lib/logic/agenda";
 import { decaler, jourDe, lundiDe } from "@/lib/logic/historique";
 import { useRepere } from "@/lib/store";
@@ -118,7 +117,6 @@ export default function PageAgenda() {
         )}
       </div>
       <FeuillesAgenda f={f} setF={setF} auj={auj} />
-      <FeuilleImport />
     </>
   );
 }

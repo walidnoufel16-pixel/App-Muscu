@@ -37,7 +37,9 @@ void main() {
         {'d': hier, 's': 'L|0', 'ex': {'sq': [0, 0, 80, 10, 4]}},
       ],
     })));
-    expect(find.text('Salut Walid'), findsOneWidget);
+    expect(find.text('Séances'), findsOneWidget);
+    expect(find.byTooltip('Profil'), findsOneWidget);
+    expect(find.text('Importer une séance avec un code'), findsOneWidget);
     expect(find.text('Pecs'), findsOneWidget);
     expect(find.text('Pas encore faite'), findsOneWidget);
     expect(find.text('Jambes'), findsOneWidget);

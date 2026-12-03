@@ -2,7 +2,7 @@
 
 /* Une rubrique d'Entraînement, ouverte depuis sa bannière. Ses onglets naviguent dans la rubrique :
    la semaine ou tout le programme, un muscle, une partie du street ou de la course, une zone de soin.
-   Séance libre n'a pas d'onglets : Mes séances, le corps humain, puis créer, composer, importer. */
+   Séance libre n'a pas d'onglets : Mes séances, le corps humain, puis créer, composer, importer (la seule porte de l'import). */
 import { tr } from "@/lib/i18n";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -16,7 +16,7 @@ import { VueStreet, type OngletStreet } from "@/components/repere/street";
 import { VueCourse } from "@/components/repere/course";
 import { useRepere } from "@/lib/store";
 import { AVANT, remplacement, useOngletsExercices } from "@/lib/nav";
-import { CreerSeance, FeuilleImport, MesSeances } from "@/components/repere/mes-seances";
+import { CreerSeance, LigneImport, MesSeances } from "@/components/repere/mes-seances";
 import { CorpsDuJour } from "@/components/repere/corps-du-jour";
 import { Hero, MaSemaine, ToutLeProgramme } from "@/components/repere/programme-vues";
 import { ProgrammeBientot } from "@/components/repere/bientot";
@@ -66,10 +66,10 @@ function Contenu() {
         {options.length > 0 && <Onglets label={nomRubrique(v)} options={options} valeur={onglet} onChange={changer} style={v === "soin" ? "pastilles" : "soulignes"} />}
         {v === "libre" ? (
           <div className="flex flex-col gap-6 pb-20">
-            {/* tes séances d'abord, puis le corps pour en créer une sur les muscles touchés ; créer, composer et importer passent par le bouton + et les raccourcis de l'accueil (sans séance : ici aussi) */}
+            {/* tes séances d'abord, puis le corps pour en créer une sur les muscles touchés ; créer et composer passent aussi par le bouton + de l'accueil ; importer une séance, seulement ici */}
             {aDesSeances && <MesSeances />}
             <CorpsDuJour titre={aDesSeances ? tr("Envie d'autre chose ? Choisis tes muscles du jour") : tr("Qu'est-ce que tu travailles aujourd'hui ?")} />
-            {aDesSeances ? <FeuilleImport /> : <CreerSeance />}
+            {aDesSeances ? <LigneImport /> : <CreerSeance />}
           </div>
         ) : v === "programme" ? (
           !prog ? <ProgrammeBientot />

@@ -1,12 +1,19 @@
-/* Profil (comme web/app/profil, en plus court) : le pseudo et l'adresse du compte (à ajouter ou
-   confirmer pour un compte créé sans), le profil sportif (profil_sportif.dart : le sexe y choisit aussi le
-   corps affiché) et le matériel, le mode Suivi / Guidé (passer en Guidé ouvre sa mise en route), les crédits des photos, la déconnexion et la suppression du compte (demandée par
-   Apple pour toute appli où l'on a un compte). */
+/* Profil (comme web/app/profil, en plus court), ouvert par l'avatar en haut à droite des onglets : le pseudo et
+   l'adresse du compte (à ajouter ou confirmer pour un compte créé sans), le profil sportif (profil_sportif.dart :
+   le sexe y choisit aussi le corps affiché) et le matériel, le mode Suivi / Guidé (passer en Guidé ouvre sa mise
+   en route), les rappels (donnees/notifications.dart), « Inviter un ami » (la feuille de partage du téléphone avec
+   le lien d'Oxa), le blog du site, les crédits des photos, la déconnexion et la suppression du compte (demandée
+   par Apple pour toute appli où l'on a un compte). */
 import 'package:material_ui/material_ui.dart';
 
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
 import '../donnees/compte.dart';
+import '../donnees/notifications.dart';
 import '../logique/materiel.dart';
 import '../logique/mode.dart';
+import '../logique/partage.dart' show siteOxa;
 import '../logique/profil_sportif.dart' show resumeSportif;
 import 'adresse.dart';
 import 'credits.dart';
@@ -23,6 +30,43 @@ class EcranProfil extends StatefulWidget {
 
 class _EcranProfilState extends State<EcranProfil> {
   bool _occupe = false;
+  /// Les rappels sur ce téléphone : null tant que le réglage n'est pas lu.
+  EtatRappels? _rappels;
+
+  @override
+  void initState() {
+    super.initState();
+    Rappels.instance.actifs().then((a) {
+      if (mounted) setState(() => _rappels = a ? EtatRappels.actifs : EtatRappels.coupes);
+    });
+  }
+
+  Future<void> _reglerRappels(bool on) async {
+    final r = on ? await Rappels.instance.activer(compte.etat) : await Rappels.instance.couper();
+    if (!mounted) return;
+    setState(() => _rappels = r);
+    if (on && r == EtatRappels.refuses) _dire('Notifications refusées : tu peux les autoriser dans les réglages du téléphone.');
+  }
+
+  /// La feuille de partage du téléphone avec le lien d'Oxa (?src=ami : Admin compte les arrivées par invitation).
+  Future<void> _inviter() async {
+    try {
+      await SharePlus.instance.share(ShareParams(
+        text: 'Je m\'entraîne avec Oxa : il crée mes séances et fait monter mes charges tout seul. $siteOxa/?src=ami',
+        subject: 'Oxa',
+      ));
+    } catch (_) {
+      if (mounted) _dire('Partage impossible ici.');
+    }
+  }
+
+  Future<void> _blog() async {
+    var ok = false;
+    try {
+      ok = await launchUrl(Uri.parse('$siteOxa/blog/'), mode: LaunchMode.externalApplication);
+    } catch (_) {}
+    if (!ok && mounted) _dire('Impossible d\'ouvrir le blog pour l\'instant.');
+  }
 
   Compte get compte => widget.compte;
 
@@ -181,6 +225,29 @@ class _EcranProfilState extends State<EcranProfil> {
                   ),
                 ),
               ],
+              const _Surtitre('RAPPELS'),
+              _Bloc(enfants: [
+                SwitchListTile(
+                  secondary: Icon(Icons.notifications_outlined, color: gris),
+                  title: const Text('Rappels', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
+                  value: _rappels == EtatRappels.actifs,
+                  onChanged: _rappels == null ? null : _reglerRappels,
+                ),
+              ]),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                child: Text(
+                  _rappels == EtatRappels.refuses
+                      ? 'Notifications refusées : tu peux les autoriser dans les réglages du téléphone.'
+                      : 'Une notification après quelques jours sans séance, trois au plus, jamais avant 18 h, et pour tes séances programmées dans l\'agenda.',
+                  style: TextStyle(fontSize: 12.5, height: 1.35, color: gris),
+                ),
+              ),
+              const _Surtitre('OXA'),
+              _Bloc(enfants: [
+                _Ligne(texte: 'Inviter un ami', icone: Icons.person_add_alt, auToucher: _inviter),
+                _Ligne(texte: 'Le blog Oxa', icone: Icons.article_outlined, auToucher: _blog),
+              ]),
               const _Surtitre('COMPTE'),
               if (compte.sansAdresse) ...[
                 _Bloc(enfants: [

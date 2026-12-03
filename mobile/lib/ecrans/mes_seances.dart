@@ -5,18 +5,22 @@
    Dessous, le corps pour composer une séance par muscles (ecrans/corps_du_jour.dart).
    Toucher une séance l'ouvre (ecrans/seance.dart) ; « Nouvelle séance » en crée une (ecrans/editer_seance.dart).
    Dessous, les séances cardio enregistrées (SEANCES_CARDIO) et « Séance cardio » (le cardio guidé, ecrans/cardio.dart).
-   Le calendrier de la barre du haut ouvre l'agenda (ecrans/agenda.dart). */
+   Le calendrier de la barre du haut ouvre l'agenda (ecrans/agenda.dart), l'avatar le Profil (avatar_profil.dart).
+   Partager une séance (son code, ecrans/partage.dart) et importer une séance avec un code : ici seulement. */
 import 'package:material_ui/material_ui.dart';
 
 import '../donnees/compte.dart';
 import '../logique/cardio.dart';
 import '../logique/mode.dart';
 import '../logique/modele.dart';
+import '../logique/partage.dart' show Import;
 import 'accueil_suivi.dart';
+import 'avatar_profil.dart';
 import 'agenda.dart';
 import 'cardio.dart';
 import 'corps_du_jour.dart';
 import 'editer_seance.dart';
+import 'partage.dart';
 import 'seance.dart';
 import 'seance_du_jour.dart';
 import 'vignette.dart';
@@ -36,6 +40,50 @@ class EcranMesSeances extends StatelessWidget {
     }
   }
 
+  static void _dire(BuildContext context, String t) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(t)));
+
+  /// Partage la séance `i` (ou la séance cardio `i`) : son code, créé une fois.
+  static Future<void> partager(BuildContext context, Compte compte, int i, {bool cardio = false}) async {
+    final nom = cardio ? (SeanceCardio.depuis(compte.etat?.seancesCardio[i])?.nom ?? '') : (compte.etat?.seances[i]?.nom ?? '');
+    String? code, erreur, avertissement;
+    if (cardio) {
+      final r = await compte.partagerCardio(i);
+      code = r.code;
+      erreur = r.erreur;
+    } else {
+      final r = await compte.partager(i);
+      code = r.code;
+      erreur = r.erreur;
+      avertissement = r.avertissement;
+    }
+    if (!context.mounted) return;
+    if (code == null) return _dire(context, erreur ?? 'Partage impossible.');
+    if (avertissement != null) _dire(context, avertissement);
+    await montrerPartage(context, nom: nom, code: code);
+  }
+
+  /// Importer une séance avec un code (la seule porte de l'import).
+  Future<void> _importer(BuildContext context) async {
+    String? nom;
+    var cardio = false;
+    final code = await saisirCode(
+      context,
+      titre: 'Importer une séance',
+      texte: 'Le code que t\'a transmis la personne qui partage la séance : cinq caractères.',
+      bouton: 'Importer',
+      valider: (code) async {
+        final r = await compte.importer(code);
+        if (r is String) return r;
+        nom = (r as Import).nom;
+        cardio = r.cardio;
+        return null;
+      },
+    );
+    if (code != null && nom != null && context.mounted) _dire(context, '« $nom » ajoutée à tes séances${cardio ? ' cardio' : ''}');
+  }
+
   void _nouvelle(BuildContext context) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => EcranEditerSeance(compte: compte)));
 
@@ -52,8 +100,7 @@ class EcranMesSeances extends StatelessWidget {
         final autres = liste.where((i) => i != p).toList();
         return Scaffold(
           appBar: AppBar(
-            title: Text(compte.pseudo.isEmpty ? 'Entraînement' : 'Salut ${compte.pseudo}',
-                style: const TextStyle(fontWeight: FontWeight.w700)),
+            title: const Text('Séances', style: TextStyle(fontWeight: FontWeight.w700)),
             actions: [
               if (e != null)
                 IconButton(
@@ -61,6 +108,7 @@ class EcranMesSeances extends StatelessWidget {
                   icon: const Icon(Icons.calendar_month_outlined),
                   onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => EcranAgenda(compte: compte))),
                 ),
+              AvatarProfil(compte: compte),
             ],
           ),
           body: RefreshIndicator(
@@ -108,6 +156,7 @@ class EcranMesSeances extends StatelessWidget {
                           VignettesSeance(photos: _photos(e!, p), taille: 44),
                           const SizedBox(width: 12),
                           Expanded(child: _Titre(nom: e.seances[p]!.nom, sous: texteDerniere(e, p, auj, compte.catalogue, detail: true), grand: true)),
+                          _BoutonPartager(onTap: () => partager(context, compte, p), fait: e.seances[p]!.code != null),
                         ]),
                         const SizedBox(height: 10),
                         FilledButton(onPressed: () => _ouvrir(context, p), child: const Text('Commencer')),
@@ -123,7 +172,7 @@ class EcranMesSeances extends StatelessWidget {
                           VignettesSeance(photos: _photos(e!, i)),
                           const SizedBox(width: 12),
                           Expanded(child: _Titre(nom: e.seances[i]!.nom, sous: texteDerniere(e, i, auj, compte.catalogue))),
-                          Icon(Icons.chevron_right, size: 20, color: t.colorScheme.onSurfaceVariant),
+                          _BoutonPartager(onTap: () => partager(context, compte, i), fait: e.seances[i]!.code != null),
                         ]),
                       ),
                     ),
@@ -138,7 +187,14 @@ class EcranMesSeances extends StatelessWidget {
                     ),
                   ],
                   if (e != null) ...[
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 4),
+                    TextButton.icon(
+                      onPressed: () => _importer(context),
+                      icon: const Icon(Icons.download_outlined, size: 20),
+                      label: const Text('Importer une séance avec un code'),
+                      style: TextButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+                    ),
+                    const SizedBox(height: 20),
                     _Cardio(compte: compte, etat: e),
                     const SizedBox(height: 24),
                     CorpsDuJour(
@@ -194,7 +250,7 @@ class _Cardio extends StatelessWidget {
                   sous: '${formats[x.s.f]!.nom} · ${machines[x.s.m]!.nom} · ${(dureeTotale(construireSeance(x.s.f, x.s.m, x.s.r)) / 60).round()} min',
                 ),
               ),
-              Icon(Icons.chevron_right, size: 20, color: c.onSurfaceVariant),
+              _BoutonPartager(onTap: () => EcranMesSeances.partager(context, compte, x.i, cardio: true), fait: x.s.code != null),
             ]),
           ),
         ),
@@ -208,6 +264,19 @@ class _Cardio extends StatelessWidget {
       ),
     ]);
   }
+}
+
+/// Le bouton Partager d'une séance (coche une fois le code créé, comme le site).
+class _BoutonPartager extends StatelessWidget {
+  const _BoutonPartager({required this.onTap, required this.fait});
+  final VoidCallback onTap;
+  final bool fait;
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: 'Partager',
+        onPressed: onTap,
+        icon: Icon(fait ? Icons.check : Icons.ios_share, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
+      );
 }
 
 class _Carte extends StatelessWidget {

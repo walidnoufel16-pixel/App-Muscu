@@ -2,8 +2,8 @@
 
 /* Accueil du mode Suivi (docs/produit/mode-suivi, maquette 3-accueil-suivi.png) : la semaine et la
    récupération (comme en Guidé), Mes séances (« Commencer » sur la prochaine, « Dernière fois jeudi ·
-   squat 80 × 10 »), « + Nouvelle séance », puis le corps pour composer une séance par muscles. Ni séance proposée, ni rubriques : Repas, Street,
-   Course et la création automatique restent dans le menu (☰). */
+   squat 80 × 10 »), « + Nouvelle séance », puis le corps pour composer une séance par muscles. Ni séance proposée : Street, Course, Soin et Cardio
+   passent par « Plus d'entraînements » sous l'accueil, comme en Guidé ; importer une séance, par Mes séances. */
 import { loc, tr } from "@/lib/i18n";
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
@@ -13,7 +13,6 @@ import { Vignette } from "./exercice-carte";
 import { SemaineAnneaux } from "./accueil-entrainement";
 import { LigneRecuperation } from "./recuperation";
 import { CorpsDuJour } from "./corps-du-jour";
-import { lienRubrique } from "./rubriques";
 import { revoirVisite, useVisite } from "./visite";
 import { vueVisite } from "./visites";
 import type { Feuille } from "./agenda";
@@ -94,10 +93,6 @@ export function AccueilSuivi({ auj, setF }: { auj: string; setF: (f: Feuille) =>
         <div className="flex items-center justify-between px-1 pt-0.5">
           <button data-visite="suivi-nouvelle" onClick={nouvelle} className="flex items-center gap-1.5 py-1.5 text-[14.5px] font-semibold text-plate-ink dark:text-plate">
             <PlusIcon className="size-4" weight="bold" />{tr("Nouvelle séance")}
-          </button>
-          {/* partager une séance, en importer une avec un code : dans la liste complète */}
-          <button onClick={() => { tactile(5); router.push(lienRubrique("libre"), AVANT); }} className="flex items-center gap-0.5 py-1.5 text-[13.5px] font-medium text-muted-foreground">
-              {tr("Partager, importer")}<CaretRightIcon className="size-3.5" />
           </button>
         </div>
       </section>

@@ -1,7 +1,8 @@
-/* L'agenda, vue Mois seulement (comme la vue Mois de web/app/entrainement/agenda) : des points sous les jours
-   (fait, prévu, manqué, autre activité), un mois après l'autre. Toucher un jour montre ses séances faites ou
-   programmées ; « Programmer une séance » y pose une séance de Mes séances (AGENDA, comme le site, avec le
-   rappel habituel pour un jour à venir). Pas de vue Semaine ni de réglage des rappels (sur le site).
+/* L'agenda, comme web/app/entrainement/agenda : vue Semaine (la grille de deux semaines, une case par jour avec
+   le nom court de la séance) ou vue Mois (des points sous les jours : fait, prévu, manqué, autre activité).
+   Toucher un jour montre ses séances faites ou programmées ; « Programmer une séance » y pose une séance de Mes
+   séances (AGENDA, comme le site, avec le rappel habituel pour un jour à venir). Les rappels se règlent dans le
+   Profil.
    Logique : lib/logique/agenda.dart. */
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
@@ -46,6 +47,9 @@ class _EcranAgendaState extends State<EcranAgenda> {
   late String _sel = _auj;
   late String _moisVu = '${_auj.substring(0, 8)}01';
   bool _occupe = false;
+  /// Vue Mois (par défaut, comme le site) ou Semaine ; en Semaine, le décalage par pas de deux semaines.
+  bool _semaine = false;
+  int _decal = 0;
 
   Compte get _compte => widget.compte;
 
@@ -132,11 +136,13 @@ class _EcranAgendaState extends State<EcranAgenda> {
         final J = joursAgenda(e, _sel, _auj, 1).first;
         final t = dateDe(_moisVu);
         final nomMois = _maj('${_mois[t.month - 1]} ${t.year}');
+        final debut2 = debutGrille(_auj, _decal);
+        final S = _semaine ? joursAgenda(e, debut2, _auj, 14) : const <JourAgenda>[];
         return Scaffold(
           appBar: AppBar(
             title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('MON AGENDA', style: TextStyle(fontSize: 11.5, letterSpacing: 0.8, fontWeight: FontWeight.w700, color: c.onSurfaceVariant)),
-              Text(nomMois, style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text(_semaine ? 'Deux semaines' : nomMois, style: const TextStyle(fontWeight: FontWeight.w700)),
             ]),
             actions: [
               IconButton.filled(
@@ -148,6 +154,53 @@ class _EcranAgendaState extends State<EcranAgenda> {
             ],
           ),
           body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
+            SegmentedButton<bool>(
+              segments: const [ButtonSegment(value: true, label: Text('Semaine')), ButtonSegment(value: false, label: Text('Mois'))],
+              selected: {_semaine},
+              showSelectedIcon: false,
+              onSelectionChanged: (v) => setState(() => _semaine = v.first),
+            ),
+            const SizedBox(height: 10),
+            if (_semaine)
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(22)),
+                child: Column(children: [
+                  Row(children: [
+                    IconButton(tooltip: 'Deux semaines plus tôt', onPressed: () => setState(() => _decal--), icon: const Icon(Icons.chevron_left)),
+                    Expanded(
+                      child: Text(_decal == 0 ? 'Cette semaine et la suivante' : '${_court(debut2)} – ${_court(decaler(debut2, 13))}',
+                          textAlign: TextAlign.center, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.onSurfaceVariant)),
+                    ),
+                    IconButton(tooltip: 'Deux semaines plus tard', onPressed: () => setState(() => _decal++), icon: const Icon(Icons.chevron_right)),
+                  ]),
+                  Row(children: [
+                    for (final x in _initiales)
+                      Expanded(child: Text(x, textAlign: TextAlign.center, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: c.onSurfaceVariant))),
+                  ]),
+                  const SizedBox(height: 4),
+                  for (var s = 0; s < 2; s++)
+                    Row(children: [
+                      for (final j in S.sublist(s * 7, s * 7 + 7))
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.all(2.5),
+                            child: _CaseSemaine(
+                              key: ValueKey('case-${j.d}'),
+                              j: j,
+                              auj: _auj,
+                              choisi: j.d == _sel,
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                setState(() => _sel = j.d);
+                              },
+                            ),
+                          ),
+                        ),
+                    ]),
+                ]),
+              )
+            else
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(22)),
@@ -202,6 +255,90 @@ class _EcranAgendaState extends State<EcranAgenda> {
           ]),
         );
       },
+    );
+  }
+}
+
+String _court(String d) {
+  final t = dateDe(d);
+  return '${t.day} ${_mois[t.month - 1].substring(0, _mois[t.month - 1].length > 4 ? 4 : _mois[t.month - 1].length)}';
+}
+
+/// Une case de la vue Semaine (comme Case du site) : le jour, le nom court de la séance faite (pleine), prévue
+/// (bordure) ou manquée (barrée) ; un point s'il y en a plusieurs.
+class _CaseSemaine extends StatelessWidget {
+  const _CaseSemaine({super.key, required this.j, required this.auj, required this.choisi, required this.onTap});
+  final JourAgenda j;
+  final String auj;
+  final bool choisi;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final passe = j.d.compareTo(auj) < 0, vide = j.fait.isEmpty && j.prevus.isEmpty && j.manques.isEmpty;
+    final f = j.fait.firstOrNull, p = j.prevus.firstOrNull, m = j.manques.firstOrNull;
+    final run = (f?.famille ?? p?.famille) == Famille.course;
+    final accent = run ? _run : c.primary;
+    final nom = f != null
+        ? (f.famille == Famille.course ? 'Course' : nomCourt(f.nom))
+        : p != null
+            ? nomCourt(nomPrevu(p))
+            : m != null
+                ? nomCourt(nomPrevu(m))
+                : '';
+    final fond = f != null
+        ? accent
+        : p != null
+            ? c.surface
+            : c.onSurface.withValues(alpha: m != null ? 0.06 : (passe ? 0.03 : 0.07));
+    final encre = f != null ? (run ? Colors.white : c.onPrimary) : p != null ? accent : c.onSurfaceVariant;
+    return Semantics(
+      button: true,
+      selected: choisi,
+      label: '${_maj(jourLong(j.d))}${nom.isEmpty ? '' : ' · $nom'}',
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: passe && vide ? null : onTap,
+        child: Container(
+          height: 58,
+          decoration: BoxDecoration(
+            color: fond,
+            borderRadius: BorderRadius.circular(12),
+            border: j.d == auj
+                ? Border.all(color: c.onSurface, width: 2)
+                : choisi
+                    ? Border.all(color: c.primary, width: 2)
+                    : p != null && f == null
+                        ? Border.all(color: accent, width: 1.5)
+                        : null,
+          ),
+          child: Stack(children: [
+            Center(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text('${int.parse(j.d.substring(8))}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: encre)),
+                if (nom.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: Text(nom,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w600,
+                          color: encre,
+                          decoration: f == null && p == null && m != null ? TextDecoration.lineThrough : null,
+                        )),
+                  ),
+              ]),
+            ),
+            if (j.fait.length + j.prevus.length > 1)
+              Positioned(top: 4, right: 4, child: Container(width: 5, height: 5, decoration: BoxDecoration(shape: BoxShape.circle, color: encre))),
+            if (p?.rappel != null && f == null) Positioned(top: 3, left: 3, child: Icon(Icons.notifications, size: 10, color: encre)),
+          ]),
+        ),
+      ),
     );
   }
 }

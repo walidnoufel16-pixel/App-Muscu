@@ -185,8 +185,20 @@ export function CreerSeance() {
   );
 }
 
-/** La feuille « Importer une séance » : s'ouvre depuis Mes séances, le bouton + d'Entraînement ou le menu
-    (☰ › Importer une séance), par useMenu.importer. */
+/** Importer une séance avec un code, sous la liste de Mes séances : la seule porte de l'import. */
+export function LigneImport() {
+  return (
+    <>
+      <div className="overflow-hidden rounded-[20px] bg-card">
+        <Action icone={<DownloadSimpleIcon className="size-5" />} label={tr("Importer une séance avec un code")} onClick={() => useMenu.setState({ importer: true })} />
+      </div>
+      <FeuilleImport />
+    </>
+  );
+}
+
+/** La feuille « Importer une séance » : s'ouvre seulement depuis Mes séances (CreerSeance, LigneImport),
+    par useMenu.importer. */
 export function FeuilleImport() {
   const importer = useRepere((s) => s.importer);
   const imp = useMenu((s) => s.importer), setImp = (v: boolean) => useMenu.setState({ importer: v });

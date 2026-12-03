@@ -3,7 +3,7 @@
 L'appli iOS et Android d'Oxa. À terme, elle remplace l'appli web ; le site reste une vitrine
 avec les liens vers l'App Store et le Play Store.
 
-**Version actuelle : mode Suivi, et le mode Guidé sans Oxa Plan (profil sportif, mise en route, séance du jour, avis d'Oxa, bilan de la semaine, « Créer une séance pour moi »), cardio guidé, séances combinées, agenda (vue Mois), défis et badges en lecture seule.** « Créer mon compte » comme sur le site : un surnom et une adresse
+**Version actuelle : mode Suivi, et le mode Guidé sans Oxa Plan (profil sportif, mise en route, séance du jour, avis d'Oxa, bilan de la semaine, « Créer une séance pour moi »), cardio guidé, séances combinées, agenda (vues Semaine et Mois), défis entre amis et badges.** « Créer mon compte » comme sur le site : un surnom et une adresse
 facultative, compte créé sans mot de passe (connexion anonyme), l'adresse confirmée par un code
 (`lib/logique/inscription.dart`, `ecrans/adresse.dart`, aussi depuis Profil pour un compte sans adresse).
 Le document rangé à la création est celui du site : mode Suivi verrouillé (`A.suiviSeul`), accueil du site
@@ -16,8 +16,16 @@ Progrès sur le site. La séance en cours est gardée sur le téléphone jusqu'�
 « Nouvelle séance » : un nom, puis les exercices choisis dans le catalogue (recherche, filtre par
 muscle, photos). Le crayon de la séance la modifie (nom, exercices ajoutés, retirés, réordonnés) ou la
 supprime, avec les mêmes règles que le site (`lib/logique/seances.dart`) : elle apparaît aussi sur le site.
-Trois onglets comme sur le site : Séances, Progrès, Profil (pseudo, profil sportif, matériel, mode Suivi / Guidé,
-déconnexion, suppression du compte par la fonction Edge `oublier`, comme « Tout effacer » du site).
+Trois onglets comme sur le site : Séances, Repas (« Bientôt » en attendant le lot 2), Progrès. Le Profil s'ouvre par
+l'avatar en haut à droite (`ecrans/avatar_profil.dart`) : pseudo, profil sportif, matériel, mode Suivi / Guidé, rappels
+(notifications locales posées d'avance, `lib/logique/rappels.dart` et `donnees/notifications.dart`, mêmes règles que la
+fonction Edge `rappels`), « Inviter un ami », le blog, déconnexion, suppression du compte par la fonction Edge `oublier`.
+
+Lot 1 (navigation et compléments) : partager une séance par un code et en importer une, seulement dans Mes séances
+(`lib/logique/partage.dart`, table `seances_partagees` et fonction `lire_seance` comme le site) ; défis entre amis
+créés, rejoints, quittés, avec l'envoi de mon score (`lib/logique/defis.dart`) ; vue Semaine de l'agenda ; en mode
+Guidé seulement, « Comment tu te sens ? », l'effort visé (RPE 8) et « C'était comment ? » à la fin de chaque exercice
+(`lib/logique/forme.dart`, la charge proposée suit la forme du jour).
 
 L'accueil Séances (`ecrans/accueil_suivi.dart`, comme `web/components/repere/accueil-suivi.tsx`), au-dessus de
 Mes séances, sauf pour un compte qui n'a encore rien fait : la semaine en anneaux (fait, commencé, prévu sur le site,

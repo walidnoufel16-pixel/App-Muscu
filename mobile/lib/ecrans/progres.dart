@@ -14,6 +14,7 @@ import '../logique/mode.dart';
 import '../logique/modele.dart';
 import '../logique/poids.dart';
 import '../logique/progres.dart';
+import 'avatar_profil.dart';
 import 'defis_badges.dart';
 import 'jour.dart';
 
@@ -42,7 +43,7 @@ class EcranProgres extends StatelessWidget {
         final e = compte.etat;
         final jour = auj ?? jourDe(DateTime.now());
         return Scaffold(
-          appBar: AppBar(title: const Text('Progrès', style: TextStyle(fontWeight: FontWeight.w700))),
+          appBar: AppBar(title: const Text('Progrès', style: TextStyle(fontWeight: FontWeight.w700)), actions: [AvatarProfil(compte: compte)]),
           body: RefreshIndicator(
             onRefresh: compte.recharger,
             child: e == null

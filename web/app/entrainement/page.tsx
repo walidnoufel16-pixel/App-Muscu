@@ -13,7 +13,6 @@ import { EnTete } from "@/components/repere/en-tete";
 import { Reprise } from "@/components/repere/motivation";
 import { FeuillesAgenda, type Feuille } from "@/components/repere/agenda";
 import { AVenir, CarteDuJour, SemaineAnneaux } from "@/components/repere/accueil-entrainement";
-import { FeuilleImport } from "@/components/repere/mes-seances";
 import { Mosaique } from "@/components/repere/rubriques";
 import { CarteBlog, EntreesAccueil, LigneAutre, useEpingles } from "@/components/repere/plus-entrainements";
 import { useProgramme } from "@/components/repere/programme-vues";
@@ -43,18 +42,22 @@ export default function PageEntrainement() {
   const date = new Date(auj + "T12:00").toLocaleDateString(loc(), { weekday: "long", day: "numeric", month: "long" });
   const pseudo = useRepere((s) => s.pseudo);
 
-  /* mode Suivi (docs/produit/mode-suivi) : la semaine, Mes séances, la récupération */
+  /* mode Suivi (docs/produit/mode-suivi) : la semaine, Mes séances, la récupération, puis Plus d'entraînements */
   if (enSuivi(etat))
     return (
       <>
         <EnTete surtitre={date} titre={pseudo && pseudo !== "toi" ? tr("Salut {p} 👋", { p: pseudo }) : tr("Mes séances")} actions={<AvatarProfil />} />
         <div className={cn("flex flex-col gap-3 px-4", premiere && "entree")}>
           <AccueilSuivi auj={auj} setF={setF} />
+          {/* comme en Guidé : les entraînements épinglés, Mes séances et Plus d'entraînements (street, course, soin…) */}
+          <section className="mt-2 flex flex-col gap-2">
+            {epingles.map((a) => <LigneAutre key={a} a={a} />)}
+            <EntreesAccueil />
+          </section>
           {/* « Comment as-tu connu Oxa ? » une fois une séance faite : avant, elle retardait la première */}
           {!!etat.HIST?.length && <CarteConnu />}
         </div>
         <FeuillesAgenda f={f} setF={setF} auj={auj} />
-        <FeuilleImport />
       </>
     );
 
@@ -83,7 +86,6 @@ export default function PageEntrainement() {
         <CarteBlog />
       </div>
       <FeuillesAgenda f={f} setF={setF} auj={auj} />
-      <FeuilleImport />
     </>
   );
 }

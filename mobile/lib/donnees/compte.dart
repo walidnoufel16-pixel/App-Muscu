@@ -9,8 +9,11 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../logique/defis.dart' show Defi;
+import '../logique/cardio.dart' show SeanceCardio, encoderCardio;
+import '../logique/defis.dart';
 import '../logique/enregistrer.dart';
+import '../logique/partage.dart' as partage;
+import '../logique/partage.dart' show sansBalise;
 import '../logique/inscription.dart';
 import '../logique/materiel.dart' as materiel;
 import '../logique/mode.dart';
@@ -337,6 +340,150 @@ class Compte extends ChangeNotifier {
     } catch (_) {
       return null;
     }
+  }
+
+  /* ---------------- partager et importer une séance (Mes séances), comme web/lib/store.ts ---------------- */
+
+  /// Publie une séance sous un code de cinq caractères (quatre essais en cas de collision).
+  Future<({String? code, String? erreur})> _publier(String nom, List<Map<String, dynamic>> ex) async {
+    final u = _c.auth.currentUser;
+    if (u == null) return (code: null, erreur: 'Le partage demande un compte.');
+    var err = '';
+    for (var essai = 0; essai < 4; essai++) {
+      final x = nouveauCode();
+      try {
+        await _c.from('seances_partagees').insert({'code': x, 'nom': nom.length > 60 ? nom.substring(0, 60) : nom, 'auteur': u.id, 'ex': ex});
+        return (code: x, erreur: null);
+      } catch (e) {
+        err = e is PostgrestException ? e.message : '$e';
+      }
+    }
+    return (code: null, erreur: 'Partage impossible : ${err.isEmpty ? 'réessaie' : err}');
+  }
+
+  /// Le code de partage de la séance `i` (créé s'il n'existe pas encore). `avertissement` : les blocs cardio
+  /// n'ont pas pu suivre (séance trop longue).
+  Future<({String? code, String? erreur, String? avertissement})> partager(int i) async {
+    final s = etat != null && i >= 0 && i < etat!.seances.length ? etat!.seances[i] : null;
+    if (s == null) return (code: null, erreur: 'Séance introuvable.', avertissement: null);
+    if (s.code != null) return (code: s.code, erreur: null, avertissement: null);
+    final enc = partage.encoderSeance(s);
+    final r = await _publier(s.nom, enc.ex);
+    if (r.code == null) return (code: null, erreur: r.erreur, avertissement: null);
+    await changer((doc) => partage.noterCode(doc, i, r.code!));
+    return (
+      code: r.code,
+      erreur: null,
+      avertissement: enc.blocsLaisses ? "Séance trop longue : les blocs cardio n'ont pas pu être joints au partage." : null,
+    );
+  }
+
+  /// Le code de partage de la séance cardio `i` (SEANCES_CARDIO).
+  Future<({String? code, String? erreur})> partagerCardio(int i) async {
+    final l = etat?.seancesCardio ?? const [];
+    final s = i >= 0 && i < l.length ? SeanceCardio.depuis(l[i]) : null;
+    if (s == null) return (code: null, erreur: 'Séance introuvable.');
+    if (s.code != null) return (code: s.code, erreur: null);
+    final r = await _publier(s.nom, encoderCardio(s));
+    if (r.code != null) await changer((doc) => partage.noterCode(doc, i, r.code!, cardio: true));
+    return r;
+  }
+
+  /// Importe la séance partagée sous ce code (lire_seance). Renvoie l'import, ou un message d'erreur (String).
+  Future<Object> importer(String brut) async {
+    final code = partage.codeSaisi(brut);
+    if (code.length < 4) return 'Le code fait cinq caractères.';
+    if (_c.auth.currentUser == null) return "L'import demande une connexion.";
+    try {
+      final r = await _c.rpc('lire_seance', params: {'p_code': code});
+      final ligne = r is List ? (r.isEmpty ? null : r.first) : r;
+      if (ligne is! Map) return 'Aucune séance ne correspond au code $code.';
+      partage.Import? fait;
+      final err = await _modifier((doc) {
+        final x = partage.importerSeance(doc, ligne['nom'], ligne['ex'], catalogue);
+        if (x is String) return x;
+        fait = x as partage.Import;
+        return x.doc;
+      });
+      return err ?? fait!;
+    } catch (e) {
+      return 'Import impossible : ${e is PostgrestException ? e.message : 'vérifie ta connexion et réessaie.'}';
+    }
+  }
+
+  /* ---------------- défis entre amis (Progrès), comme web/lib/defis.ts ---------------- */
+
+  String get _pseudoDefi {
+    final p = sansBalise(pseudo.isEmpty ? 'Moi' : pseudo);
+    return p.isEmpty ? 'Moi' : (p.length > 40 ? p.substring(0, 40) : p);
+  }
+
+  /// Crée un défi (quatre essais si le code existe déjà), le suit et envoie mon score.
+  Future<({Defi? defi, String? erreur})> creerDefi(String nom, TypeDefi type, int cible, int semaines) async {
+    if (_c.auth.currentUser == null) return (defi: null, erreur: 'Les défis demandent un compte.');
+    final debut = jourDe(DateTime.now()), fin = finDe(debut, semaines);
+    final n = sansBalise(nom).trim();
+    var err = '';
+    for (var essai = 0; essai < 4; essai++) {
+      final code = nouveauCode();
+      try {
+        final r = await _c.rpc('creer_defi', params: {
+          'p_code': code, 'p_nom': n.isEmpty ? 'Défi' : (n.length > 60 ? n.substring(0, 60) : n), 'p_type': type.name, 'p_cible': cible,
+          'p_debut': debut, 'p_fin': fin, 'p_pseudo': _pseudoDefi,
+        });
+        final d = Defi.depuis(r);
+        if (d == null) return (defi: null, erreur: 'Création impossible : réessaie.');
+        await changer((doc) => suivreDefi(doc, code));
+        return (defi: await envoyerScore(d), erreur: null);
+      } catch (e) {
+        err = e is PostgrestException ? e.message : '$e';
+        if (!RegExp('duplicate|unique', caseSensitive: false).hasMatch(err)) break;
+      }
+    }
+    return (defi: null, erreur: err.contains('trop de défis') ? 'Tu as déjà 10 défis en cours.' : 'Création impossible : ${err.isEmpty ? 'réessaie' : err}');
+  }
+
+  /// Rejoint un défi par son code, le suit et envoie mon score.
+  Future<({Defi? defi, String? erreur})> rejoindreDefi(String brut) async {
+    final code = codePropre(brut);
+    if (code.length != 5) return (defi: null, erreur: 'Le code fait cinq caractères.');
+    if (_c.auth.currentUser == null) return (defi: null, erreur: 'Les défis demandent un compte.');
+    try {
+      final d = Defi.depuis(await _c.rpc('rejoindre_defi', params: {'p_code': code, 'p_pseudo': _pseudoDefi}));
+      if (d == null) return (defi: null, erreur: 'Aucun défi ne correspond au code $code.');
+      await changer((doc) => suivreDefi(doc, code));
+      return (defi: await envoyerScore(d), erreur: null);
+    } catch (e) {
+      final m = e is PostgrestException ? e.message : '$e';
+      return (defi: null, erreur: m.contains('complet') ? 'Ce défi est complet (50 participants).' : 'Impossible de rejoindre : $m');
+    }
+  }
+
+  /// Quitte un défi (sur le serveur, puis A.defis).
+  Future<String?> quitterDefi(String code) async {
+    try {
+      await _c.rpc('quitter_defi', params: {'p_code': code});
+    } catch (_) {}
+    return changer((doc) => oublierDefi(doc, code), echec: 'Impossible de quitter le défi : vérifie ta connexion et réessaie.');
+  }
+
+  /// Mon score, calculé sur l'historique, envoyé s'il a changé (défi en cours ou fini d'hier) ; un défi réussi est
+  /// noté une fois (A.defisOk). Renvoie le défi à jour.
+  Future<Defi> envoyerScore(Defi d) async {
+    final e = etat;
+    if (e == null || _c.auth.currentUser == null) return d;
+    final auj = jourDe(DateTime.now()), score = scoreDe(e, d.type, d.debut, d.fin);
+    var x = d;
+    if (scoreAEnvoyer(d, score, auj)) {
+      try {
+        await _c.rpc('maj_score', params: {'p_code': d.code, 'p_score': score});
+        x = avecMonScore(d, score);
+      } catch (_) {}
+    }
+    if (noterReussite({'A': etat?.a ?? const <String, dynamic>{}}, x, auj) != null) {
+      await changer((doc) => noterReussite(doc, x, auj) ?? doc);
+    }
+    return x;
   }
 
   /// Supprime la séance `i`, si elle n'a pas changé sur le site entre-temps (`signature`).
