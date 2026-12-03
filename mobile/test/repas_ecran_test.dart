@@ -122,9 +122,9 @@ void main() {
     final c = CompteLocal({'A': {'mode': 'suivi', 'repas': {'fait': true}}});
     await t.pumpWidget(app(c));
     await t.pumpAndSettle();
-    await t.tap(find.text('Plats'));
-    await t.pumpAndSettle();
     final r = recettesPour(prefsDe(c.a)).firstWhere((x) => x.m == 'repas');
+    await t.enterText(find.byType(TextField), r.n);
+    await t.pumpAndSettle();
     await t.tap(find.text(r.n).first);
     await t.pumpAndSettle();
     expect(find.text('Ingrédients'), findsOneWidget);

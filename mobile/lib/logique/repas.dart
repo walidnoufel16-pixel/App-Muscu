@@ -39,9 +39,11 @@ const _accents = {
 /// Sans accents ni majuscules (comme normalize("NFD") puis retrait des accents, en minuscules).
 String sansAccents(String s) => s.toLowerCase().split('').map((c) => _accents[c] ?? c).join();
 
-/// Pour ranger des noms à la française : sans accents d'abord, puis tel quel.
+/// Pour ranger des noms à la française (comme localeCompare) : sans accents, « œ » rangé comme « oe »,
+/// puis tel quel.
 int comparerNoms(String a, String b) {
-  final c = sansAccents(a).compareTo(sansAccents(b));
+  String cle(String s) => sansAccents(s).replaceAll('œ', 'oe').replaceAll('æ', 'ae');
+  final c = cle(a).compareTo(cle(b));
   return c != 0 ? c : a.compareTo(b);
 }
 
