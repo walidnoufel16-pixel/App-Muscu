@@ -41,8 +41,10 @@ class SeanceLibre {
   final List<String> avisIgnores;
   /// Les blocs cardio d'une séance combinée, placés entre les exercices (lib/logique/combinee.dart).
   final List<BlocCardio> blocs;
+  /// Le code de partage déjà créé pour cette séance (comme le site : on le réutilise).
+  final String? code;
   const SeanceLibre({required this.nom, this.ex = const [], this.soin, this.street, this.auto = false, this.obj, this.genM, this.avisIgnores = const [],
-      this.blocs = const []});
+      this.blocs = const [], this.code});
 
   /// Ce qui identifie la séance : son nom et ses exercices. Sert à vérifier, au moment
   /// d'enregistrer, que la séance n'a pas été modifiée ou déplacée sur le site entre-temps.
@@ -61,6 +63,7 @@ class SeanceLibre {
         genM: (j['gen'] as Map?)?['m'] is List ? [for (final k in (j['gen'] as Map)['m'] as List) if (k is String) k] : null,
         avisIgnores: [for (final k in (j['avisIgnores'] as List?) ?? const []) if (k is String) k],
         blocs: [for (final b in (j['blocs'] as List?) ?? const []) ?BlocCardio.depuis(b)],
+        code: j['code'] is String ? j['code'] as String : null,
       );
 }
 

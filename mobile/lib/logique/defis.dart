@@ -1,7 +1,8 @@
-/* Défis entre amis, en lecture seule dans Progrès : types, score calculé depuis l'historique, jours restants.
-   Reprise de web/lib/logic/defis.ts avec les mêmes cas de test (web/tests/defis.test.ts). Les défis suivis sont
-   dans A.defis (leurs codes) ; le classement se lit sur le serveur (fonction lire_defi). L'appli ne crée,
-   ne rejoint ni ne quitte de défi et n'envoie pas de score : le site s'en charge. Logique pure. */
+/* Défis entre amis, en bas de Progrès : types, score calculé depuis l'historique, jours restants, défis suivis.
+   Reprise de web/lib/logic/defis.ts et web/lib/defis.ts avec les mêmes cas de test (web/tests/defis.test.ts). Les
+   défis suivis sont dans A.defis (leurs codes, 20 au plus) ; créer, rejoindre, quitter et envoyer mon score passent
+   par les fonctions du serveur (creer_defi, rejoindre_defi, quitter_defi, maj_score, lire_defi : donnees/compte.dart).
+   Un défi réussi est noté une fois dans A.defisOk (badge « Défi relevé »). Logique pure. */
 import 'dart:math' show Random;
 
 import 'mode.dart';
@@ -11,16 +12,73 @@ enum TypeDefi { seances, tonnage, cardio, km }
 
 class InfoDefi {
   final String nom, unite, aide;
-  const InfoDefi(this.nom, this.unite, this.aide);
+  /// Les objectifs proposés à la création (le troisième est choisi d'office).
+  final List<int> cibles;
+  const InfoDefi(this.nom, this.unite, this.aide, this.cibles);
 }
 
 const typesDefi = {
-  TypeDefi.seances: InfoDefi('Séances', 'séances', 'Chaque séance de muscu ou de cardio compte pour 1.'),
+  TypeDefi.seances: InfoDefi('Séances', 'séances', 'Chaque séance de muscu ou de cardio compte pour 1.', [4, 8, 12, 16, 20]),
   TypeDefi.tonnage: InfoDefi('Poids soulevé', 'kg',
-      'Charge × répétitions de chaque série, additionnées. Exemple : 3 séries de 10 à 60 kg = 1 800 kg.'),
-  TypeDefi.km: InfoDefi('Kilomètres', 'km', 'Kilomètres courus, notés après chaque sortie (montre, Strava ou minuteur).'),
-  TypeDefi.cardio: InfoDefi('Cardio', 'min', 'Minutes de cardio guidé.'),
+      'Charge × répétitions de chaque série, additionnées. Exemple : 3 séries de 10 à 60 kg = 1 800 kg.', [5000, 10000, 20000, 40000, 80000]),
+  TypeDefi.km: InfoDefi('Kilomètres', 'km', 'Kilomètres courus, notés après chaque sortie (montre, Strava ou minuteur).', [20, 50, 100, 150, 250]),
+  TypeDefi.cardio: InfoDefi('Cardio', 'min', 'Minutes de cardio guidé.', [60, 120, 200, 300, 500]),
 };
+
+/// Les types proposés à la création, comme le site (le poids soulevé n'y est plus).
+const typesACreer = [TypeDefi.seances, TypeDefi.km, TypeDefi.cardio];
+
+/// Le nom proposé d'office : « 12 séances en 4 semaines ».
+String exempleDefi(TypeDefi t, int c, int sem) {
+  final s = '$sem semaine${sem > 1 ? 's' : ''}';
+  return switch (t) {
+    TypeDefi.seances => '$c séances en $s',
+    TypeDefi.tonnage => '${nbFr(c / 1000)} t soulevées en $s',
+    TypeDefi.km => '$c km courus en $s',
+    TypeDefi.cardio => '$c min de cardio en $s',
+  };
+}
+
+String nbFr(num v) => (v == v.roundToDouble() ? v.toInt().toString() : v.toString()).replaceAll('.', ',');
+
+List<String> codesSuivis(Map<String, dynamic> a) => [for (final c in (a['defis'] as List?) ?? const []) if (c is String) c];
+
+Map<String, dynamic> _avecA(Map<String, dynamic> doc, void Function(Map<String, dynamic> a) f) {
+  final a = Map<String, dynamic>.from((doc['A'] as Map?) ?? const {});
+  f(a);
+  return {...doc, 'A': a};
+}
+
+/// Suit un défi (A.defis), 20 au plus : les plus anciens partent.
+Map<String, dynamic> suivreDefi(Map<String, dynamic> doc, String code) => _avecA(doc, (a) {
+      final l = codesSuivis(a);
+      if (l.contains(code)) return;
+      final n = [...l, code];
+      a['defis'] = n.length > 20 ? n.sublist(n.length - 20) : n;
+    });
+
+/// Ne suit plus le défi.
+Map<String, dynamic> oublierDefi(Map<String, dynamic> doc, String code) =>
+    _avecA(doc, (a) => a['defis'] = codesSuivis(a).where((c) => c != code).toList());
+
+/// Défi réussi (mon score atteint l'objectif) : noté une fois dans A.defisOk, avec le jour. null si rien ne change.
+Map<String, dynamic>? noterReussite(Map<String, dynamic> doc, Defi d, String auj) {
+  final moi = d.participants.where((p) => p.moi).firstOrNull;
+  final ok = ((doc['A'] as Map?)?['defisOk'] as Map?) ?? const {};
+  if (moi == null || moi.score < d.cible || ok.containsKey(d.code)) return null;
+  return _avecA(doc, (a) => a['defisOk'] = {...Map<String, dynamic>.from(ok), d.code: auj});
+}
+
+/// Le défi avec mon score à jour, le classement retrié.
+Defi avecMonScore(Defi d, num score) => Defi(d.code, d.nom, d.type, d.cible, d.debut, d.fin, [
+      for (final p in d.participants) p.moi ? Participant(p.pseudo, score, true) : p,
+    ]..sort((a, b) => b.score.compareTo(a.score)));
+
+/// Faut-il envoyer mon score ? Le défi est en cours (ou fini d'hier) et mon score a changé.
+bool scoreAEnvoyer(Defi d, num score, String auj) {
+  final moi = d.participants.where((p) => p.moi).firstOrNull;
+  return moi != null && moi.score != score && auj.compareTo(d.debut) >= 0 && auj.compareTo(decaler(d.fin, 1)) <= 0;
+}
 
 class Participant {
   final String pseudo;

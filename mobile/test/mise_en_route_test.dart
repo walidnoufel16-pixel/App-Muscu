@@ -76,7 +76,7 @@ void main() {
     final c = CompteLocal({'A': {'mode': 'suivi', 'accueilPasse': true}, 'SEANCES': [], 'HIST': []});
     await t.pumpWidget(app(EcranAccueil(compte: c)));
     await t.pumpAndSettle();
-    await t.tap(find.text('Profil').last);
+    await t.tap(find.byTooltip('Profil').first);
     await t.pumpAndSettle();
     await t.tap(find.text('Guidé'));
     await t.pumpAndSettle();
@@ -159,7 +159,8 @@ void main() {
     await t.tap(find.text('Plus tard'));
     await t.pumpAndSettle();
     // de retour sur Mes séances, avec la séance du jour
-    expect(find.text('Salut Walid'), findsOneWidget);
+    expect(find.text('Séances'), findsWidgets);
+    expect(find.text('Guidé'), findsNothing); // le Profil est refermé
     expect(find.text('TA SÉANCE DU JOUR'), findsOneWidget);
   });
 

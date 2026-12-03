@@ -59,8 +59,8 @@ const avecSeances = (A) => ({
   await pg.getByText("Compte et réglages").waitFor();
   ok(await pg.getByRole("tab", { name: "Guidé" }).count() === 0, "Profil : pas de choix de mode");
   await pg.getByRole("button", { name: "Menu" }).first().click();
-  await pg.getByText("Plus d'entraînements").waitFor();
-  ok(await pg.getByText("Street workout").count() === 1 && await pg.getByText("Course à pied").count() === 1, "menu : Street workout et Course");
+  await pg.getByText("Mes réglages").waitFor();
+  ok(await pg.getByText("Street workout").count() === 0 && await pg.getByText("Course à pied").count() === 0, "menu : ni Street ni Course (ils passent par Plus d'entraînements)");
   ok(await pg.getByText("Créer une séance pour moi").count() === 0 && await pg.getByText("Importer une séance avec un code").count() === 0, "menu : ni séance créée par Oxa ni import");
   await ctx.close();
 }
@@ -120,7 +120,9 @@ const avecSeances = (A) => ({
   const carte = pg.locator("[data-seance-prochaine]");
   ok(/Jambes/.test(await carte.innerText()) && /Dernière fois .* · squat barre 80 × 10/.test(await carte.innerText()), "prochaine : Jambes, « Dernière fois … · squat barre 80 × 10 »");
   ok(await pg.getByText("Récupération").count() >= 1, "récupération, comme en Guidé");
-  ok(await pg.getByText("Oxa te propose").count() === 0 && await pg.getByText("Plus d'entraînements").count() === 0, "ni séance proposée ni rubriques sur l'accueil");
+  ok(await pg.getByText("Oxa te propose").count() === 0, "pas de séance proposée sur l'accueil");
+  ok(await pg.getByRole("button", { name: /^Plus d'entraînements/ }).count() === 1, "Plus d'entraînements sous l'accueil, comme en Guidé");
+  ok(await pg.getByText("Partager, importer").count() === 0, "importer : seulement dans Mes séances");
   await cap(pg, "3-accueil-suivi");
   /* la feuille de récupération, sans « Séance avec les muscles prêts » */
   await pg.getByText("Récupération").first().click();

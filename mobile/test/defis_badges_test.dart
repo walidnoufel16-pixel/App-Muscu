@@ -71,6 +71,33 @@ void main() {
     });
   });
 
+  group('défis suivis', () {
+    test('suivre (20 au plus), ne plus suivre, réussite notée une fois', () {
+      var doc = <String, dynamic>{'A': {'defis': [for (var i = 0; i < 20; i++) 'C$i']}};
+      doc = suivreDefi(doc, 'NEUF1');
+      expect(codesSuivis(doc['A'] as Map<String, dynamic>), hasLength(20));
+      expect(codesSuivis(doc['A'] as Map<String, dynamic>).last, 'NEUF1');
+      expect(codesSuivis(suivreDefi(doc, 'NEUF1')['A'] as Map<String, dynamic>), hasLength(20));
+      expect(codesSuivis(oublierDefi(doc, 'NEUF1')['A'] as Map<String, dynamic>), isNot(contains('NEUF1')));
+      final d = Defi('ABCDE', 'Oct', TypeDefi.seances, 4, '2026-10-01', '2026-10-28', const [Participant('Moi', 5, true)]);
+      final ok = noterReussite({'A': {}}, d, '2026-10-10')!;
+      expect((ok['A'] as Map)['defisOk'], {'ABCDE': '2026-10-10'});
+      expect(noterReussite(ok, d, '2026-10-11'), isNull);
+    });
+    test('mon score : envoyé s\'il a changé, pendant le défi (et le lendemain de la fin)', () {
+      final d = Defi('ABCDE', 'Oct', TypeDefi.seances, 8, '2026-10-01', '2026-10-07', const [Participant('Sam', 5, false), Participant('Moi', 3, true)]);
+      expect(scoreAEnvoyer(d, 3, '2026-10-05'), isFalse);
+      expect(scoreAEnvoyer(d, 6, '2026-10-08'), isTrue);
+      expect(scoreAEnvoyer(d, 6, '2026-10-09'), isFalse);
+      expect(avecMonScore(d, 6).participants.first.pseudo, 'Moi');
+    });
+    test('création : objectifs et nom proposés', () {
+      expect(typesDefi[TypeDefi.seances]!.cibles[2], 12);
+      expect(exempleDefi(TypeDefi.seances, 12, 4), '12 séances en 4 semaines');
+      expect(exempleDefi(TypeDefi.km, 50, 1), '50 km courus en 1 semaine');
+    });
+  });
+
   group('badges', () {
     test('première séance, 100 kg au couché, poids du corps ; plus de badge en tonnes', () {
       final s = stats(
@@ -120,12 +147,16 @@ void main() {
     ));
     await t.pumpAndSettle();
     expect(find.text('Octobre'), findsOneWidget);
+    expect(find.text('Rejoindre'), findsOneWidget);
+    expect(find.text('Créer un défi'), findsOneWidget);
     expect(find.text('22 jours'), findsOneWidget);
     expect(find.text('2e sur 2'), findsOneWidget);
     await t.tap(find.text('Octobre'));
     await t.pumpAndSettle();
     expect(find.text('Sam'), findsOneWidget);
     expect(find.text('Objectif : 8 séances · code ABCDE'), findsOneWidget);
+    expect(find.text('Inviter des amis'), findsOneWidget);
+    expect(find.text('Quitter ce défi'), findsOneWidget);
     await t.tapAt(const Offset(10, 10));
     await t.pumpAndSettle();
     expect(find.text('BADGES · 1 SUR ${badges.length}'), findsOneWidget);

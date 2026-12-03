@@ -13,23 +13,30 @@ Widget app(Widget w) => MaterialApp(theme: themeOxa(Brightness.light), home: w);
 
 /// Un téléphone assez haut pour tout le Profil.
 void grand(WidgetTester t) {
-  t.view.physicalSize = const Size(390 * 3, 1100 * 3);
+  t.view.physicalSize = const Size(390 * 3, 1700 * 3);
   t.view.devicePixelRatio = 3;
   addTearDown(t.view.reset);
 }
 
 void main() {
-  testWidgets('les trois onglets : Séances, Progrès, Profil', (t) async {
+  testWidgets('les trois onglets : Séances, Repas, Progrès ; le Profil par l\'avatar', (t) async {
     grand(t);
     await t.pumpWidget(app(EcranAccueil(compte: compteDe({'A': {'mode': 'suivi'}, 'SEANCES': []}))));
     await t.pumpAndSettle();
-    expect(find.text('Salut Walid'), findsOneWidget);
+    expect(find.text('Séances'), findsWidgets);
+    expect(find.text('Profil'), findsNothing); // plus un onglet
+    await t.tap(find.text('Repas'));
+    await t.pumpAndSettle();
+    expect(find.text('Bientôt'), findsOneWidget);
     await t.tap(find.text('Progrès'));
     await t.pumpAndSettle();
     expect(find.text('Ta première séance remplira cet écran'), findsOneWidget);
-    await t.tap(find.text('Profil').last);
+    await t.tap(find.byTooltip('Profil').last);
     await t.pumpAndSettle();
     expect(find.text('Supprimer mon compte'), findsOneWidget);
+    expect(find.text('Inviter un ami'), findsOneWidget);
+    expect(find.text('Le blog Oxa'), findsOneWidget);
+    expect(find.text('Rappels'), findsOneWidget);
   });
 
   testWidgets('le pseudo et le mode du compte', (t) async {
@@ -42,6 +49,7 @@ void main() {
   });
 
   testWidgets('compte limité au mode Suivi : pas de choix de mode', (t) async {
+    grand(t);
     await t.pumpWidget(app(EcranProfil(compte: compteDe({'A': {'mode': 'suivi', 'suiviSeul': true}}))));
     expect(find.text('Guidé'), findsNothing);
     expect(find.text('Se déconnecter'), findsOneWidget);

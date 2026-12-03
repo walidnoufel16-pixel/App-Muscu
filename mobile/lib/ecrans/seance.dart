@@ -6,7 +6,9 @@
    - le minuteur de repos après chaque série validée ;
    - toucher un exercice ouvre sa fiche (photos départ / fin animées, exécution, erreurs) ;
    - « Terminer la séance » range la séance dans le compte (historique et Progrès du site).
-   Pas de « Comment tu te sens ? » ni d'effort conseillé (RPE) en mode Suivi.
+   Mode Guidé seulement (comme le site, lib/logique/forme.dart) : « Comment tu te sens ? » en tête (la charge
+   proposée des exercices pas commencés suit la forme du jour), l'effort visé (RPE 8) et, à la fin de chaque
+   exercice, « C'était comment pour un RPE 8 ? », rangé avec l'exercice. Rien de tout ça en mode Suivi.
    Séance combinée : ses blocs cardio à leur place entre les exercices (lib/logique/combinee.dart), chacun lancé
    dans le cardio guidé (ecrans/cardio.dart) et noté « fait aujourd'hui » une fois joué, comme le site. */
 import 'dart:async';
@@ -20,7 +22,8 @@ import '../donnees/compte.dart';
 import '../logique/cardio.dart';
 import '../logique/charge.dart';
 import '../logique/combinee.dart';
-import '../logique/mode.dart' show nb;
+import '../logique/forme.dart';
+import '../logique/mode.dart' show Mode, jourDe, modeDe, nb;
 import '../logique/modele.dart';
 import 'cardio.dart';
 import 'editer_seance.dart';
@@ -51,7 +54,10 @@ class _Exo {
   final List<_Ligne> lignes;
   int ts = 0;
   bool pourquoi = false;
+  int? feel;
   _Exo(this.j, this.ex, this.x, this.c, this.lignes);
+  bool get fini => lignes.isNotEmpty && lignes.every((l) => l.ok);
+  bool get entame => lignes.any((l) => l.ok);
   bool get deuxChamps => x.ch == 'kg' || x.ch == 'lest';
 }
 
@@ -67,6 +73,19 @@ class EcranSeance extends StatefulWidget {
 class _EcranSeanceState extends State<EcranSeance> {
   late final SeanceLibre _s;
   final _exos = <_Exo>[];
+  final _auj = jourDe(DateTime.now());
+
+  /// Mode Guidé : forme du jour, effort visé, « C'était comment ? ».
+  bool get _guide => modeDe(_compte.etat?.a) == Mode.guide;
+
+  /// La charge proposée, ajustée à la forme du jour en mode Guidé.
+  Ctx _ctx(int j) {
+    final c = ctxLibre(_compte.etat!, widget.i, j, _compte.catalogue)!;
+    final x = _compte.catalogue[c.id];
+    if (!_guide || x == null) return c;
+    final f = selonForme(_compte.etat!.a, _auj, c.id, x, c.v, c.reps, c.why, _compte.catalogue);
+    return Ctx(k: c.k, id: c.id, n: c.n, v: f.v, reps: f.reps, why: f.why, repos: c.repos, prev: c.prev, vide: c.vide, max: c.max);
+  }
   int _debut = DateTime.now().millisecondsSinceEpoch;
   bool _occupe = false;
 
@@ -82,9 +101,9 @@ class _EcranSeanceState extends State<EcranSeance> {
     final e = _compte.etat!;
     _s = e.seances[widget.i]!;
     for (var j = 0; j < _s.ex.length; j++) {
-      final c = ctxLibre(e, widget.i, j, _compte.catalogue);
       final x = _compte.catalogue[_s.ex[j].id];
-      if (c == null || x == null) continue;
+      if (ctxLibre(e, widget.i, j, _compte.catalogue) == null || x == null) continue;
+      final c = _ctx(j);
       final n = math.max(1, c.n);
       _exos.add(_Exo(j, _s.ex[j], x, c, [for (var k = 0; k < n; k++) _Ligne(c.v, c.reps)]));
     }
@@ -109,6 +128,7 @@ class _EcranSeanceState extends State<EcranSeance> {
           ..clear()
           ..addAll(m.series.map((s) => _Ligne(s.v, s.reps, ok: s.ok == true)));
         e.ts = m.ts;
+        e.feel = m.feel;
       }
     });
   }
@@ -120,7 +140,7 @@ class _EcranSeanceState extends State<EcranSeance> {
   void _garder() {
     final uid = _compte.idUtilisateur;
     if (uid == null) return;
-    Brouillons.garder(uid, widget.i, SeanceEnCours(_s.signature, _debut, [for (final e in _exos) ExEnCours(e.ex.id, _series(e), e.ts)]));
+    Brouillons.garder(uid, widget.i, SeanceEnCours(_s.signature, _debut, [for (final e in _exos) ExEnCours(e.ex.id, _series(e), e.ts, e.feel)]));
   }
 
   void _dire(String t) => ScaffoldMessenger.of(context)
@@ -239,6 +259,7 @@ class _EcranSeanceState extends State<EcranSeance> {
             reps: s.first.reps,
             ts: e.ts > 0 ? e.ts : maintenant,
             why: e.c.why,
+            feel: _guide ? e.feel : null,
           );
         }(),
     ];
@@ -255,6 +276,38 @@ class _EcranSeanceState extends State<EcranSeance> {
     final uid = _compte.idUtilisateur;
     if (uid != null) await Brouillons.oublier(uid, widget.i);
     if (mounted) Navigator.pop(context, true);
+  }
+
+  /// « Comment tu te sens ? » : la forme du jour rangée dans le compte, puis la charge proposée des exercices pas
+  /// encore commencés suit. « Passer » la masque pour la journée.
+  Future<void> _forme() async {
+    final f0 = formeDuJour(_compte.etat?.a ?? const {}, _auj);
+    final r = await showModalBottomSheet<Object>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => _FeuilleForme(auj: _auj, init: f0, entamee: _validees > 0),
+    );
+    if (r == null || !mounted) return;
+    final err = await _compte.changer((doc) => r is Forme ? noterForme(doc, r) : passerForme(doc, _auj));
+    if (!mounted) return;
+    if (err != null) return _dire(err);
+    if (r is! Forme) return setState(() {});
+    setState(() {
+      for (var k = 0; k < _exos.length; k++) {
+        final e = _exos[k];
+        if (e.entame) continue;
+        final c = _ctx(e.j);
+        for (final l in e.lignes) {
+          l.dispose();
+        }
+        e.lignes
+          ..clear()
+          ..addAll([for (var n = 0; n < math.max(1, c.n); n++) _Ligne(c.v, c.reps)]);
+        _exos[k] = _Exo(e.j, e.ex, e.x, c, e.lignes)..feel = e.feel;
+      }
+    });
+    _garder();
   }
 
   /// Modifier la séance (nom, exercices) ou la supprimer : on revient ensuite à « Mes séances »,
@@ -322,11 +375,25 @@ class _EcranSeanceState extends State<EcranSeance> {
                 child: Text('Cette séance n\'a pas d\'exercice. Ajoute-les sur le site Oxa.',
                     textAlign: TextAlign.center, style: TextStyle(color: t.colorScheme.onSurfaceVariant)),
               ),
+            if (_guide && _exos.isNotEmpty) ...[_ligneForme(), const SizedBox(height: 12)],
             for (final x in ordre(_s.ex, _s.blocs))
               if (x.estBloc)
                 ...[_carteBloc(x.b!), const SizedBox(height: 12)]
               else if (_exos.where((e) => e.j == x.i).firstOrNull case final e?)
                 ...[_carte(e), const SizedBox(height: 12)],
+            if (_guide && _exos.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+                child: Text.rich(
+                  TextSpan(children: [
+                    const TextSpan(text: 'Effort visé '),
+                    TextSpan(text: 'RPE $rpeVise', style: TextStyle(fontWeight: FontWeight.w700, color: t.colorScheme.onSurface)),
+                    TextSpan(text: ' : ${rirTxt(rpeVise)} à la fin de chaque série.'),
+                  ]),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12.5, color: t.colorScheme.onSurfaceVariant),
+                ),
+              ),
             if (_exos.isNotEmpty)
               FilledButton(
                 onPressed: _occupe ? null : _terminer,
@@ -457,7 +524,87 @@ class _EcranSeanceState extends State<EcranSeance> {
               style: TextButton.styleFrom(foregroundColor: gris, padding: const EdgeInsets.symmetric(horizontal: 4)),
             ),
         ]),
+        if (_guide && e.fini && !sansRpe(e.x)) _ressenti(e),
       ]),
+    );
+  }
+
+  /// « C'était comment pour un RPE 8 ? » à la fin d'un exercice (mode Guidé), et ce qu'Oxa en fera.
+  Widget _ressenti(_Exo e) {
+    final c = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.only(top: 4, bottom: 6),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: c.surfaceContainerHighest.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(16)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('C\'était comment pour un RPE $rpeVise ?', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
+        SegmentedButton<int>(
+          segments: [for (var k = 0; k < ressentis.length; k++) ButtonSegment(value: k, label: Text(ressentis[k]))],
+          selected: {?e.feel},
+          emptySelectionAllowed: true,
+          showSelectedIcon: false,
+          onSelectionChanged: (v) {
+            HapticFeedback.selectionClick();
+            setState(() => e.feel = v.isEmpty ? null : v.first);
+            _garder();
+          },
+        ),
+        if (e.feel != null) ...[
+          const SizedBox(height: 8),
+          Text.rich(
+            TextSpan(children: [
+              TextSpan(text: conseils[e.feel!].$1, style: TextStyle(fontWeight: FontWeight.w700, color: c.onSurface)),
+              TextSpan(text: ' ${conseils[e.feel!].$2}'),
+            ]),
+            style: TextStyle(fontSize: 13, height: 1.35, color: c.onSurfaceVariant),
+          ),
+        ],
+      ]),
+    );
+  }
+
+  /// La ligne « Comment tu te sens ? » (pas encore répondu) ou « Forme du jour … · Modifier ».
+  Widget _ligneForme() {
+    final c = Theme.of(context).colorScheme;
+    final a = _compte.etat?.a ?? const <String, dynamic>{};
+    final f = formeDuJour(a, _auj);
+    if (f == null && (a['formePassee'] == _auj || _validees > 0)) return const SizedBox.shrink();
+    final n = f == null ? 0 : niveau(f);
+    return Material(
+      color: c.surfaceContainer,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: _occupe ? null : _forme,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(children: [
+            Icon(Icons.battery_5_bar, size: 20, color: f == null ? c.primary : (n < 0 ? const Color(0xFFF59E0B) : const Color(0xFF16A34A))),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text.rich(
+                f == null
+                    ? TextSpan(children: [
+                        const TextSpan(text: 'Comment tu te sens ?', style: TextStyle(fontWeight: FontWeight.w600)),
+                        TextSpan(text: ' · les charges s\'adaptent', style: TextStyle(color: c.onSurfaceVariant)),
+                      ])
+                    : TextSpan(children: [
+                        const TextSpan(text: 'Forme du jour '),
+                        TextSpan(text: nomsNiveau[n], style: const TextStyle(fontWeight: FontWeight.w700)),
+                        if (n != 0) TextSpan(text: ' · charges ajustées', style: TextStyle(color: c.onSurfaceVariant)),
+                        if (f.douleur.isNotEmpty)
+                          TextSpan(
+                              text: ' · ${f.douleur.where((i) => i >= 0 && i < zonesDouleur.length).map((i) => zonesDouleur[i]).join(', ').toLowerCase()} à ménager',
+                              style: TextStyle(color: c.onSurfaceVariant)),
+                      ]),
+                style: const TextStyle(fontSize: 13.5),
+              ),
+            ),
+            Text(f == null ? 'Répondre' : 'Modifier', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c.secondary)),
+          ]),
+        ),
+      ),
     );
   }
 
@@ -547,6 +694,76 @@ class _EcranSeanceState extends State<EcranSeance> {
               ),
               child: Text(txt),
             ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// La feuille « Comment tu te sens ? » : trois questions et les douleurs du jour. Renvoie la forme, ou
+/// 'passer' pour la masquer aujourd'hui.
+class _FeuilleForme extends StatefulWidget {
+  const _FeuilleForme({required this.auj, required this.init, required this.entamee});
+  final String auj;
+  final Forme? init;
+  final bool entamee;
+  @override
+  State<_FeuilleForme> createState() => _FeuilleFormeState();
+}
+
+class _FeuilleFormeState extends State<_FeuilleForme> {
+  late final _rep = <String, int>{
+    if (widget.init case final f?) ...{'sommeil': f.sommeil, 'energie': f.energie, 'courbatures': f.courbatures},
+  };
+  late final _douleur = <int>{...?widget.init?.douleur};
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final complet = questionsForme.every((q) => _rep.containsKey(q.k));
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            const Expanded(child: Text('Comment tu te sens ?', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700))),
+            TextButton(onPressed: () => Navigator.pop(context, 'passer'), child: const Text('Passer')),
+          ]),
+          Text('Les charges proposées s\'adaptent à ta forme du jour${widget.entamee ? ' (pour les exercices pas encore commencés)' : ''}.',
+              style: TextStyle(fontSize: 12.5, height: 1.35, color: c.onSurfaceVariant)),
+          for (final q in questionsForme) ...[
+            const SizedBox(height: 12),
+            Text(q.q, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c.onSurfaceVariant)),
+            const SizedBox(height: 6),
+            SegmentedButton<int>(
+              segments: [for (var k = 0; k < q.o.length; k++) ButtonSegment(value: k, label: Text(q.o[k]))],
+              selected: {?_rep[q.k]},
+              emptySelectionAllowed: true,
+              showSelectedIcon: false,
+              onSelectionChanged: (v) => setState(() {
+                if (v.isNotEmpty) _rep[q.k] = v.first;
+              }),
+            ),
+          ],
+          const SizedBox(height: 12),
+          Text('Une douleur aujourd\'hui ?', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c.onSurfaceVariant)),
+          const SizedBox(height: 6),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (var i = 0; i < zonesDouleur.length; i++)
+              FilterChip(
+                label: Text(zonesDouleur[i]),
+                selected: _douleur.contains(i),
+                onSelected: (on) => setState(() => on ? _douleur.add(i) : _douleur.remove(i)),
+              ),
+          ]),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: complet
+                ? () => Navigator.pop(
+                    context, Forme(widget.auj, _rep['sommeil']!, _rep['energie']!, _rep['courbatures']!, _douleur.toList()..sort()))
+                : null,
+            child: const Text('C\'est parti'),
+          ),
         ]),
       ),
     );

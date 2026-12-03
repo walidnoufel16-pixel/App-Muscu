@@ -12,7 +12,9 @@ class ExEnCours {
   final String id;
   final List<Serie> series;
   int ts;
-  ExEnCours(this.id, this.series, [this.ts = 0]);
+  /// « C'était comment ? » (mode Guidé) : 0 facile, 1 juste, 2 trop dur.
+  int? feel;
+  ExEnCours(this.id, this.series, [this.ts = 0, this.feel]);
 }
 
 class SeanceEnCours {
@@ -25,7 +27,7 @@ class SeanceEnCours {
         'signature': signature,
         'debut': debut,
         'ex': [
-          for (final e in ex) {'id': e.id, 'ts': e.ts, 'series': e.series.map((s) => s.versJson()).toList()},
+          for (final e in ex) {'id': e.id, 'ts': e.ts, 'series': e.series.map((s) => s.versJson()).toList(), 'feel': ?e.feel},
         ],
       };
 
@@ -38,6 +40,7 @@ class SeanceEnCours {
           e['id']?.toString() ?? '',
           [for (final s in ((e['series'] as List?) ?? const []).whereType<Map>()) Serie.depuis(Map<String, dynamic>.from(s))],
           (e['ts'] as num?)?.toInt() ?? 0,
+          (e['feel'] as num?)?.toInt(),
         ),
     ]);
   }

@@ -12,7 +12,7 @@ import type { Route } from "next";
 import { toast } from "sonner";
 import { confirmer } from "./confirmer";
 import { retirerDeHistorique } from "@/lib/logic/actions";
-import { BellIcon, CaretDownIcon, CaretLeftIcon, CaretRightIcon, PencilSimpleIcon, CalendarDotsIcon, CheckIcon, DownloadSimpleIcon, HeartbeatIcon, PersonSimpleIcon, PersonSimpleRunIcon, PlusIcon, SparkleIcon, BarbellIcon } from "@phosphor-icons/react";
+import { BellIcon, CaretDownIcon, CaretLeftIcon, CaretRightIcon, PencilSimpleIcon, CalendarDotsIcon, CheckIcon, HeartbeatIcon, PersonSimpleIcon, PersonSimpleRunIcon, PlusIcon, SparkleIcon, BarbellIcon } from "@phosphor-icons/react";
 import { MiniCorps } from "./corps-muscles";
 import { ActivitesDuJour, FeuilleActivite, SectionActivites } from "./activites";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
@@ -33,7 +33,7 @@ import { activerRappels, etatRappels } from "@/lib/rappels";
 import { noter } from "@/lib/mesure";
 import { useRepere } from "@/lib/store";
 import { useBrouillon } from "@/lib/brouillon";
-import { AVANT, useMenu } from "@/lib/nav";
+import { AVANT } from "@/lib/nav";
 import { tactile } from "@/lib/repos";
 import { cn } from "@/lib/utils";
 import type { Etat, SeanceLibre } from "@/lib/logic/types";
@@ -112,7 +112,8 @@ export const feuilleDuJour = (j: JourAgenda, auj: string): Feuille | null =>
   !j.fait.length && !j.prevus.length && !j.manques.length && !j.act.length ? (j.d >= auj ? { m: "nouvelle", d: j.d } : null) : { m: "jour", d: j.d };
 
 /* ---------------- la feuille « Programmer une séance » (un jour, le bouton +, « Programmer une séance ») ----------------
-   En haut, créer : je choisis les muscles (assistant), exercice par exercice (composeur), importer.
+   En haut, créer : je choisis les muscles (assistant), exercice par exercice (composeur). Importer une
+   séance se fait seulement depuis Mes séances.
    Puis « Oxa choisit pour toi » : les propositions d'Oxa d'après les muscles prêts ce jour-là (et,
    pour un jour à venir, « Oxa décidera le jour J »). Enfin les séances déjà créées, en
    groupes repliés. Toucher une séance ou une proposition : « Ajouter ce jour » la programme ce
@@ -134,7 +135,6 @@ function FeuilleNouvelle({ d: d0, auj, setF }: { d: string; auj: string; setF: (
   const creer: { icone: React.ReactNode; accent?: boolean; titre: string; sous: string; onClick: () => void }[] = [
     { icone: <PersonSimpleIcon className="size-[18px]" weight="bold" />, accent: true, titre: tr("Je choisis les muscles"), sous: tr("Oxa construit la séance"), onClick: () => aller(`/entrainement/assistant?jour=${d}`) },
     { icone: <PlusIcon className="size-[18px]" weight="bold" />, titre: tr("Exercice par exercice"), sous: tr("Tu choisis, Oxa te guide"), onClick: () => { setLibre({ nom: tr("Séance libre"), ex: [], idx: null, pour: d, guide: !etat.A.sansCases }); aller("/entrainement/composer"); } },
-    { icone: <DownloadSimpleIcon className="size-[18px]" weight="bold" />, titre: tr("Importer"), sous: tr("Avec un code"), onClick: () => { setF(null); setTimeout(() => useMenu.setState({ importer: true }), 350); } },
   ];
   /* les propositions d'Oxa pour ce jour-là */
   const reco = useMemo(() => recoPour(etat, d, auj), [etat, d, auj]);

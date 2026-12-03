@@ -43,7 +43,7 @@ ok(await connu.count() === 0, "la carte ne revient pas");
 await pg.getByRole("button", { name: /^Programmer( une séance)?$/ }).first().click();
 const dlg = pg.getByRole("dialog");
 await dlg.getByText("Je choisis les muscles").waitFor();
-ok(await dlg.getByText("Exercice par exercice").isVisible() && await dlg.getByText("Avec un code").isVisible(), "feuille : je choisis les muscles, exercice par exercice, importer");
+ok(await dlg.getByText("Exercice par exercice").isVisible() && await dlg.getByText("Avec un code").count() === 0, "feuille : je choisis les muscles, exercice par exercice (importer : seulement dans Mes séances)");
 ok(await dlg.getByText("Oxa choisit pour toi").isVisible() && await dlg.getByText("Conseillée").isVisible(), "feuille : Oxa choisit pour toi, une proposition conseillée");
 ok(!(await dlg.getByRole("button", { name: /^Push/ }).count()), "Mes séances replié au départ");
 await dlg.getByRole("button", { name: /^Mes séances/ }).click();

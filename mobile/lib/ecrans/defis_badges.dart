@@ -1,13 +1,15 @@
-/* Défis entre amis et badges, en lecture seule en bas de Progrès, comme web/components/repere/defis.tsx et
-   motivation.tsx (GrilleBadges), sans partage ni animations :
+/* Défis entre amis et badges, en bas de Progrès, comme web/components/repere/defis.tsx et motivation.tsx
+   (GrilleBadges), sans animations :
    - les défis suivis par le compte (A.defis), lus sur le serveur avec leur classement : jours restants, ma
-     progression vers l'objectif, mon rang ; toucher un défi montre le classement. On les crée, les rejoint et
-     les quitte sur le site ;
+     progression vers l'objectif, mon rang ; mon score part au serveur s'il a changé. « Créer un défi » (type,
+     objectif, durée, nom) puis son code à partager ; « Rejoindre » avec un code ; toucher un défi montre le
+     classement, « Inviter des amis » (son code) et « Quitter ce défi » ;
    - les badges, obtenus d'abord ; toucher un badge montre sa progression ou sa date d'obtention (A.badges).
    Logique : lib/logique/defis.dart et lib/logique/badges.dart. */
 import 'package:material_ui/material_ui.dart';
 
 import '../donnees/compte.dart';
+import 'partage.dart';
 import '../logique/badges.dart' as bd;
 import '../logique/defis.dart';
 import '../logique/modele.dart';
@@ -49,8 +51,48 @@ class _SectionDefisState extends State<SectionDefis> {
   Future<List<Defi>> _charger() async {
     final lire = widget.lire ?? widget.compte.lireDefi;
     final l = await Future.wait(_codes.map(lire));
-    return trierDefis([for (final d in l) ?d], widget.auj);
+    /* mon score à jour sur le serveur (seulement avec le vrai serveur, pas dans les tests) */
+    final a = widget.lire != null ? [for (final d in l) ?d] : await Future.wait([for (final d in l) ?d].map(widget.compte.envoyerScore));
+    return trierDefis(a, widget.auj);
   }
+
+  void _dire(String t) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(t)));
+
+  Future<void> _rejoindre() async {
+    Defi? d;
+    await saisirCode(
+      context,
+      titre: 'Rejoindre un défi',
+      texte: 'Saisis le code de cinq caractères qu\'on t\'a envoyé.',
+      bouton: 'Rejoindre',
+      valider: (code) async {
+        final r = await widget.compte.rejoindreDefi(code);
+        d = r.defi;
+        return r.erreur;
+      },
+    );
+    final x = d;
+    if (x == null || !mounted) return;
+    _dire('Tu participes à « ${x.nom} »');
+    _detail(x);
+  }
+
+  Future<void> _creer() async {
+    final d = await showModalBottomSheet<Defi>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => _Creation(compte: widget.compte),
+    );
+    if (d != null && mounted) await montrerPartage(context, nom: d.nom, code: d.code, defi: true);
+  }
+
+  void _detail(Defi d) => detailDefi(context, d, widget.auj, quitter: () async {
+        final err = await widget.compte.quitterDefi(d.code);
+        if (err != null && mounted) _dire(err);
+      });
 
   @override
   void initState() {
@@ -75,7 +117,13 @@ class _SectionDefisState extends State<SectionDefis> {
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _eyebrow(context, 'Défis entre amis'),
+        Row(children: [
+          Expanded(child: _eyebrow(context, 'Défis entre amis')),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: TextButton(onPressed: _rejoindre, child: const Text('Rejoindre')),
+          ),
+        ]),
         if (_codes.isEmpty)
           Container(
             padding: const EdgeInsets.all(14),
@@ -84,7 +132,7 @@ class _SectionDefisState extends State<SectionDefis> {
               Icon(Icons.groups_outlined, size: 28, color: c.primary),
               const SizedBox(width: 12),
               Expanded(
-                child: Text('Défie tes amis : crée un défi ou rejoins-en un sur le site Oxa, il apparaîtra ici.',
+                child: Text('Défie tes amis : crée un défi et envoie-leur son code, ou rejoins le leur.',
                     style: TextStyle(fontSize: 13.5, height: 1.35, color: c.onSurfaceVariant)),
               ),
             ]),
@@ -101,19 +149,27 @@ class _SectionDefisState extends State<SectionDefis> {
                 return Text("Chargement des défis impossible pour l'instant (hors ligne ?).", style: TextStyle(fontSize: 13, color: c.onSurfaceVariant));
               }
               return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                for (final d in l) ...[_CarteDefi(d: d, auj: widget.auj), const SizedBox(height: 8)],
+                for (final d in l) ...[_CarteDefi(d: d, auj: widget.auj, onTap: () => _detail(d)), const SizedBox(height: 8)],
               ]);
             },
           ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: _creer,
+          icon: const Icon(Icons.add),
+          label: const Text('Créer un défi'),
+          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+        ),
       ]),
     );
   }
 }
 
 class _CarteDefi extends StatelessWidget {
-  const _CarteDefi({required this.d, required this.auj});
+  const _CarteDefi({required this.d, required this.auj, required this.onTap});
   final Defi d;
   final String auj;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -127,7 +183,7 @@ class _CarteDefi extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
-          onTap: () => _detail(context),
+          onTap: onTap,
           child: Container(
             padding: const EdgeInsets.all(14),
             decoration: _carte(context),
@@ -162,8 +218,10 @@ class _CarteDefi extends StatelessWidget {
       ),
     );
   }
+}
 
-  void _detail(BuildContext context) => showModalBottomSheet<void>(
+/// Le classement d'un défi, avec « Inviter des amis » (son code) et « Quitter ce défi ».
+void detailDefi(BuildContext context, Defi d, String auj, {required Future<void> Function() quitter}) => showModalBottomSheet<void>(
         context: context,
         showDragHandle: true,
         isScrollControlled: true,
@@ -222,13 +280,133 @@ class _CarteDefi extends StatelessWidget {
                     ]),
                   ),
                 const SizedBox(height: 4),
-                Text('Les scores se mettent à jour sur le site, après chaque séance. Pour inviter des amis ou quitter ce défi, passe par le site Oxa.',
+                Text('Ton score se met à jour tout seul après chaque séance. Seul le score est partagé, rien d\'autre.',
                     style: TextStyle(fontSize: 12, height: 1.35, color: c.onSurfaceVariant)),
+                if (!fini) ...[
+                  const SizedBox(height: 14),
+                  FilledButton.icon(
+                    onPressed: () => montrerPartage(context, nom: d.nom, code: d.code, defi: true),
+                    icon: const Icon(Icons.share),
+                    label: const Text('Inviter des amis'),
+                  ),
+                ],
+                TextButton(
+                  onPressed: () async {
+                    Navigator.pop(context);
+                    await quitter();
+                  },
+                  child: const Text('Quitter ce défi'),
+                ),
               ]),
             ),
           );
         },
       );
+
+/// « Nouveau défi » : le type, l'objectif, la durée et le nom (proposé d'office), comme Creation du site.
+/// Renvoie le défi créé.
+class _Creation extends StatefulWidget {
+  const _Creation({required this.compte});
+  final Compte compte;
+  @override
+  State<_Creation> createState() => _CreationState();
+}
+
+class _CreationState extends State<_Creation> {
+  TypeDefi _type = TypeDefi.seances;
+  int _cible = 12, _semaines = 4;
+  final _nom = TextEditingController();
+  bool _occupe = false;
+  String? _erreur;
+
+  @override
+  void dispose() {
+    _nom.dispose();
+    super.dispose();
+  }
+
+  Future<void> _creer() async {
+    setState(() {
+      _occupe = true;
+      _erreur = null;
+    });
+    final n = _nom.text.trim();
+    final r = await widget.compte.creerDefi(n.isEmpty ? exempleDefi(_type, _cible, _semaines) : n, _type, _cible, _semaines);
+    if (!mounted) return;
+    if (r.defi != null) return Navigator.pop(context, r.defi);
+    setState(() {
+      _occupe = false;
+      _erreur = r.erreur;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final t = typesDefi[_type]!;
+    Widget titre(String x) => Padding(
+          padding: const EdgeInsets.only(top: 14, bottom: 6),
+          child: Text(x, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: c.onSurfaceVariant)),
+        );
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const Text('Nouveau défi', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            Text('Tu recevras un code à envoyer à tes amis.', style: TextStyle(fontSize: 13, color: c.onSurfaceVariant)),
+            titre('Type de défi'),
+            SegmentedButton<TypeDefi>(
+              segments: [for (final x in typesACreer) ButtonSegment(value: x, label: Text(typesDefi[x]!.nom))],
+              selected: {_type},
+              showSelectedIcon: false,
+              onSelectionChanged: (s) => setState(() {
+                _type = s.first;
+                _cible = typesDefi[_type]!.cibles[2];
+              }),
+            ),
+            const SizedBox(height: 6),
+            Text(t.aide, style: TextStyle(fontSize: 12.5, height: 1.35, color: c.onSurfaceVariant)),
+            titre('Objectif'),
+            Row(children: [
+              for (final x in t.cibles)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: ChoiceChip(
+                      label: SizedBox(width: double.infinity, child: Text('$x', textAlign: TextAlign.center)),
+                      selected: _cible == x,
+                      showCheckmark: false,
+                      onSelected: (_) => setState(() => _cible = x),
+                    ),
+                  ),
+                ),
+            ]),
+            titre('Durée'),
+            SegmentedButton<int>(
+              segments: [for (final x in const [1, 2, 4, 8]) ButtonSegment(value: x, label: Text('$x sem.'))],
+              selected: {_semaines},
+              showSelectedIcon: false,
+              onSelectionChanged: (s) => setState(() => _semaines = s.first),
+            ),
+            titre('Nom du défi'),
+            TextField(
+              controller: _nom,
+              maxLength: 60,
+              decoration: InputDecoration(hintText: exempleDefi(_type, _cible, _semaines), counterText: ''),
+            ),
+            if (_erreur != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_erreur!, style: TextStyle(color: c.error))),
+            const SizedBox(height: 14),
+            FilledButton(
+              onPressed: _occupe ? null : _creer,
+              child: _occupe ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.5)) : const Text('Créer le défi'),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
 }
 
 const _icones = {
