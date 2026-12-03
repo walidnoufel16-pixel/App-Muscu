@@ -1,15 +1,17 @@
 /* Profil (comme web/app/profil, en plus court) : le pseudo et l'adresse du compte (à ajouter ou
-   confirmer pour un compte créé sans), le sexe (qui choisit le corps affiché) et le matériel, le mode
-   Suivi / Guidé, les crédits des photos, la déconnexion et la suppression du compte (demandée par
+   confirmer pour un compte créé sans), le profil sportif (profil_sportif.dart : le sexe y choisit aussi le
+   corps affiché) et le matériel, le mode Suivi / Guidé (passer en Guidé ouvre sa mise en route), les crédits des photos, la déconnexion et la suppression du compte (demandée par
    Apple pour toute appli où l'on a un compte). */
 import 'package:material_ui/material_ui.dart';
 
 import '../donnees/compte.dart';
 import '../logique/materiel.dart';
 import '../logique/mode.dart';
+import '../logique/profil_sportif.dart' show resumeSportif;
 import 'adresse.dart';
 import 'credits.dart';
 import 'materiel.dart';
+import 'profil_sportif.dart';
 
 class EcranProfil extends StatefulWidget {
   const EcranProfil({super.key, required this.compte});
@@ -53,10 +55,12 @@ class _EcranProfilState extends State<EcranProfil> {
     final err = await compte.changerMode(m);
     if (!mounted) return;
     setState(() => _occupe = false);
-    _dire(err ??
-        (m == Mode.suivi
-            ? 'Mode Suivi : tu notes tes séances, sans questionnaire ni séance proposée.'
-            : 'Mode Guidé : Oxa te prépare tes séances. Pour l\'instant, il se fait sur le site.'));
+    if (err != null) return _dire(err);
+    /* en Guidé, la mise en route tant qu'elle n'est pas faite (bienvenue, profil sportif, dernières 48 h) */
+    if (m == Mode.guide && compte.etat?.a['accueil'] != true) return compte.demanderMiseEnRoute();
+    _dire(m == Mode.suivi
+        ? 'Mode Suivi : tu notes tes séances, sans questionnaire ni séance proposée.'
+        : 'Mode Guidé : Oxa te prépare tes séances selon ta récup et ton matériel.');
   }
 
   Future<void> _sortir() async {
@@ -70,41 +74,6 @@ class _EcranProfilState extends State<EcranProfil> {
       danger: compte.sansAdresse,
     );
     if (ok) await compte.deconnecter();
-  }
-
-  /// Profil › Sexe, comme le site : il sert aussi au corps affiché sous Mes séances.
-  Future<void> _sexe() async {
-    final actuel = (compte.etat?.a['sexe'] as num?)?.toInt();
-    final v = await showModalBottomSheet<int>(
-      context: context,
-      showDragHandle: true,
-      builder: (c) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 0, 20, 2),
-            child: Text('Sexe', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-            child: Text("Sert au calcul de ta dépense d'énergie, au schéma du corps et à la répartition du volume.",
-                style: TextStyle(fontSize: 13.5, height: 1.35, color: Theme.of(c).colorScheme.onSurfaceVariant)),
-          ),
-          for (var i = 0; i < sexes.length; i++)
-            ListTile(
-              title: Text(sexes[i]),
-              trailing: actuel == i ? Icon(Icons.check, color: Theme.of(c).colorScheme.primary) : null,
-              onTap: () => Navigator.pop(c, i),
-            ),
-          const SizedBox(height: 8),
-        ]),
-      ),
-    );
-    if (v == null || v == actuel || !mounted) return;
-    setState(() => _occupe = true);
-    final err = await compte.reglerSexe(v);
-    if (!mounted) return;
-    setState(() => _occupe = false);
-    if (err != null) _dire(err);
   }
 
   /// Ce qui disparaît, dit simplement (comme « Tout effacer » sur le site).
@@ -177,13 +146,12 @@ class _EcranProfilState extends State<EcranProfil> {
               const _Surtitre('MON PROFIL'),
               _Bloc(enfants: [
                 _Ligne(
-                  texte: 'Sexe',
+                  texte: 'Profil sportif',
                   icone: Icons.person_outline,
-                  valeur: switch ((compte.etat?.a['sexe'] as num?)?.toInt()) {
-                    final int v when v >= 0 && v < sexes.length => sexes[v],
-                    _ => 'À régler',
-                  },
-                  auToucher: _occupe || compte.etat == null ? null : _sexe,
+                  valeur: resumeSportif(compte.etat?.a ?? const {}) ?? 'À compléter',
+                  auToucher: compte.etat == null
+                      ? null
+                      : () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EcranProfilSportif(compte: compte))),
                 ),
                 _Ligne(
                   texte: 'Mon matériel',

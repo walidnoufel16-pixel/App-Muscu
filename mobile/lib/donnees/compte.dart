@@ -73,6 +73,16 @@ class Compte extends ChangeNotifier {
   bool get suiviSeul => etat?.a['suiviSeul'] == true && !guideOuvert;
   bool charge = false;
   String? erreur;
+  /// La mise en route du mode Guidé à ouvrir (passage en Guidé depuis Profil), et si elle a déjà été
+  /// montrée depuis l'ouverture de l'appli (elle ne s'ouvre d'elle-même qu'une fois).
+  bool miseEnRouteDemandee = false;
+  bool miseEnRouteVue = false;
+
+  /// Ouvre la mise en route du mode Guidé (EcranAccueil s'en charge).
+  void demanderMiseEnRoute() {
+    miseEnRouteDemandee = true;
+    notifyListeners();
+  }
   Map<String, Exercice> catalogue = const {};
   Map<String, Photo> photos = const {};
   /// Les machines et postes de « Ma salle » (assets/salle.json).
@@ -394,6 +404,8 @@ class Compte extends ChangeNotifier {
     pseudo = '';
     guideOuvert = false;
     enInscription = false;
+    miseEnRouteDemandee = false;
+    miseEnRouteVue = false;
     _adresseDemandee = null;
     avertissement = null;
     notifyListeners();

@@ -1,8 +1,13 @@
 /* Les trois onglets de l'appli, comme la barre du site en mode Suivi (web/components/repere/tab-bar.tsx) :
-   Séances, Progrès, Profil. Chaque onglet garde sa position quand on passe à un autre. */
+   Séances, Progrès, Profil. Chaque onglet garde sa position quand on passe à un autre.
+   La mise en route du mode Guidé (mise_en_route.dart) s'ouvre par-dessus : d'elle-même pour un compte en
+   Guidé qui ne l'a ni faite ni remise à plus tard, ou en passant en Guidé dans Profil. Terminée, on
+   arrive sur Mes séances. */
 import 'package:material_ui/material_ui.dart';
 
 import '../donnees/compte.dart';
+import '../logique/profil_sportif.dart' show miseEnRouteAOuvrir;
+import 'mise_en_route.dart';
 import 'mes_seances.dart';
 import 'profil.dart';
 import 'progres.dart';
@@ -17,6 +22,39 @@ class EcranAccueil extends StatefulWidget {
 
 class _EcranAccueilState extends State<EcranAccueil> {
   int _onglet = 0;
+  bool _ouverte = false;
+
+  Compte get compte => widget.compte;
+
+  @override
+  void initState() {
+    super.initState();
+    compte.addListener(_verifier);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _verifier());
+  }
+
+  @override
+  void dispose() {
+    compte.removeListener(_verifier);
+    super.dispose();
+  }
+
+  void _verifier() {
+    if (_ouverte || !mounted) return;
+    final demande = compte.miseEnRouteDemandee;
+    if (!demande && (compte.miseEnRouteVue || compte.charge || !miseEnRouteAOuvrir(compte.etat?.a))) return;
+    _ouverte = true;
+    compte.miseEnRouteDemandee = false;
+    compte.miseEnRouteVue = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final fini = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(fullscreenDialog: true, builder: (_) => EcranMiseEnRoute(compte: compte)),
+      );
+      _ouverte = false;
+      if (fini == true && mounted) setState(() => _onglet = 0);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
