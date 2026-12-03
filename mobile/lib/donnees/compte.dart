@@ -9,6 +9,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../logique/defis.dart' show Defi;
 import '../logique/enregistrer.dart';
 import '../logique/inscription.dart';
 import '../logique/materiel.dart' as materiel;
@@ -279,9 +280,9 @@ class Compte extends ChangeNotifier {
   }
 
   /// Ajoute une séance à « Mes séances ». Renvoie un message d'erreur, ou null si c'est fait.
-  Future<String?> creerSeance(String nom, List<String> ids, {List<Map<String, dynamic>?>? reglages}) async {
+  Future<String?> creerSeance(String nom, List<String> ids, {List<Map<String, dynamic>?>? reglages, List<Map<String, dynamic>>? blocs}) async {
     try {
-      return await _modifier((doc) => seances.creerSeance(doc, nom, ids, catalogue, reglages: reglages));
+      return await _modifier((doc) => seances.creerSeance(doc, nom, ids, catalogue, reglages: reglages, blocs: blocs));
     } catch (e) {
       return 'Enregistrement impossible : vérifie ta connexion et réessaie.';
     }
@@ -305,17 +306,36 @@ class Compte extends ChangeNotifier {
   }
 
   /// Modifie la séance `i`, si elle n'a pas changé sur le site entre-temps (`signature`).
-  Future<String?> modifierSeance(int i, String signature, String nom, List<seances.ExModifie> ex) async {
+  Future<String?> modifierSeance(int i, String signature, String nom, List<seances.ExModifie> ex, {List<Map<String, dynamic>>? blocs}) async {
     try {
       return await _modifier((doc) {
         final actuel = Etat.depuis(doc);
         if (i >= actuel.seances.length || actuel.seances[i]?.signature != signature) {
           return 'Cette séance a été modifiée sur le site entre-temps. Rouvre-la pour repartir de la dernière version.';
         }
-        return seances.modifierSeance(doc, i, nom, ex, catalogue);
+        return seances.modifierSeance(doc, i, nom, ex, catalogue, blocs: blocs);
       });
     } catch (e) {
       return 'Enregistrement impossible : vérifie ta connexion et réessaie.';
+    }
+  }
+
+  /// Change le document du compte avec [changer] (cardio fait ou enregistré, séance programmée…) : le document
+  /// est relu juste avant, seul ce que [changer] touche est modifié. Renvoie un message d'erreur, ou null.
+  Future<String?> changer(Object Function(Map<String, dynamic> doc) changer, {String echec = 'Enregistrement impossible : vérifie ta connexion et réessaie.'}) async {
+    try {
+      return await _modifier(changer);
+    } catch (e) {
+      return echec;
+    }
+  }
+
+  /// Lit un défi suivi (A.defis) sur le serveur, avec son classement (fonction lire_defi du site).
+  Future<Defi?> lireDefi(String code) async {
+    try {
+      return Defi.depuis(await _c.rpc('lire_defi', params: {'p_code': code}));
+    } catch (_) {
+      return null;
     }
   }
 

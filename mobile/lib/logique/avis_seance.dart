@@ -5,13 +5,15 @@
    - volume : trop sur un muscle, un muscle prévu oublié, séance trop longue ou trop légère ;
    - équilibre : poussée sans tirage sur la semaine, quadriceps sans ischios, haut du corps sans
      lombaires ni gainage, que de l'isolation ;
-   - ordre : isolation avant le polyarticulaire du même mouvement, gainage avant un squat ;
+   - ordre : isolation avant le polyarticulaire du même mouvement, gainage avant un squat, cardio intense
+     avant les jambes ;
    - réglages : répétitions et repos selon l'objectif, trop de séries sur un exercice.
-   Chaque avis peut porter une action qu'`appliquerAvis` exécute sur le brouillon.
-   Pas de blocs cardio dans l'appli (séances combinées du site) : l'avis « cardio intense avant les jambes »
-   ne peut pas s'y présenter. Logique pure. */
-import 'assistant.dart' show ExGen, dureeEstimee, triStable, zonesDe;
+   Chaque avis peut porter une action qu'`appliquerAvis` exécute sur le brouillon, blocs cardio des séances
+   combinées compris (lib/logique/combinee.dart : la durée les compte, « Mettre le cardio à la fin »). Logique pure. */
+import 'assistant.dart' show ExGen, triStable, zonesDe;
+import 'cardio.dart' show FormatCardio;
 import 'charge.dart' show secondesDe;
+import 'combinee.dart';
 import 'materiel.dart' show exoFiltre;
 import 'modele.dart';
 import 'progres.dart' show pat2musc;
@@ -21,14 +23,15 @@ import 'roles.dart' show estPoly, estSoin;
 
 /// Ce que l'avis lit d'une séance : ses exercices (modifiés sur place par appliquerAvis), son objectif,
 /// les muscles choisis quand Oxa l'a construite (gen.m), les avis refusés au choix des muscles
-/// (avisIgnores) et si elle est déjà rangée dans le compte (idx du site).
+/// (avisIgnores), si elle est déjà rangée dans le compte (idx du site) et ses blocs cardio (séance combinée).
 class BrouillonAvis {
   List<ExGen> ex;
+  List<BlocCardio> blocs;
   int? obj;
   List<String>? genM;
   List<String> avisIgnores;
   bool enregistree;
-  BrouillonAvis(this.ex, {this.obj, this.genM, this.avisIgnores = const [], this.enregistree = false});
+  BrouillonAvis(this.ex, {this.obj, this.genM, this.avisIgnores = const [], this.enregistree = false, List<BlocCardio>? blocs}) : blocs = blocs ?? [];
 }
 
 /// L'action d'un avis : retirer, ajouter (en tête avec `debut`), placer `id` devant `devant`, mettre à la
@@ -202,7 +205,7 @@ List<Avis> avisSeance(BrouillonAvis L, ContexteAvis c, Map<String, Exercice> cat
     final id = candidat(_patsDe(g), c.sel, pris, cat, zones: zones, poly: true);
     out.add(ajout('oubli-$g', 'volume', 'Plus rien pour ${_nomG(g).toLowerCase()}.', "C'était un des muscles que tu voulais travailler.", id));
   }
-  final min = L.ex.isEmpty ? 0 : dureeEstimee(L.ex, cat);
+  final min = dureeSeance(L.ex, L.blocs, cat);
   if (total > 25 || min > 90) {
     out.add(Avis('long', 'volume', 'Séance longue : $total séries, environ $min min.', "Au-delà d'1 h 30, la fatigue prend le dessus. Coupe-la en deux séances."));
   } else if (total < 6) {
@@ -266,6 +269,13 @@ List<Avis> avisSeance(BrouillonAvis L, ContexteAvis c, Map<String, Exercice> cat
           'Des abdos et des lombaires fatigués protègent moins ton dos sous la charge : garde-les pour la fin.',
           bouton: 'Les mettre à la fin', action: ActionAvis('fin', ids: [for (final e in avant) e.id])));
     }
+  }
+  final parties = partiesDe(L.ex, L.blocs, cat), kc = parties.indexOf(Partie.cardio);
+  final jambes = ex.any((e) => groupe(e.id) == 'qua' || groupe(e.id) == 'isc');
+  if (jambes && kc >= 0 && kc < parties.indexOf(Partie.muscu) && L.blocs.any((b) => b.f != FormatCardio.endurance)) {
+    out.add(const Avis('cardio', 'ordre', 'Du cardio intense avant les jambes.',
+        "Il vide les jambes avant les exercices lourds : place-le à la fin, ou garde un cardio doux pour t'échauffer.",
+        bouton: 'Mettre le cardio à la fin', action: ActionAvis('cardioFin')));
   }
 
   /* ---------- réglages ---------- */
@@ -374,32 +384,19 @@ List<Suggestion> avisMuscles(List<String> m, {List<LigneHist> h = const [], requ
   return out;
 }
 
-/* ---------- parties d'une séance : soin & mobilité, musculation, cardio (combinee.ts, sans blocs) ---------- */
-String _partie(String id, Map<String, Exercice> cat) => estSoin(cat[id])
-    ? 'soin'
-    : cat[id]?.pat == 'ca'
-    ? 'cardio'
-    : 'muscu';
-
-/// Remet les exercices dans l'ordre des parties (celui où elles apparaissent, sauf `ordre`), chacun
-/// gardant sa place dans sa partie.
-List<ExGen> _ranger(List<ExGen> ex, Map<String, Exercice> cat, [List<String>? ordre]) {
-  final presentes = <String>[];
-  for (final e in ex) {
-    final p = _partie(e.id, cat);
-    if (!presentes.contains(p)) presentes.add(p);
-  }
-  final o = ordre ?? presentes;
-  final rang = [...o.where(presentes.contains), ...presentes.where((p) => !o.contains(p))];
-  return [for (final p in rang) ...ex.where((e) => _partie(e.id, cat) == p)];
-}
-
 /// Applique un avis au brouillon (sur place). `objDefaut` : l'objectif du profil, si la séance n'en a pas.
 void appliquerAvis(BrouillonAvis l, ActionAvis a, Map<String, Exercice> cat, [int? objDefaut]) {
-  void ranger() => l.ex = _ranger(l.ex, cat);
+  void poser(({List<ExGen> ex, List<BlocCardio> blocs}) r) {
+    l.ex = r.ex;
+    l.blocs = r.blocs;
+  }
+
+  void rangerTout([List<Partie>? o]) => poser(ranger(l.ex, l.blocs, cat, o));
+  void unifie(List<Element<ExGen>> Function(List<Element<ExGen>> L) f) => poser(recomposer(f(ordre(l.ex, l.blocs))));
+  bool estEx(Element<ExGen> x, String? id) => !x.estBloc && x.e!.id == id;
   switch (a.t) {
     case 'retirer':
-      l.ex = l.ex.where((x) => x.id != a.id).toList();
+      unifie((L) => L.where((x) => !estEx(x, a.id)).toList());
     case 'remplacer':
       for (final e in l.ex) {
         if (e.id == a.id) {
@@ -412,22 +409,27 @@ void appliquerAvis(BrouillonAvis l, ActionAvis a, Map<String, Exercice> cat, [in
       final e = obj != null ? prescription(id, estPoly(id, cat), obj, cat) : exParDefautGen(id, cat);
       if (a.debut) {
         final k = l.ex.indexWhere((x) => cat[x.id] != null && !estSoin(cat[x.id]) && cat[x.id]!.pat != 'ca');
-        l.ex.insert(k < 0 ? l.ex.length : k, e);
+        unifie((L) {
+          final pos = k < 0 ? L.length : L.indexWhere((x) => !x.estBloc && x.i == k);
+          return L..insert(pos, Element.ex(-1, e));
+        });
       } else {
         l.ex.add(e);
       }
-      ranger();
+      rangerTout();
     case 'avant':
-      final k = l.ex.indexWhere((x) => x.id == a.id);
-      if (k < 0) return;
-      final x = l.ex.removeAt(k), d = l.ex.indexWhere((y) => y.id == a.devant);
-      l.ex.insert(d < 0 ? 0 : d, x);
+      unifie((L) {
+        final k = L.indexWhere((x) => estEx(x, a.id));
+        if (k < 0) return L;
+        final x = L.removeAt(k), d = L.indexWhere((y) => estEx(y, a.devant));
+        return L..insert(d < 0 ? 0 : d, x);
+      });
     case 'fin':
-      l.ex = [...l.ex.where((x) => !a.ids.contains(x.id)), ...l.ex.where((x) => a.ids.contains(x.id))];
-      ranger();
+      bool dedans(Element<ExGen> x) => !x.estBloc && a.ids.contains(x.e!.id);
+      unifie((L) => [...L.where((x) => !dedans(x)), ...L.where(dedans)]);
+      rangerTout();
     case 'cardioFin':
-      final o = _ranger(l.ex, cat).map((e) => _partie(e.id, cat)).toSet().where((p) => p != 'cardio').toList();
-      l.ex = _ranger(l.ex, cat, [...o, 'cardio']);
+      rangerTout([...partiesDe(l.ex, l.blocs, cat).where((p) => p != Partie.cardio), Partie.cardio]);
     case 'regler':
       for (final x in a.r) {
         for (final e in l.ex) {

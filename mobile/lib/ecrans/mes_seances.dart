@@ -3,13 +3,18 @@
    séance du jour proposée par Oxa (ecrans/seance_du_jour.dart), la prochaine
    séance en grand avec « Commencer », puis les autres avec leur « Dernière fois ».
    Dessous, le corps pour composer une séance par muscles (ecrans/corps_du_jour.dart).
-   Toucher une séance l'ouvre (ecrans/seance.dart) ; « Nouvelle séance » en crée une (ecrans/editer_seance.dart). */
+   Toucher une séance l'ouvre (ecrans/seance.dart) ; « Nouvelle séance » en crée une (ecrans/editer_seance.dart).
+   Dessous, les séances cardio enregistrées (SEANCES_CARDIO) et « Séance cardio » (le cardio guidé, ecrans/cardio.dart).
+   Le calendrier de la barre du haut ouvre l'agenda (ecrans/agenda.dart). */
 import 'package:material_ui/material_ui.dart';
 
 import '../donnees/compte.dart';
+import '../logique/cardio.dart';
 import '../logique/mode.dart';
 import '../logique/modele.dart';
 import 'accueil_suivi.dart';
+import 'agenda.dart';
+import 'cardio.dart';
 import 'corps_du_jour.dart';
 import 'editer_seance.dart';
 import 'seance.dart';
@@ -49,6 +54,14 @@ class EcranMesSeances extends StatelessWidget {
           appBar: AppBar(
             title: Text(compte.pseudo.isEmpty ? 'Entraînement' : 'Salut ${compte.pseudo}',
                 style: const TextStyle(fontWeight: FontWeight.w700)),
+            actions: [
+              if (e != null)
+                IconButton(
+                  tooltip: 'Mon agenda',
+                  icon: const Icon(Icons.calendar_month_outlined),
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => EcranAgenda(compte: compte))),
+                ),
+            ],
           ),
           body: RefreshIndicator(
             onRefresh: compte.recharger,
@@ -126,6 +139,8 @@ class EcranMesSeances extends StatelessWidget {
                   ],
                   if (e != null) ...[
                     const SizedBox(height: 24),
+                    _Cardio(compte: compte, etat: e),
+                    const SizedBox(height: 24),
                     CorpsDuJour(
                       compte: compte,
                       etat: e,
@@ -140,6 +155,58 @@ class EcranMesSeances extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+/// Les séances cardio enregistrées, et « Séance cardio » pour en créer une.
+class _Cardio extends StatelessWidget {
+  const _Cardio({required this.compte, required this.etat});
+  final Compte compte;
+  final Etat etat;
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final l = [
+      for (var i = 0; i < etat.seancesCardio.length; i++)
+        if (SeanceCardio.depuis(etat.seancesCardio[i]) case final s?) (i: i, s: s),
+    ];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+        child: Text('CARDIO', style: TextStyle(fontSize: 12, letterSpacing: 0.8, fontWeight: FontWeight.w700, color: c.onSurfaceVariant)),
+      ),
+      for (final x in l) ...[
+        InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => ouvrirCardio(context, compte, source: CardioEnregistre(x.i)),
+          child: _Carte(
+            enfant: Row(children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(color: c.primaryContainer, borderRadius: BorderRadius.circular(12)),
+                child: Icon(iconeFormat[x.s.f], color: c.onPrimaryContainer),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _Titre(
+                  nom: x.s.nom,
+                  sous: '${formats[x.s.f]!.nom} · ${machines[x.s.m]!.nom} · ${(dureeTotale(construireSeance(x.s.f, x.s.m, x.s.r)) / 60).round()} min',
+                ),
+              ),
+              Icon(Icons.chevron_right, size: 20, color: c.onSurfaceVariant),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 8),
+      ],
+      OutlinedButton.icon(
+        onPressed: () => ouvrirCardio(context, compte),
+        icon: const Icon(Icons.monitor_heart_outlined),
+        label: const Text('Séance cardio'),
+        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+      ),
+    ]);
   }
 }
 

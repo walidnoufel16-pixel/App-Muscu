@@ -366,7 +366,7 @@ class _EcranMiseEnRouteState extends State<EcranMiseEnRoute> {
                   FilledButton(style: blanc, onPressed: () => _voir(p, auj), child: const Text('Voir la séance'))
                 else
                   Row(children: [
-                    Expanded(child: FilledButton(style: blanc, onPressed: () => ouvrirCardioDoux(context), child: const Text('Cardio doux'))),
+                    Expanded(child: FilledButton(style: blanc, onPressed: () => ouvrirCardioDoux(context, widget.compte), child: const Text('Cardio doux'))),
                     if (r.demain != null) ...[
                       const SizedBox(width: 8),
                       Expanded(

@@ -2,8 +2,8 @@
    semaines, objectif, séries, calendrier), les muscles travaillés sur 7 jours, la progression par
    exercice, les records et le poids du corps. Tout vient du document du compte (logique/progres.dart,
    logique/poids.dart) ; « Objectif » règle les séances par semaine (A.objHebdo), avec le joker du mois
-   et le record ; « Noter » ajoute la pesée du jour (A.poids).
-   Plus tard : cardio, défis et badges. */
+   et le record ; « Noter » ajoute la pesée du jour (A.poids). En bas, en lecture seule, les défis entre amis
+   et les badges (ecrans/defis_badges.dart). */
 import 'bilan_semaine.dart';
 import 'dart:math' as math;
 
@@ -14,6 +14,7 @@ import '../logique/mode.dart';
 import '../logique/modele.dart';
 import '../logique/poids.dart';
 import '../logique/progres.dart';
+import 'defis_badges.dart';
 import 'jour.dart';
 
 const _feu = Color(0xFFFF7A1A);
@@ -122,6 +123,8 @@ class _ContenuState extends State<_Contenu> {
                 _Records(r: meilleursRecords(e.hist, widget.cat), cat: widget.cat, choisir: _choisir),
               ]),
               _SectionPoids(a: e.a, compte: widget.compte),
+              SectionDefis(compte: widget.compte, e: e, auj: widget.auj),
+              GrilleBadges(compte: widget.compte, e: e, auj: widget.auj),
             ],
     );
   }

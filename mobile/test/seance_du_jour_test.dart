@@ -1,6 +1,6 @@
 // La séance du jour du mode Guidé (ecrans/seance_du_jour.dart) et son aperçu (ecrans/apercu_seance.dart), à
 // l'écran, avec le vrai catalogue : la proposition, « Voir la séance », « Commencer » (rangée comme le site puis
-// ouverte dans l'écran de séance), le repos (cardio doux, « Programmer demain »), « Ignorer aujourd'hui », la
+// ouverte dans l'écran de séance), le repos (cardio doux en cardio guidé, « Programmer demain »), « Ignorer aujourd'hui », la
 // séance déjà faite. Les écritures sont faites sur un document local (comme le serveur le ferait).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,6 +33,16 @@ class CompteLocal extends Compte {
     etat = Etat.depuis(doc);
     notifyListeners();
     return (err: null, i: r.i);
+  }
+
+  @override
+  Future<String?> changer(Object Function(Map<String, dynamic> doc) changer, {String echec = ''}) async {
+    final r = changer(doc);
+    if (r is String) return r;
+    doc = r as Map<String, dynamic>;
+    etat = Etat.depuis(doc);
+    notifyListeners();
+    return null;
   }
 }
 
@@ -92,10 +102,16 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text("REPOS AUJOURD'HUI"), findsOneWidget);
     expect(find.textContaining('Entraîné hier'), findsOneWidget);
+    /* « Cardio doux » : le cardio guidé, en endurance douce, rangé dans les séances cardio comme le site */
     await t.tap(find.text('Cardio doux'));
     await t.pumpAndSettle();
-    expect(find.textContaining('tu peux parler sans être essoufflé'), findsOneWidget);
-    await t.tap(find.text("C'est noté"));
+    expect(find.text('CARDIO · ENDURANCE DOUCE'), findsOneWidget);
+    expect(find.text('Endurance douce · Tapis de course'), findsOneWidget);
+    await t.tap(find.widgetWithText(OutlinedButton, 'Enregistrer'));
+    await t.pumpAndSettle();
+    final sc = (c.doc['SEANCES_CARDIO'] as List).single as Map;
+    expect([sc['f'], sc['m'], sc['n']], ['endurance', 'tapis', 1]);
+    await t.pageBack();
     await t.pumpAndSettle();
     await t.tap(find.text('Programmer demain').first);
     await t.pumpAndSettle();

@@ -70,4 +70,10 @@ jobs:
       - name: Analyse
         run: flutter analyze
       - name: Tests
+        if: ${{ !cancelled() }}
         run: flutter test
+      - name: Captures (temporaire)
+        if: ${{ !cancelled() }}
+        run: |
+          FLUTTER_ROOT="$RUNNER_TEMP/flutter" flutter test --update-goldens test_captures || true
+          cd test_captures/goldens && for f in *.png; do echo "==CAPTURE $f"; base64 -w 0 "$f" | fold -w 6000; echo; echo "==FIN"; done
