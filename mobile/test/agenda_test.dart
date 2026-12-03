@@ -18,7 +18,7 @@ Map<String, dynamic> pecs(String d, [Map<String, dynamic> x = const {}]) => {
       ...x,
     };
 Map<String, dynamic> ligne(String d, [String nom = 'Pecs et triceps']) => {'d': d, 's': 'L|0', 'nom': nom, 'vol': 1000, 'ser': 9, 'ex': {}};
-Etat etat(List<Map<String, dynamic>> h, List<Map<String, dynamic>> a) => Etat.depuis({'HIST': h, 'AGENDA': a});
+Etat etatDe(List<Map<String, dynamic>> h, List<Map<String, dynamic>> a) => Etat.depuis({'HIST': h, 'AGENDA': a});
 
 class CompteLocal extends Compte {
   CompteLocal(this.doc) : super(SupabaseClient('https://exemple.supabase.co', 'sb_publishable_test', authOptions: const AuthClientOptions(autoRefreshToken: false))) {
@@ -40,7 +40,7 @@ void main() {
   group('grille', () {
     test('commence le lundi de la semaine, sur 14 jours', () {
       expect(debutGrille(auj), '2026-11-02');
-      final J = joursAgenda(etat([], []), debutGrille(auj), auj);
+      final J = joursAgenda(etatDe([], []), debutGrille(auj), auj);
       expect(J, hasLength(14));
       expect(J[13].d, '2026-11-15');
     });
@@ -92,7 +92,7 @@ void main() {
       final A = <Map<String, dynamic>>[];
       final p = programmer(A, {'d': '2026-11-09', 'nom': 'Pecs et triceps', 'quoi': {'t': 'libre', 'i': 0}});
       expect(p['id'], isNotEmpty);
-      expect(joursAgenda(etat([ligne('2026-11-02')], A), '2026-11-02', auj)[7].prevus, hasLength(1));
+      expect(joursAgenda(etatDe([ligne('2026-11-02')], A), '2026-11-02', auj)[7].prevus, hasLength(1));
     });
   });
 
@@ -102,12 +102,12 @@ void main() {
       pecs('2026-11-05', {'id': 'j', 'nom': 'Jambes', 'rappel': {'veille': false, 'h': 7}}),
     ];
     test('la veille à 20 h pour le lendemain, le jour même à 7 h', () {
-      expect(rappelsDus(etat([], A), auj, 20).map((x) => x.p.nom), ['Pecs et triceps']);
-      expect(rappelsDus(etat([], A), auj, 7).map((x) => x.p.nom), ['Jambes']);
-      expect(rappelsDus(etat([], A), auj, 19), isEmpty);
+      expect(rappelsDus(etatDe([], A), auj, 20).map((x) => x.p.nom), ['Pecs et triceps']);
+      expect(rappelsDus(etatDe([], A), auj, 7).map((x) => x.p.nom), ['Jambes']);
+      expect(rappelsDus(etatDe([], A), auj, 19), isEmpty);
     });
     test('le jour même : rien si la séance est déjà faite', () {
-      expect(rappelsDus(etat([ligne(auj, 'Jambes')], A), auj, 7), isEmpty);
+      expect(rappelsDus(etatDe([ligne(auj, 'Jambes')], A), auj, 7), isEmpty);
     });
   });
 

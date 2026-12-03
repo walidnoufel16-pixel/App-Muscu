@@ -77,6 +77,7 @@ void main() {
     await polices();
   });
   setUp(() async {
+    // ignore: invalid_use_of_visible_for_testing_member
     SharedPreferences.setMockInitialValues({});
     c = CompteLocal({
       'A': {'mode': 'guide', 'regularite': 2, 'objectif': 0, 'defis': ['ABCDE'], 'badges': {'s1': j(-30)}},

@@ -27,7 +27,7 @@ class ChoixCardio {
   const ChoixCardio(this.f, this.m, this.n, this.r);
   ChoixCardio avec({FormatCardio? f, Machine? m, int? n, Reglages? r}) => ChoixCardio(f ?? this.f, m ?? this.m, n ?? this.n, r ?? this.r);
   @override
-  bool operator ==(Object o) => o is ChoixCardio && o.f == f && o.m == m && o.n == n && o.r == r;
+  bool operator ==(Object other) => other is ChoixCardio && other.f == f && other.m == m && other.n == n && other.r == r;
   @override
   int get hashCode => Object.hash(f, m, n, r);
 }

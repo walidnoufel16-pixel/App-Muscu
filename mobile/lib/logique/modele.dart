@@ -2,6 +2,7 @@
    « etat », un seul document JSON par compte). Reprise de web/lib/logic/types.ts et historique.ts :
    on ne lit ici que ce dont le mode Suivi a besoin. Pour écrire, l'appli part toujours du document
    brut (voir enregistrer.dart) : les champs qu'elle ne connaît pas restent tels quels. */
+import 'combinee.dart' show BlocCardio;
 
 num _n(Object? x) => x is num ? x : 0;
 
