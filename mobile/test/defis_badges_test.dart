@@ -121,7 +121,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Octobre'), findsOneWidget);
     expect(find.text('22 jours'), findsOneWidget);
-    expect(find.text('2ᵉ sur 2'), findsOneWidget);
+    expect(find.text('2e sur 2'), findsOneWidget);
     await t.tap(find.text('Octobre'));
     await t.pumpAndSettle();
     expect(find.text('Sam'), findsOneWidget);

@@ -214,8 +214,10 @@ class _ReglagesCardioState extends State<ReglagesCardio> {
           ),
       ]),
       const SizedBox(height: 22),
-      Container(
-        decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(20)),
+      Material(
+        color: c.surfaceContainer,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
         child: Column(children: [
           ListTile(
             title: const Text('Ajuster les durées en détail', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
@@ -313,7 +315,7 @@ class Frise extends StatelessWidget {
     Widget point(Color k, String t) => Row(mainAxisSize: MainAxisSize.min, children: [
           Container(width: 8, height: 8, decoration: BoxDecoration(color: k, borderRadius: BorderRadius.circular(2))),
           const SizedBox(width: 5),
-          Text(t, style: TextStyle(fontSize: 11.5, color: gris)),
+          Flexible(child: Text(t, style: TextStyle(fontSize: 11.5, color: gris))),
         ]);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       SizedBox(
@@ -602,6 +604,7 @@ class _EcranCardioState extends State<EcranCardio> {
         child: Row(children: [
           if (s is CardioNouveau && _index == null) ...[
             Expanded(
+              flex: 2,
               child: SizedBox(height: 52, child: OutlinedButton(onPressed: _occupe ? null : () => _enregistrer(), child: const Text('Enregistrer'))),
             ),
             const SizedBox(width: 10),
@@ -764,7 +767,7 @@ class _EcranMinuteurState extends State<EcranMinuteur> {
           body: SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-              child: DefaultTextStyle(
+              child: DefaultTextStyle.merge(
                 style: TextStyle(color: encre),
                 child: Column(children: [
                   Row(children: [

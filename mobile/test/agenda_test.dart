@@ -146,12 +146,12 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Novembre 2026'), findsWidgets);
     expect(find.text("JEUDI 5 NOVEMBRE · AUJOURD'HUI"), findsOneWidget);
-    await t.tap(find.bySemanticsLabel('Mardi 3 novembre'));
+    await t.tap(find.byKey(const ValueKey('jour-2026-11-03')));
     await t.pumpAndSettle();
     expect(find.text('Haut du corps'), findsOneWidget);
     expect(find.text('Faite'), findsOneWidget);
     expect(find.text('Programmer une séance ce jour-là'), findsNothing); // jour passé
-    await t.tap(find.bySemanticsLabel('Samedi 7 novembre'));
+    await t.tap(find.byKey(const ValueKey('jour-2026-11-07')));
     await t.pumpAndSettle();
     await t.tap(find.text('Programmer une séance ce jour-là'));
     await t.pumpAndSettle();

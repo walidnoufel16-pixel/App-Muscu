@@ -60,7 +60,13 @@ Future<void> polices() async {
 Future<void> capture(WidgetTester t, Widget w, String nom, {double haut = 844, Future<void> Function()? avant}) async {
   t.view.physicalSize = Size(390 * 2, haut * 2);
   t.view.devicePixelRatio = 2;
-  await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: themeOxa(Brightness.light), home: w));
+  final th = themeOxa(Brightness.light);
+  const police = TextStyle(fontFamily: 'Roboto', fontSize: 16, fontWeight: FontWeight.w600);
+  await t.pumpWidget(MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: th.copyWith(filledButtonTheme: FilledButtonThemeData(style: th.filledButtonTheme.style!.copyWith(textStyle: const WidgetStatePropertyAll(police)))),
+    home: DefaultTextStyle.merge(style: const TextStyle(fontFamily: 'Roboto'), child: w),
+  ));
   await t.pump();
   await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 800)));
   await t.pump(const Duration(milliseconds: 500));

@@ -26,7 +26,7 @@ BoxDecoration _carte(BuildContext context) {
   return BoxDecoration(color: s.surfaceContainer, borderRadius: BorderRadius.circular(20), border: Border.all(color: s.outline.withValues(alpha: 0.8)));
 }
 
-String _rang(int r) => r == 1 ? '1er' : '$rᵉ';
+String _rang(int r) => r == 1 ? '1er' : '${r}e';
 
 /// Les défis suivis, lus sur le serveur. `lire` : la lecture d'un défi (pour les tests), par défaut celle du compte.
 class SectionDefis extends StatefulWidget {

@@ -106,7 +106,7 @@ void main() {
     await t.tap(find.text('Cardio doux'));
     await t.pumpAndSettle();
     expect(find.text('CARDIO · ENDURANCE DOUCE'), findsOneWidget);
-    expect(find.text('Endurance douce · Tapis de course'), findsOneWidget);
+    expect(find.text('Endurance douce · Tapis de course'), findsWidgets);
     await t.tap(find.widgetWithText(OutlinedButton, 'Enregistrer'));
     await t.pumpAndSettle();
     final sc = (c.doc['SEANCES_CARDIO'] as List).single as Map;

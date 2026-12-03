@@ -167,6 +167,7 @@ class _EcranAgendaState extends State<EcranAgenda> {
                     for (final j in M.sublist(s * 7, s * 7 + 7))
                       Expanded(
                         child: _JourMois(
+                          key: ValueKey('jour-${j.d}'),
                           j: j,
                           auj: _auj,
                           choisi: j.d == _sel,
@@ -206,7 +207,7 @@ class _EcranAgendaState extends State<EcranAgenda> {
 }
 
 class _JourMois extends StatelessWidget {
-  const _JourMois({required this.j, required this.auj, required this.choisi, required this.dansMois, required this.onTap});
+  const _JourMois({super.key, required this.j, required this.auj, required this.choisi, required this.dansMois, required this.onTap});
   final JourAgenda j;
   final String auj;
   final bool choisi, dansMois;
