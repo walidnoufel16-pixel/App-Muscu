@@ -114,8 +114,9 @@ void archiver(Map<String, dynamic> log, String k) {
 
 /// Ajoute une séance à la fin de « Mes séances ».
 /// `reglages` : séries, répétitions et repos réglés dans l'éditeur (l'avis d'Oxa), sinon ceux par défaut.
+/// `blocs` : les blocs cardio d'une séance combinée ({ id, apres, f, m, n, r }).
 Map<String, dynamic> creerSeance(Map<String, dynamic> brut, String nom, List<String> ids, Map<String, Exercice> cat,
-    {DateTime? maintenant, List<Map<String, dynamic>?>? reglages}) {
+    {DateTime? maintenant, List<Map<String, dynamic>?>? reglages, List<Map<String, dynamic>>? blocs}) {
   final doc = _copie(brut);
   doc['SEANCES'] = [
     ..._seances(doc),
@@ -124,6 +125,7 @@ Map<String, dynamic> creerSeance(Map<String, dynamic> brut, String nom, List<Str
       'ex': [
         for (var n = 0; n < ids.length; n++) {...exParDefaut(ids[n], cat), ...?(reglages != null && n < reglages.length ? reglages[n] : null)},
       ],
+      if (blocs != null && blocs.isNotEmpty) 'blocs': blocs,
     },
   ];
   doc['ts'] = (maintenant ?? DateTime.now()).millisecondsSinceEpoch;
@@ -141,9 +143,10 @@ class ExModifie {
 
 /// Modifie la séance `i` : nouveau nom, exercices gardés (avec leurs réglages), ajoutés, retirés
 /// ou déplacés. Les journaux en cours suivent leur exercice (reattacherJournaux du site).
+/// `blocs` : les blocs cardio tels que l'éditeur les a placés (null : ceux de la séance restent).
 Map<String, dynamic> modifierSeance(
     Map<String, dynamic> brut, int i, String nom, List<ExModifie> ex, Map<String, Exercice> cat,
-    {DateTime? maintenant}) {
+    {DateTime? maintenant, List<Map<String, dynamic>>? blocs}) {
   final doc = _copie(brut);
   final seances = _seances(doc);
   final avant = Map<String, dynamic>.from(seances[i] as Map);
@@ -159,6 +162,13 @@ Map<String, dynamic> modifierSeance(
     liste.add(x);
   }
   /* blocs cardio d'une séance combinée : ils restent placés au plus après le dernier exercice */
+  if (blocs != null) {
+    if (blocs.isEmpty) {
+      avant.remove('blocs');
+    } else {
+      avant['blocs'] = blocs;
+    }
+  }
   if (avant['blocs'] is List) {
     avant['blocs'] = [
       for (final b in avant['blocs'] as List)

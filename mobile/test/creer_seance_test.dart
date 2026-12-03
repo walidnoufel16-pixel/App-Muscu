@@ -43,14 +43,22 @@ class CompteLocal extends Compte {
   }
 
   @override
-  Future<String?> creerSeance(String nom, List<String> ids, {List<Map<String, dynamic>?>? reglages}) async {
-    _maj(seances.creerSeance(doc, nom, ids, catalogue, reglages: reglages));
+  Future<String?> creerSeance(String nom, List<String> ids, {List<Map<String, dynamic>?>? reglages, List<Map<String, dynamic>>? blocs}) async {
+    _maj(seances.creerSeance(doc, nom, ids, catalogue, reglages: reglages, blocs: blocs));
     return null;
   }
 
   @override
-  Future<String?> modifierSeance(int i, String signature, String nom, List<seances.ExModifie> ex) async {
-    _maj(seances.modifierSeance(doc, i, nom, ex, catalogue));
+  Future<String?> modifierSeance(int i, String signature, String nom, List<seances.ExModifie> ex, {List<Map<String, dynamic>>? blocs}) async {
+    _maj(seances.modifierSeance(doc, i, nom, ex, catalogue, blocs: blocs));
+    return null;
+  }
+
+  @override
+  Future<String?> changer(Object Function(Map<String, dynamic> doc) changer, {String echec = ''}) async {
+    final r = changer(doc);
+    if (r is String) return r;
+    _maj(r as Map<String, dynamic>);
     return null;
   }
 }

@@ -3,7 +3,7 @@
 L'appli iOS et Android d'Oxa. À terme, elle remplace l'appli web ; le site reste une vitrine
 avec les liens vers l'App Store et le Play Store.
 
-**Version actuelle : mode Suivi, et le mode Guidé sans Oxa Plan (profil sportif, mise en route, séance du jour, avis d'Oxa, bilan de la semaine, « Créer une séance pour moi »).** « Créer mon compte » comme sur le site : un surnom et une adresse
+**Version actuelle : mode Suivi, et le mode Guidé sans Oxa Plan (profil sportif, mise en route, séance du jour, avis d'Oxa, bilan de la semaine, « Créer une séance pour moi »), cardio guidé, séances combinées, agenda (vue Mois), défis et badges en lecture seule.** « Créer mon compte » comme sur le site : un surnom et une adresse
 facultative, compte créé sans mot de passe (connexion anonyme), l'adresse confirmée par un code
 (`lib/logique/inscription.dart`, `ecrans/adresse.dart`, aussi depuis Profil pour un compte sans adresse).
 Le document rangé à la création est celui du site : mode Suivi verrouillé (`A.suiviSeul`), accueil du site
@@ -62,7 +62,7 @@ Mode Guidé, étape 2 : la séance du jour proposée par Oxa (`ecrans/seance_du_
 `accueil-entrainement.tsx`), en tête de l'onglet Séances, sous la semaine et la récupération ; l'accueil Suivi reste
 pour le mode Suivi. Une séance d'Oxa commencée et pas finie (« Reprendre »), une séance programmée aujourd'hui sur le site
 (« Commencer »), déjà faite (bravo, « Programmer demain »), sinon la proposition : « Voir la séance », « Autre idée »,
-« Ignorer aujourd'hui » ; un jour de repos (rythme, récupération) : « Cardio doux », « Séance quand même », « Programmer demain ».
+« Ignorer aujourd'hui » ; un jour de repos (rythme, récupération) : « Cardio doux » (le cardio guidé en endurance douce), « Séance quand même », « Programmer demain ».
 La proposition (`lib/logique/recommandation.dart` : recommander, recoDuJour, recoPour avec l'agenda du site, muscles écartés)
 suit la récupération, le niveau, le rythme, les activités ; la séance (`lib/logique/assistant.dart` : construireCases,
 seancePour, zones à ménager, lombaires qui récupèrent) suit le profil sportif et le matériel, avec le même hasard que le
@@ -85,8 +85,8 @@ L'avis d'Oxa (`ecrans/avis_oxa.dart`, comme `avis-seance.tsx`) dans l'aperçu et
 conseils à la fois (récupération, zones à ménager, volume, équilibre, ordre, réglages), chacun avec son bouton (retirer, ajouter,
 remplacer, déplacer, ajuster) et « Ignorer » ; l'éditeur montre alors séries, répétitions et repos, et enregistre ce que l'avis a
 réglé. Pas de conseil d'équilibre sur une séance qu'Oxa vient de construire. Logique : `lib/logique/avis_seance.dart`, mêmes cas
-de test que `avis-seance.test.ts` (sans les blocs cardio des séances combinées, absents de l'appli ; le gabarit en cases du
-composeur guidé, `gabarit.ts`, n'est pas repris).
+de test que `avis-seance.test.ts`, blocs cardio des séances combinées compris (la durée les compte, « Du cardio intense avant
+les jambes » et « Mettre le cardio à la fin ») ; le gabarit en cases du composeur guidé, `gabarit.ts`, n'est pas repris.
 Le bilan de la semaine (`ecrans/bilan_semaine.dart`, comme `bilan-semaine.tsx`), le lundi et le mardi en tête de Progrès :
 séances sur l'objectif en anneau, record, muscle le plus travaillé, celui à travailler ; en feuille, les séries par muscle face à
 la cible du niveau, les records, les protéines si elles sont notées sur le site, et « Partager ma semaine » (copie le texte).
@@ -99,15 +99,41 @@ et les records. Toucher un jour du calendrier ouvre ses séances relues comme su
 avec « Retirer de mon historique » après confirmation (`lib/logique/retirer.dart`, mêmes règles et cas de test
 que `retirerDeHistorique`). Le poids du corps (`lib/logique/poids.dart`, comme SectionPoids du site) : « Suivre mon poids »
 tant qu'aucune pesée n'est notée, puis la courbe des pesées et « Noter » (A.poids, une par jour, les 120 dernières, entre
-30 et 300 kg ; le poids du Profil suit). Pas encore : cardio, défis et badges.
+30 et 300 kg ; le poids du Profil suit). En bas, en lecture seule (`ecrans/defis_badges.dart`, comme `defis.tsx` et `motivation.tsx`,
+sans partage ni animations) : les défis entre amis suivis par le compte (`A.defis`, lus sur le serveur par `lire_defi` :
+jours restants, progression, rang, classement en feuille ; on les crée et les rejoint sur le site) et les badges, obtenus
+d'abord, avec leur progression ou leur date (`A.badges`, notée par le site). Logique : `lib/logique/defis.dart` (mêmes cas de test
+que `defis.test.ts`) et `lib/logique/badges.dart` (la partie badges de `motivation.ts`, mêmes cas de test).
+
+Cardio guidé (`ecrans/cardio.dart`, logique `lib/logique/cardio.dart`, mêmes cas de test que `cardio.test.ts`). « Séance cardio »
+sous Mes séances, ou « Cardio doux » d'un jour de repos (en endurance douce) : les réglages comme `reglages-cardio.tsx` (le résumé
+et la frise, la machine, le style parmi les neuf formats, la durée, l'intensité, les durées en détail), un nom, puis « Enregistrer »
+ou « Créer et démarrer » (SEANCES_CARDIO, comme l'assistant du site). Les séances cardio enregistrées sont listées sous Mes séances.
+Le minuteur plein écran comme `minuteur.tsx` : la phase, le chrono en anneau, l'effort conseillé (RPE), la consigne, la suivante ;
+un signal sonore et une vibration à chaque changement de phase, un décompte 3-2-1 ; pause, phase passée, « Arrêter » (au-delà d'une
+minute, ce qui est fait est gardé). Le temps se calcule depuis l'heure de départ : il reste juste après un passage en arrière-plan
+(l'écran n'est pas maintenu allumé). La séance faite est notée dans CARDIO comme le site, puis le bilan (minutes, minutes à l'effort,
+tours, séances cardio sur 7 jours).
+
+Séances combinées (`lib/logique/combinee.dart`, mêmes cas de test que `combinee.test.ts`) : les blocs cardio (`blocs` de SEANCES)
+à leur place entre les exercices dans l'écran de séance, lancés dans le cardio guidé et notés « fait aujourd'hui » (CARDIO avec `ref`,
+comme le site) ; dans l'éditeur, « Ajouter un bloc cardio » (à la fin, sans échauffement après des exercices), le déplacer avec sa
+poignée, le régler d'une touche, le retirer.
+
+L'agenda, vue Mois (`ecrans/agenda.dart`, comme la vue Mois de `web/app/entrainement/agenda`), par le calendrier de Mes séances :
+des points sous les jours (fait, prévu, manqué, Oxa Run, autre activité), un mois après l'autre ; toucher un jour montre ses séances
+faites, programmées ou manquées, et « Programmer une séance » y pose une séance de Mes séances (AGENDA, avec le rappel habituel pour
+un jour à venir). Logique : `lib/logique/agenda.dart` complété (programmer, retirer, déplacer, variante d'un jour, rappels, nom
+court, mêmes cas de test que `agenda.test.ts`). Pas de vue Semaine ni de réglage des rappels (sur le site).
 
 - Même projet Supabase que le site : table `etats`, un document JSON par compte.
 - `lib/logique/` : logique pure, reprise de `web/lib/logic/` avec les mêmes cas de test
   (`mode.ts`, la charge proposée de `core.ts`, l'historique de `historique.ts`, la séance du jour de
   `recommandation.ts`, `assistant.ts`, `generer-seance.ts`, `roles.ts`, `echauffement.ts`, `variantes.ts`, `avis-seance.ts`,
-  `bilan-semaine.ts`).
+  `bilan-semaine.ts`, `cardio.ts`, `combinee.ts`, `agenda.ts`, `defis.ts`, les badges de `motivation.ts`).
 - Pour écrire, l'appli relit le document du compte juste avant et n'y change que ce qu'on vient de faire
-  (séance faite, séance créée, modifiée ou supprimée, séance d'Oxa rangée ou programmée (avec ses avis refusés), séance retirée de l'historique).
+  (séance faite, séance créée, modifiée ou supprimée, séance d'Oxa rangée ou programmée (avec ses avis refusés), séance retirée de l'historique,
+  séance cardio enregistrée ou faite, blocs cardio d'une séance combinée, séance programmée dans l'agenda).
 - `assets/exercices.json` : copie du catalogue du site (avec horsIA et côté par côté, pour les séances construites), à régénérer après chaque changement :
   `node outils/exporter-exercices.mjs` (la CI vérifie qu'elle est à jour). Il copie aussi les textes
   des fiches (`assets/fiches.json`).

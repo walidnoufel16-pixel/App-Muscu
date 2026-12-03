@@ -2,6 +2,7 @@
    « etat », un seul document JSON par compte). Reprise de web/lib/logic/types.ts et historique.ts :
    on ne lit ici que ce dont le mode Suivi a besoin. Pour écrire, l'appli part toujours du document
    brut (voir enregistrer.dart) : les champs qu'elle ne connaît pas restent tels quels. */
+import 'combinee.dart' show BlocCardio;
 
 num _n(Object? x) => x is num ? x : 0;
 
@@ -38,7 +39,10 @@ class SeanceLibre {
   /// Les muscles choisis quand Oxa l'a construite (gen.m) et les avis d'Oxa refusés (avisIgnores).
   final List<String>? genM;
   final List<String> avisIgnores;
-  const SeanceLibre({required this.nom, this.ex = const [], this.soin, this.street, this.auto = false, this.obj, this.genM, this.avisIgnores = const []});
+  /// Les blocs cardio d'une séance combinée, placés entre les exercices (lib/logique/combinee.dart).
+  final List<BlocCardio> blocs;
+  const SeanceLibre({required this.nom, this.ex = const [], this.soin, this.street, this.auto = false, this.obj, this.genM, this.avisIgnores = const [],
+      this.blocs = const []});
 
   /// Ce qui identifie la séance : son nom et ses exercices. Sert à vérifier, au moment
   /// d'enregistrer, que la séance n'a pas été modifiée ou déplacée sur le site entre-temps.
@@ -56,6 +60,7 @@ class SeanceLibre {
         obj: (j['obj'] as num?) ?? ((j['gen'] as Map?)?['obj'] as num?),
         genM: (j['gen'] as Map?)?['m'] is List ? [for (final k in (j['gen'] as Map)['m'] as List) if (k is String) k] : null,
         avisIgnores: [for (final k in (j['avisIgnores'] as List?) ?? const []) if (k is String) k],
+        blocs: [for (final b in (j['blocs'] as List?) ?? const []) ?BlocCardio.depuis(b)],
       );
 }
 
@@ -144,11 +149,13 @@ class LigneHist {
   final String nom;
   final int? ts;
   final num ser;
+  /// Tonnage de la séance (charge × répétitions), pour les défis.
+  final num vol;
   /// Durée de la séance en minutes, si elle a été chronométrée.
   final num? min;
   final Map<String, List<num>> ex;
   final List<DetailEx> det;
-  const LigneHist({required this.d, required this.s, this.nom = '', this.ts, this.ser = 0, this.min, this.ex = const {}, this.det = const []});
+  const LigneHist({required this.d, required this.s, this.nom = '', this.ts, this.ser = 0, this.vol = 0, this.min, this.ex = const {}, this.det = const []});
 
   factory LigneHist.depuis(Map<String, dynamic> j) => LigneHist(
         d: j['d']?.toString() ?? '',
@@ -156,6 +163,7 @@ class LigneHist {
         nom: j['nom']?.toString() ?? '',
         ts: (j['ts'] as num?)?.toInt(),
         ser: _n(j['ser']),
+        vol: _n(j['vol']),
         min: j['min'] is num ? j['min'] as num : null,
         ex: {
           for (final e in ((j['ex'] as Map?) ?? const {}).entries)
@@ -190,7 +198,10 @@ class Etat {
   /// Lus tels quels pour l'accueil (anneaux de la semaine, récupération) : CARDIO, SORTIES,
   /// ACTIVITES (foot, padel…) et AGENDA (séances programmées sur le site).
   final List<Map<String, dynamic>> cardio, sorties, activites, agenda;
+  /// Les séances cardio enregistrées (SEANCES_CARDIO), lues telles quelles (lib/logique/cardio.dart).
+  final List<Map<String, dynamic>> seancesCardio;
   const Etat({
+    this.seancesCardio = const [],
     this.a = const {},
     this.seances = const [],
     this.hist = const [],
@@ -229,6 +240,7 @@ class Etat {
       sorties: _cartes(j['SORTIES']),
       activites: _cartes(j['ACTIVITES']),
       agenda: _cartes(j['AGENDA']),
+      seancesCardio: _cartes(j['SEANCES_CARDIO']),
     );
   }
 }

@@ -5,7 +5,8 @@
    - déjà faite aujourd'hui : bravo, et « Programmer demain » ;
    - sinon la proposition d'Oxa (lib/logique/recommandation.dart, recoPour) selon la récupération, le profil
      sportif, les muscles écartés et le matériel : « Voir la séance » (ecrans/apercu_seance.dart), « Autre idée » ;
-   - jour de repos (rythme, récupération) : « Cardio doux », « Séance quand même », « Programmer demain ».
+   - jour de repos (rythme, récupération) : « Cardio doux » (le cardio guidé en endurance, ecrans/cardio.dart),
+     « Séance quand même », « Programmer demain ».
    « Ignorer aujourd'hui » masque la carte jusqu'à demain, sur ce téléphone (comme le site). */
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,10 +16,12 @@ import '../donnees/brouillon.dart';
 import '../donnees/compte.dart';
 import '../logique/agenda.dart';
 import '../logique/assistant.dart';
+import '../logique/cardio.dart' show FormatCardio;
 import '../logique/mode.dart' show decaler;
 import '../logique/modele.dart';
 import '../logique/recommandation.dart';
 import 'apercu_seance.dart';
+import 'cardio.dart';
 import 'seance.dart';
 
 const _cleIgnore = 'repere.reco.ignoree';
@@ -49,31 +52,8 @@ Future<bool> ouvrirProposition(BuildContext context, Compte compte, Proposition 
   return fait == true;
 }
 
-/// « Cardio doux » un jour de repos : le conseil du site (endurance facile), sans chronomètre dans l'appli.
-Future<void> ouvrirCardioDoux(BuildContext context) => showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) {
-        final c = Theme.of(context).colorScheme;
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Cardio doux', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 8),
-              Text(
-                '20 à 30 minutes de vélo, d\'elliptique, de rameur ou de marche rapide, à un effort facile : '
-                'tu peux parler sans être essoufflé. Ça entretient le souffle et aide les muscles à récupérer, '
-                'sans retarder ta prochaine séance.',
-                style: TextStyle(fontSize: 14.5, height: 1.4, color: c.onSurfaceVariant),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(width: double.infinity, child: FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text("C'est noté"))),
-            ]),
-          ),
-        );
-      },
-    );
+/// « Cardio doux » un jour de repos : le cardio guidé en endurance douce (ecrans/cardio.dart), comme le site.
+Future<void> ouvrirCardioDoux(BuildContext context, Compte compte) => ouvrirCardio(context, compte, format: FormatCardio.endurance);
 
 class CarteDuJour extends StatefulWidget {
   const CarteDuJour({super.key, required this.compte, required this.etat, required this.auj});
@@ -208,7 +188,7 @@ class _CarteDuJourState extends State<CarteDuJour> {
       titre: 'Récupère',
       sous: (r.pause ?? 'Tes muscles récupèrent encore de tes dernières séances.') +
           (r.demain != null ? ' Demain : ${r.demain!.nom.toLowerCase()}.' : ''),
-      principal: ('Cardio doux', () => ouvrirCardioDoux(context)),
+      principal: ('Cardio doux', () => ouvrirCardioDoux(context, compte)),
       second: quandMeme != null
           ? ('Séance quand même', () => ouvrirProposition(context, compte, quandMeme, auj))
           : r.demain != null

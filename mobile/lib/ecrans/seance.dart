@@ -6,7 +6,9 @@
    - le minuteur de repos après chaque série validée ;
    - toucher un exercice ouvre sa fiche (photos départ / fin animées, exécution, erreurs) ;
    - « Terminer la séance » range la séance dans le compte (historique et Progrès du site).
-   Pas de « Comment tu te sens ? » ni d'effort conseillé (RPE) en mode Suivi. */
+   Pas de « Comment tu te sens ? » ni d'effort conseillé (RPE) en mode Suivi.
+   Séance combinée : ses blocs cardio à leur place entre les exercices (lib/logique/combinee.dart), chacun lancé
+   dans le cardio guidé (ecrans/cardio.dart) et noté « fait aujourd'hui » une fois joué, comme le site. */
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -15,9 +17,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../donnees/brouillon.dart';
 import '../donnees/compte.dart';
+import '../logique/cardio.dart';
 import '../logique/charge.dart';
+import '../logique/combinee.dart';
 import '../logique/mode.dart' show nb;
 import '../logique/modele.dart';
+import 'cardio.dart';
 import 'editer_seance.dart';
 import 'fiche.dart';
 import 'vignette.dart';
@@ -187,6 +192,18 @@ class _EcranSeanceState extends State<EcranSeance> {
     setState(() => _reste = 0);
   }
 
+  /// Un bloc cardio est fait s'il a été joué aujourd'hui.
+  bool _blocFait(BlocCardio b) {
+    final auj = DateUtils.dateOnly(DateTime.now());
+    return (_compte.etat?.cardio ?? const []).any((h) =>
+        h['ref'] == b.id && h['ts'] is num && DateUtils.dateOnly(DateTime.fromMillisecondsSinceEpoch((h['ts'] as num).toInt())) == auj);
+  }
+
+  Future<void> _lancerBloc(BlocCardio b) async {
+    await ouvrirCardio(context, _compte, source: CardioBloc(widget.i, _s.nom, b));
+    if (mounted) setState(() {});
+  }
+
   int get _validees => _exos.fold(0, (n, e) => n + e.lignes.where((l) => l.ok).length);
   int get _total => _exos.fold(0, (n, e) => n + e.lignes.length);
 
@@ -299,13 +316,17 @@ class _EcranSeanceState extends State<EcranSeance> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 140),
           children: [
-            if (_exos.isEmpty)
+            if (_exos.isEmpty && _s.blocs.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 60),
                 child: Text('Cette séance n\'a pas d\'exercice. Ajoute-les sur le site Oxa.',
                     textAlign: TextAlign.center, style: TextStyle(color: t.colorScheme.onSurfaceVariant)),
               ),
-            for (final e in _exos) ...[_carte(e), const SizedBox(height: 12)],
+            for (final x in ordre(_s.ex, _s.blocs))
+              if (x.estBloc)
+                ...[_carteBloc(x.b!), const SizedBox(height: 12)]
+              else if (_exos.where((e) => e.j == x.i).firstOrNull case final e?)
+                ...[_carte(e), const SizedBox(height: 12)],
             if (_exos.isNotEmpty)
               FilledButton(
                 onPressed: _occupe ? null : _terminer,
@@ -317,6 +338,45 @@ class _EcranSeanceState extends State<EcranSeance> {
         ),
       ),
       bottomNavigationBar: _reste > 0 ? _barreRepos(t) : null,
+    );
+  }
+
+  /// Un bloc cardio de la séance combinée : il se lance dans le cardio guidé.
+  Widget _carteBloc(BlocCardio b) {
+    final c = Theme.of(context).colorScheme, fait = _blocFait(b);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: fait ? c.surfaceContainer : c.primaryContainer.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: c.primary.withValues(alpha: fait ? 0.6 : 0.4)),
+      ),
+      child: Row(children: [
+        Container(
+          width: 56,
+          height: 56,
+          decoration: BoxDecoration(color: c.primary, borderRadius: BorderRadius.circular(14)),
+          child: Icon(iconeFormat[b.f], color: c.onPrimary, size: 28),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('BLOC CARDIO', style: TextStyle(fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.w700, color: c.primary)),
+            Text(formats[b.f]!.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            Text('${machines[b.m]!.nom} · ${minutesBloc(b)} min${fait ? " · fait aujourd'hui" : ''}',
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: c.onSurfaceVariant)),
+          ]),
+        ),
+        if (fait)
+          CircleAvatar(radius: 18, backgroundColor: c.primary, child: Icon(Icons.check, size: 18, color: c.onPrimary, semanticLabel: "Fait aujourd'hui"))
+        else
+          FilledButton.icon(
+            onPressed: _occupe ? null : () => _lancerBloc(b),
+            icon: const Icon(Icons.play_arrow, size: 18),
+            label: const Text('Lancer'),
+            style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 14), minimumSize: const Size(0, 40)),
+          ),
+      ]),
     );
   }
 
