@@ -9,8 +9,9 @@ import type { Bilan } from "@/lib/logic/records";
 export type CaseBilan = { n: string; v: number; accent?: boolean };
 export type BilanAffiche = (Bilan & { titre: string; cases?: undefined; s?: string }) | { titre: string; cases: CaseBilan[]; s?: undefined };
 
-/* Séance d'une ligne du journal : « semaine|séance » pour le plan, « L|i » pour une séance libre. */
-export const seanceDe = (k: string) => k.split("|").slice(0, 2).join("|");
+/* Séance d'une ligne du journal : « semaine|séance » pour le plan, « L|i » pour une séance libre,
+   « v3|bloc|semaine|séance » pour Oxa Plan v3. */
+export { seanceDeCle as seanceDe } from "@/lib/logic/cle-seance";
 
 type Celebrer = {
   fini: string | null; // ligne qui vient d'être terminée (coche dessinée)
