@@ -23,7 +23,7 @@ import { seancePour } from "@/lib/logic/generer-seance";
 import { dureeEstimee } from "@/lib/logic/assistant";
 import { avecSalle, selDeclare } from "@/lib/logic/core";
 import { useBrouillon } from "@/lib/brouillon";
-import { useOxaPlan3, useProgrammeActif } from "@/lib/fonctionnalites";
+import { useProgrammeActif } from "@/lib/fonctionnalites";
 import { recoPour } from "@/lib/logic/agenda";
 import { useRepere } from "@/lib/store";
 import { AVANT } from "@/lib/nav";
@@ -172,7 +172,6 @@ export function CarteDuJour({ auj, setF }: { auj: string; setF: (f: Feuille) => 
   const lancer = useLancer();
   const enCours = useEnCours();
   const prog = useProgrammeActif();
-  const v3 = useOxaPlan3();
   const j = useMemo(() => joursAgenda(etat, auj, auj, 1)[0], [etat, auj]);
 
   /* une séance commencée et pas encore terminée */
@@ -213,8 +212,7 @@ export function CarteDuJour({ auj, setF }: { auj: string; setF: (f: Feuille) => 
   if (!(etat.HIST || []).length) return <PremiersPas auj={auj} />;
   /* rien de prévu ni de fait aujourd'hui : la séance du jour d'Oxa (ou le repos que le rythme impose) ;
      pas pendant un programme Oxa Plan, qui a sa propre séance du jour (sa tuile) */
-  /* compte v3 qui suit encore un programme v2 : comme en v2 tant qu'il n'est pas passé au nouveau */
-  if (prog && ((v3 && etat.PROG) || etat.PLAN || etat.FINI)) return null;
+  if (prog && etat.PROG) return null;
   return <CarteReco auj={auj} />;
 }
 

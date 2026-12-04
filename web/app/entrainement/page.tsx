@@ -15,12 +15,11 @@ import { FeuillesAgenda, type Feuille } from "@/components/repere/agenda";
 import { AVenir, CarteDuJour, SemaineAnneaux } from "@/components/repere/accueil-entrainement";
 import { Mosaique } from "@/components/repere/rubriques";
 import { CarteBlog, EntreesAccueil, LigneAutre, useEpingles } from "@/components/repere/plus-entrainements";
-import { useProgramme } from "@/components/repere/programme-vues";
 import { jourDe } from "@/lib/logic/historique";
 import { useRepere } from "@/lib/store";
 import { usePremiereVisite } from "@/lib/entree";
 import { cn } from "@/lib/utils";
-import { useOxaPlan3, useProgrammeActif } from "@/lib/fonctionnalites";
+import { useProgrammeActif } from "@/lib/fonctionnalites";
 import { vueProgramme } from "@/lib/logic/plan3/programme";
 import { LigneRecuperation } from "@/components/repere/recuperation";
 import { AccueilSuivi, CarteModeSuivi } from "@/components/repere/accueil-suivi";
@@ -33,18 +32,15 @@ export default function PageEntrainement() {
   const [f, setF] = useState<Feuille | null>(null);
   /* programme sur 8 semaines : ouvert compte par compte, accessible par sa rubrique seulement */
   const prog = useProgrammeActif();
-  const { plan, wk, socle, faites } = useProgramme();
-  const enProgramme = prog && plan;
   /* nouvel utilisateur : ni séance faite ni séance programmée, pas de semaine à montrer */
   const debutant = !etat.HIST?.length && !etat.CARDIO?.length && !etat.SORTIES?.length && !etat.AGENDA?.length;
 
   const epingles = useEpingles();
-  /* Oxa Plan v3 (interrupteur) : le bloc et la semaine en cours */
-  const v3 = useOxaPlan3();
-  const vue3 = useMemo(() => (v3 && etat.PROG ? vueProgramme(etat.PROG, etat.HIST || [], Date.parse(auj + "T12:00")) : null), [v3, etat.PROG, etat.HIST, auj]);
+  /* Oxa Plan : le bloc et la semaine en cours */
+  const vue3 = useMemo(() => (etat.PROG ? vueProgramme(etat.PROG, etat.HIST || [], Date.parse(auj + "T12:00")) : null), [etat.PROG, etat.HIST, auj]);
   const detail = vue3
     ? { programme: vue3.fini ? tr("Bloc {n} terminé · ton bilan", { n: vue3.bloc.n }) : tr("Bloc {n} · semaine {a} sur {b} · {c}/{d}", { n: vue3.bloc.n, a: vue3.semaine, b: vue3.bloc.semaines, c: vue3.faites.size, d: vue3.seances.length }) }
-    : !vue3 && enProgramme && !etat.FINI ? { programme: tr("Semaine {a} sur 8 · {b}/{c}", { a: wk + 1, b: faites, c: socle.length }) } : {};
+    : {};
   const date = new Date(auj + "T12:00").toLocaleDateString(loc(), { weekday: "long", day: "numeric", month: "long" });
   const pseudo = useRepere((s) => s.pseudo);
 
