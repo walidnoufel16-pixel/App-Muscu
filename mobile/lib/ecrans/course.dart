@@ -99,7 +99,7 @@ class EcranCourse extends StatelessWidget {
           return ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 32), children: [
             if (enCours) ...[
               _eyebrow(context, 'Ton plan'),
-              _CartePlan(compte: compte, x: x!, auj: auj),
+              _CartePlan(compte: compte, x: x, auj: auj),
             ] else
               Container(
                 padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
