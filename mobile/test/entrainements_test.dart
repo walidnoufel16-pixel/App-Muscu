@@ -56,6 +56,22 @@ void main() {
       }
     });
 
+    test('échauffement Soin d\'une séance : la routine de chaque zone sensible, ses trois premiers exercices', () {
+      final zones = ref['zones'] as Map<String, dynamic>;
+      for (final e in (ref['echauffement'] as Map<String, dynamic>).entries) {
+        final a = Map<String, dynamic>.from((zones[e.key] as Map)['A'] as Map);
+        final l = echauffementSoin(a, auj);
+        expect([for (final z in l) {'z': z.z, 'nom': z.nom, 'ex': z.ex}], e.value, reason: e.key);
+        for (final z in l) {
+          expect(z.ex.length, lessThanOrEqualTo(3));
+          for (final o in z.ex) {
+            expect(cat[o], isNotNull, reason: o);
+          }
+        }
+      }
+      expect(echauffementSoin(const {}, auj), isEmpty);
+    });
+
     test('lancer une routine : ajoutée au groupe Soin, puis retrouvée', () {
       var doc = <String, dynamic>{
         'SEANCES': [
@@ -92,6 +108,12 @@ void main() {
           }
         }
       }
+    });
+
+    test('séance street sur mesure : le matériel du site (poids du corps et barre au départ)', () {
+      expect(materielStreet, (ref['materielStreet'] as Map)['depart']);
+      expect(outilsStreet, (ref['materielStreet'] as Map)['outils']);
+      expect(materielStreet.every(outilsStreet.contains), isTrue);
     });
 
     test("l'étape d'avant et la suivante dans la famille, comme le site", () {

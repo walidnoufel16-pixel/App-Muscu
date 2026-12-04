@@ -104,3 +104,13 @@ List<String> zonesASoigner(Map<String, dynamic> a, String auj) {
   }
   return z;
 }
+
+/// Une zone de l'échauffement Soin : sa clé, le nom de sa routine et les exercices proposés.
+typedef ZoneEchauffement = ({String z, String nom, List<String> ex});
+
+/// Échauffement Soin d'une séance (EchauffementSoin du site) : pour chaque zone à soigner, sa routine et
+/// ses trois premiers exercices, à faire en option avant de charger. Vide sans zone sensible.
+List<ZoneEchauffement> echauffementSoin(Map<String, dynamic> a, String auj) => [
+      for (final z in zonesASoigner(a, auj))
+        (z: z, nom: routineDe(z).nom, ex: [for (final e in routineDe(z).ex.take(3)) e.id]),
+    ];

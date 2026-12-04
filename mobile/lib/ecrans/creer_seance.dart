@@ -3,7 +3,10 @@
    choix (avisMuscles de lib/logique/avis_seance.dart : « Non merci » suit la séance, avisIgnores), le matériel
    du Profil, la durée et l'objectif. « Créer une séance pour moi » construit la séance (seancePour de
    lib/logique/assistant.dart, le même hasard que le site) et ouvre l'aperçu (Commencer, Garder, Programmer un
-   jour). Ouvert depuis « Je choisis mes muscles » de la mise en route et depuis le corps de Mes séances. */
+   jour). Ouvert depuis « Je choisis mes muscles » de la mise en route et depuis le corps de Mes séances.
+   Version street (le ?street=1 du site), ouverte seulement par « Une séance street sur mesure » d'Oxa Street :
+   le matériel du street (poids du corps et barre cochés, élastiques et TRX en plus) au lieu de celui du Profil,
+   sans suggestion d'Oxa sur les muscles. */
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
@@ -14,6 +17,7 @@ import '../logique/materiel.dart';
 import '../logique/mode.dart' show jourDe;
 import '../logique/progres.dart' show nomMuscle;
 import '../logique/recuperation.dart' show effortsEndurance;
+import '../logique/street.dart' show materielStreet, outilsStreet;
 import 'apercu_seance.dart';
 import 'corps_du_jour.dart' show CorpsTactile;
 import 'materiel.dart';
@@ -37,8 +41,11 @@ const _effets = [
 ];
 
 class EcranCreerSeance extends StatefulWidget {
-  const EcranCreerSeance({super.key, required this.compte, this.muscles = const []});
+  const EcranCreerSeance({super.key, required this.compte, this.muscles = const [], this.street = false});
   final Compte compte;
+
+  /// Séance street sur mesure : le matériel du street seulement.
+  final bool street;
 
   /// Muscles déjà cochés (touchés sur le corps de Mes séances).
   final List<String> muscles;
@@ -52,6 +59,7 @@ class _EcranCreerSeanceState extends State<EcranCreerSeance> {
   late int _d = dureeProfil(compte.etat?.a ?? const {});
   late int? _obj = (compte.etat?.a ?? const {})['objectif'] is num ? ((compte.etat!.a['objectif']) as num).toInt() : null;
   final _refus = <String>[];
+  final _selStreet = [...materielStreet];
   var _vue = 'corps';
   var _cote = 'front';
   final _auj = jourDe(DateTime.now());
@@ -67,7 +75,7 @@ class _EcranCreerSeanceState extends State<EcranCreerSeance> {
     final e = compte.etat, obj = _obj;
     if (e == null || obj == null) return;
     HapticFeedback.lightImpact();
-    final ex = seancePour(e, _m, _auj, compte.catalogue, duree: _d, obj: obj);
+    final ex = seancePour(e, _m, _auj, compte.catalogue, duree: _d, obj: obj, sel: widget.street ? _sel(e.a) : null);
     if (ex.isEmpty) {
       await showDialog<void>(
         context: context,
@@ -94,6 +102,9 @@ class _EcranCreerSeanceState extends State<EcranCreerSeance> {
     if (fait == true && mounted) Navigator.of(context).pop(true);
   }
 
+  /// Le matériel de la séance : celui du Profil, ou celui coché parmi les outils du street.
+  List<String> _sel(Map<String, dynamic> a) => widget.street ? [for (final t in outilsStreet) if (_selStreet.contains(t)) t] : selDeclare(a);
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(listenable: compte, builder: (context, _) => _page(context));
@@ -103,10 +114,10 @@ class _EcranCreerSeanceState extends State<EcranCreerSeance> {
     final c = Theme.of(context).colorScheme;
     final e = compte.etat;
     final a = e?.a ?? const <String, dynamic>{};
-    final sel = selDeclare(a);
+    final sel = _sel(a);
     final gris = TextStyle(fontSize: 13, height: 1.35, color: c.onSurfaceVariant);
     final avec = [for (final g in musc) if (!_m.contains(g.k) && _m.any((k) => _indirects[k]?.contains(g.k) ?? false)) g.k];
-    final sugg = e == null
+    final sugg = e == null || widget.street
         ? null
         : avisMuscles(_m, h: e.hist, auj: _auj, efforts: effortsEndurance(e), cat: compte.catalogue).where((x) => !_refus.contains(x.id)).firstOrNull;
     final budget = (_d / 3 / 3).round();
@@ -120,9 +131,13 @@ class _EcranCreerSeanceState extends State<EcranCreerSeance> {
         );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Créer une séance pour moi', style: TextStyle(fontWeight: FontWeight.w700))),
+      appBar: AppBar(
+          title: Text(widget.street ? 'Séance street sur mesure' : 'Créer une séance pour moi', style: const TextStyle(fontWeight: FontWeight.w700))),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
-        Text('Choisis ce que tu veux travailler : Oxa construit ta séance, que tu modifies ensuite comme tu veux.',
+        Text(
+            widget.street
+                ? 'Tu choisis les muscles et la durée, Oxa compose avec le poids du corps et la barre.'
+                : 'Choisis ce que tu veux travailler : Oxa construit ta séance, que tu modifies ensuite comme tu veux.',
             style: TextStyle(fontSize: 15, height: 1.4, color: c.onSurfaceVariant)),
         titre(
           _m.isEmpty ? 'MUSCLES' : 'MUSCLES · ${_m.length}',
@@ -240,8 +255,20 @@ class _EcranCreerSeanceState extends State<EcranCreerSeance> {
                 style: gris.copyWith(fontSize: 12.5)),
           ),
         titre('MATÉRIEL'),
-        /* le matériel du Profil, sur une ligne : il se règle dans Profil › Mon matériel */
-        Material(
+        /* street : les outils du street à cocher sur place ; sinon le matériel du Profil, sur une ligne,
+           qui se règle dans Profil › Mon matériel */
+        if (widget.street)
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final (t, nom) in typesMateriel)
+              if (outilsStreet.contains(t))
+                FilterChip(
+                  label: Text(nom, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  selected: _selStreet.contains(t),
+                  onSelected: (_) => setState(() => _selStreet.contains(t) ? _selStreet.remove(t) : _selStreet.add(t)),
+                ),
+          ])
+        else
+          Material(
           color: c.surfaceContainer,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: c.outline)),
           clipBehavior: Clip.antiAlias,

@@ -1,6 +1,7 @@
 /* Oxa Street, comme la rubrique du site (web/components/repere/street.tsx, VueStreet) : deux onglets.
    Programmes : le test d'entrée (quatre maxima, une fois ; il conseille un niveau et revient toutes les
-   6 semaines), les trois programmes par niveau (le conseillé mis en avant), puis « Comment progresser ».
+   6 semaines), « Une séance street sur mesure » (la seule porte vers la version street de « Créer une séance
+   pour moi », dans les deux modes comme sur le site), les trois programmes par niveau (le conseillé mis en avant), puis « Comment progresser ».
    Toucher une séance d'un programme la montre sans rien ajouter ; « Ajouter à mes séances » range les séances
    du niveau dans Mes séances (groupe Street workout, hors de la liste des séances suivies) et ouvre la séance A.
    Une fois ajoutées, toucher une séance l'ouvre.
@@ -14,6 +15,7 @@ import '../donnees/compte.dart';
 import '../logique/mode.dart' show jourDe;
 import '../logique/modele.dart';
 import '../logique/street.dart';
+import 'creer_seance.dart';
 import 'fiche.dart';
 import 'plus_entrainements.dart';
 import 'vignette.dart';
@@ -60,6 +62,36 @@ class _EcranStreetState extends State<EcranStreet> {
     final conseil = tests.isEmpty ? null : niveauConseille(tr: tests.last.tr, di: tests.last.di);
     return [
       _TestEntree(compte: compte, tests: tests),
+      const SizedBox(height: 12),
+      /* une séance street composée pour soi : un bouton ici plutôt qu'un onglet à part */
+      Material(
+        color: c.surfaceContainer,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => EcranCreerSeance(compte: compte, street: true))),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(color: c.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+                child: Icon(Icons.auto_awesome, size: 20, color: c.primary),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('Une séance street sur mesure', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  Text('Tu choisis les muscles et la durée, Oxa compose avec le poids du corps et la barre.',
+                      style: TextStyle(fontSize: 12.5, height: 1.3, color: c.onSurfaceVariant)),
+                ]),
+              ),
+              Icon(Icons.arrow_forward, size: 18, color: c.onSurfaceVariant),
+            ]),
+          ),
+        ),
+      ),
       const SizedBox(height: 12),
       for (final p in donneesStreet.programmes) ...[
         _CarteProgramme(compte: compte, p: p, conseille: p.niv == conseil),
