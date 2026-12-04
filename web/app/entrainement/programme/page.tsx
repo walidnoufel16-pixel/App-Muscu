@@ -13,12 +13,16 @@ import { titreProgramme } from "@/components/repere/synthese";
 import { ToutLeProgramme } from "@/components/repere/programme-vues";
 import { useRepere } from "@/lib/store";
 import { useOxaPlan3, useProgrammeActif } from "@/lib/fonctionnalites";
-import { ProgrammeV3 } from "@/components/repere/programme-v3";
+import { CartePasserV3, ProgrammeV3 } from "@/components/repere/programme-v3";
+import { aPlanV2SansV3 } from "@/lib/logic/plan3/questionnaire";
 import { AVANT } from "@/lib/nav";
 
 
 export default function PageProgramme() {
-  return useOxaPlan3() ? <PageV3 /> : <PageV2 />;
+  const v3 = useOxaPlan3();
+  /* compte v3 avec un programme v2 en cours : la v2 reste affichée, avec la porte vers la v3 en tête */
+  const v2EnCours = useRepere((s) => aPlanV2SansV3(s.etat));
+  return v3 && !v2EnCours ? <PageV3 /> : <PageV2 passage={v3} />;
 }
 
 /* même garde d'accès que la v2 */
@@ -29,7 +33,7 @@ function PageV3() {
   return <ProgrammeV3 />;
 }
 
-function PageV2() {
+function PageV2({ passage = false }: { passage?: boolean }) {
   const router = useRouter();
   /* programme sur 8 semaines mis de côté : retour aux séances libres */
   const prog = useProgrammeActif();
@@ -51,7 +55,10 @@ function PageV2() {
   return (
     <>
       <EnTete surtitre={tr("Huit semaines")} titre={titreProgramme(etat.PLAN)} gauche={<Retour repli="/entrainement" />} />
-      <div className="px-4 pb-6"><ToutLeProgramme /></div>
+      <div className="px-4 pb-6">
+        {passage && <CartePasserV3 />}
+        <ToutLeProgramme />
+      </div>
     </>
   );
 }

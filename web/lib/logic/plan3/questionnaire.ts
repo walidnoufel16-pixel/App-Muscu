@@ -5,7 +5,7 @@
 import { ACC, BLESN, SPORTS } from "@/lib/data/referentiels";
 import { barreDeclaree, groupes, sportsChoisis } from "@/lib/logic/core";
 import { exercicesFaits, type LigneHist } from "@/lib/logic/historique";
-import type { Reponses } from "@/lib/logic/types";
+import type { Etat, Reponses } from "@/lib/logic/types";
 import {
   AGE_MAX, AGE_MIN, DUREE_DEFAUT, DUREES_SEANCE, JOURS_DEFAUT, JOURS_MAX, JOURS_MIN, NIVEAU_QUESTIONNAIRE, type Niveau,
 } from "./constantes";
@@ -82,6 +82,19 @@ export function depuisV2(A: Reponses): ReponsesV3 {
   if (A.prefs) q.prefs = Object.fromEntries(Object.entries(A.prefs).map(([g, v]) => [g, [...v]]));
   if (A.exclus?.length) q.exclus = [...A.exclus];
   return q;
+}
+
+/* ---------- passage v2 → v3 (§8, lot 7) ---------- */
+
+/** Un programme v2 est en cours (même règle que l'écran du programme v2) et aucun programme v3 n'existe. */
+export const aPlanV2SansV3 = (E: Etat) => !E.PROG && (!!E.FINI || !!E.PLAN);
+
+/** « Passer au nouvel Oxa Plan » : prépare le questionnaire v3, pré-rempli d'après les réponses v2 (ou repris
+    là où il a été laissé). Ne touche ni à HIST (il sert au calibrage du premier bloc, `creerProg`), ni à
+    PLAN, wk, FINI : le programme v2 reste intact tant que le questionnaire n'est pas terminé. */
+export function passerEnV3(E: Etat): ReponsesV3 {
+  if (!E.A.q3) E.A.q3 = { ...depuisV2(E.A), etape: 0 };
+  return E.A.q3;
 }
 
 /** L'écran a-t-il ses réponses (pour activer « Continuer ») ? */

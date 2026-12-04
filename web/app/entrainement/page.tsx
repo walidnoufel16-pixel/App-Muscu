@@ -44,7 +44,7 @@ export default function PageEntrainement() {
   const vue3 = useMemo(() => (v3 && etat.PROG ? vueProgramme(etat.PROG, etat.HIST || [], Date.parse(auj + "T12:00")) : null), [v3, etat.PROG, etat.HIST, auj]);
   const detail = vue3
     ? { programme: vue3.fini ? tr("Bloc {n} terminé · ton bilan", { n: vue3.bloc.n }) : tr("Bloc {n} · semaine {a} sur {b} · {c}/{d}", { n: vue3.bloc.n, a: vue3.semaine, b: vue3.bloc.semaines, c: vue3.faites.size, d: vue3.seances.length }) }
-    : !v3 && enProgramme && !etat.FINI ? { programme: tr("Semaine {a} sur 8 · {b}/{c}", { a: wk + 1, b: faites, c: socle.length }) } : {};
+    : !vue3 && enProgramme && !etat.FINI ? { programme: tr("Semaine {a} sur 8 · {b}/{c}", { a: wk + 1, b: faites, c: socle.length }) } : {};
   const date = new Date(auj + "T12:00").toLocaleDateString(loc(), { weekday: "long", day: "numeric", month: "long" });
   const pseudo = useRepere((s) => s.pseudo);
 
