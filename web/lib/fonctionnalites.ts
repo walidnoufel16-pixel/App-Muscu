@@ -52,7 +52,7 @@ export function useVerifierAccesProgramme() {
 /* ---------- mode Guidé (docs/produit/mode-suivi) ----------
    Les nouveaux comptes n'ont que le mode Suivi (A.suiviSeul, posé à l'arrivée) ; l'admin ouvre le mode
    Guidé compte par compte (migration 20261125090000_acces_guide.sql). Les admins l'ont toujours.
-   Les comptes d'avant ce verrou (sans A.suiviSeul) gardent le choix. Ce n'est pas une question de coût
+   Tout compte sans cet accès passe en Suivi au chargement, comptes d'avant le verrou compris. Ce n'est pas une question de coût
    (la séance guidée se calcule sur le téléphone) : c'est pour garder l'app simple.
    `localStorage["repere.guide"] = "1"` ouvre le mode Guidé sur l'appareil (tests, démonstration). */
 const CLE_GUIDE = "repere.guide.acces";
@@ -91,7 +91,8 @@ export function useVerifierAccesGuide() {
       useAccesGuide.setState(v);
       try { localStorage.setItem(CLE_GUIDE, JSON.stringify(v)); } catch {}
       const E = useRepere.getState().etat;
-      if (!v.ok && !forceGuide() && E.A.suiviSeul && E.A.mode !== "suivi") useRepere.getState().muter((e) => { e.A.mode = "suivi"; });
+      /* mode Guidé fermé : le compte est en Suivi, sans choix (comptes d'avant le verrou compris) */
+      if (!v.ok && !forceGuide() && (!E.A.suiviSeul || E.A.mode !== "suivi")) useRepere.getState().muter((e) => { e.A.mode = "suivi"; e.A.suiviSeul = true; });
     })();
     return () => { vivant = false; };
   }, [id]);
