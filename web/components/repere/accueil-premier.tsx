@@ -78,9 +78,12 @@ export function AccueilPremier({ onFin }: { onFin: (etape: number) => void }) {
   /* nouveau compte sans le mode Guidé : pas de question, la première séance du mode Suivi */
   const auto = useRef(false);
   useEffect(() => {
-    if (!question || autorise || auto.current) return;
+    if (autorise || auto.current) return;
     auto.current = true;
-    choisir("suivi", true);
+    /* même si le mode est déjà réglé (passé en Suivi par la vérification d'accès) : jamais le parcours Guidé */
+    if (question) noter("chemin_choisi", { c: "suivi" });
+    muter((E) => { E.A.mode = "suivi"; E.A.suiviSeul = true; });
+    premiereSeance();
   });
   return (
     <Dialog open onOpenChange={(o) => !o && fermer()}>
@@ -89,8 +92,8 @@ export function AccueilPremier({ onFin }: { onFin: (etape: number) => void }) {
         <div className="mx-auto flex w-full max-w-[480px] flex-1 flex-col overflow-y-auto overscroll-contain px-5 pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),16px)]">
           {/* la question seulement si le mode Guidé est ouvert pour ce compte ; sinon, Suivi directement */}
           {question && autorise && <ChoixMode choisir={choisir} />}
-          {!question && etape === 0 && !connu && <Bienvenue suivant={() => (demander ? setConnu(true) : setEtape(1))} plusTard={fermer} />}
-          {!question && etape === 0 && connu && <Source suivant={() => { setConnu(false); setEtape(1); }} />}
+          {!question && autorise && etape === 0 && !connu && <Bienvenue suivant={() => (demander ? setConnu(true) : setEtape(1))} plusTard={fermer} />}
+          {!question && autorise && etape === 0 && connu && <Source suivant={() => { setConnu(false); setEtape(1); }} />}
           {etape >= 1 && etape <= QUESTIONS.length && <Question i={etape} suivant={() => setEtape(etape + 1)} retour={() => setEtape(etape - 1)} />}
           {etape === QUESTIONS.length + 1 && <Avant48 suivant={() => setEtape(etape + 1)} retour={() => setEtape(etape - 1)} />}
           {etape === QUESTIONS.length + 2 && <Fin fermer={fermer} />}
