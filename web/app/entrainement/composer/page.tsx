@@ -12,7 +12,7 @@ import { Vignette } from "@/components/repere/exercice-carte";
 import { EtiquetteRole, Pourquoi, PourquoiRole } from "@/components/repere/role-exercice";
 import { FicheExercice, type FicheOuverte } from "@/components/repere/fiche-exercice";
 import { Remplacer } from "@/components/repere/seance-vues";
-import { FeuilleAjout } from "@/components/repere/ajout-exercice";
+import { FeuilleAjout, PanneauAjout, useEtatAjout } from "@/components/repere/ajout-exercice";
 import { MUSCLES_PREMIERE, PremiereSeance } from "@/components/repere/premiere-seance";
 import { FiltreMateriel, MaterielRepliable } from "@/components/repere/filtre-materiel";
 import { confirmer } from "@/components/repere/confirmer";
@@ -70,9 +70,14 @@ export default function PageComposer() {
   const [fiche, setFiche] = useState<FicheOuverte | null>(null);
   const [aujHui] = useState(() => jourDe(Date.now()));
   const [remp, setRemp] = useState<number | null>(null);
-  /* mode Suivi, nouvelle séance vide : le corps tout de suite (feuille « Ajouter un exercice ») ;
-     la première séance a son propre écran plein (premiere-seance.tsx), sans feuille par-dessus */
-  const [ajout, setAjout] = useState(() => { const l = useBrouillon.getState().libre; return enSuivi(useRepere.getState().etat) && !!l && l.idx == null && !l.ex.length && !l.demo && !l.premiere; });
+  /* mode Suivi, nouvelle séance : le corps (ou la liste) est la page elle-même et y reste ; la séance
+     s'ouvre dans la feuille « Aperçu de la séance » (bouton du bas), qu'on referme pour revenir au corps.
+     La première séance a son propre écran plein (premiere-seance.tsx). */
+  const [pageCorps] = useState(() => { const l = useBrouillon.getState().libre; return enSuivi(useRepere.getState().etat) && !!l && l.idx == null && !l.demo && !l.premiere && !l.gen && !l.guide; });
+  const etatAjout = useEtatAjout(useBrouillon.getState().libre?.muscles);
+  const [apercu, setApercu] = useState(false);
+  /* ailleurs en mode Suivi (nouvelle séance vide) : le corps tout de suite, dans la feuille « Ajouter un exercice » */
+  const [ajout, setAjout] = useState(() => { const l = useBrouillon.getState().libre; return !pageCorps && enSuivi(useRepere.getState().etat) && !!l && l.idx == null && !l.ex.length && !l.demo && !l.premiere; });
   const [choix, setChoix] = useState(() => { const l = useBrouillon.getState().libre; return !!l?.premiere && l.idx == null && !l.ex.length && !l.demo; });
   const liste = useRef<HTMLDivElement>(null);
   const [glisse, setGlisse] = useState<string | null>(null);
@@ -337,6 +342,98 @@ export default function PageComposer() {
       </>
     );
   }
+  /* « + Exercice » : la feuille d'ajout, ou (le corps en pleine page) retour au corps */
+  const ouvrirAjout = () => { if (pageCorps) setApercu(false); else setAjout(true); };
+  const seance = (
+      <section>
+        <div className="eyebrow mb-2 px-1">{tr("Ta séance · {length} exercice{a} {a1} {a2}", { length: L.ex.length, a: pluriel(L.ex.length) ? "s" : "", a1: L.blocs?.length ? tr(" + {length} bloc{a} cardio", { length: L.blocs.length, a: pluriel(L.blocs.length) ? "s" : "" }) : "", a2: L.ex.length ? tr(" · environ {a} min", { a: dureeSeance(L) }) : "" })}</div>
+        {/* séance d'Oxa nettement plus courte que la durée choisie : on le dit, et pourquoi */}
+        {L.gen && L.ex.length > 0 && dureeSeance(L) <= L.gen.d - 10 && (
+          <p className="mb-2 px-1 text-[12.5px] leading-snug text-muted-foreground">
+            {(etat.A.regularite ?? 2) <= 1
+              ? tr("Environ {a} min au lieu de {b} : à ton niveau, c'est suffisant pour progresser.", { a: dureeSeance(L), b: L.gen.d })
+              : tr("Environ {a} min au lieu de {b} : ajoute un exercice, un muscle ou du matériel pour la remplir.", { a: dureeSeance(L), b: L.gen.d })}
+          </p>
+        )}
+        <div ref={liste} className="flex flex-col gap-2">
+          {L.ex.length || L.blocs?.length || gab ? secs.map((sec, k, tout) => (
+            <div key={sec.p + k} data-partie={sec.p} className="flex flex-col gap-2">
+              {tout.length > 1 && (
+                <TitrePartie p={sec.p} n={sec.el.length} haut={k > 0 ? () => bougerPartie(sec.p, -1) : undefined} bas={k < tout.length - 1 ? () => bougerPartie(sec.p, 1) : undefined} />
+              )}
+              {gab && sec.p === "muscu" ? ROLES_BLOCS.map((ro) => {
+                /* séance guidée : un bloc par rôle, les exercices choisis puis les cases vides */
+                const el = sec.el.filter((x) => x.t === "ex" && blocDe(x.e) === ro), cv = vides.filter((i) => gab.cases[i].ro === ro);
+                if (!el.length && !cv.length) return null;
+                return (
+                  <div key={ro} data-partie={"muscu-" + ro} className="flex flex-col gap-2">
+                    <TitreBloc ro={ro} n={el.length + cv.length} />
+                    {avecSupersets(el, carte, cadreSS)}
+                    {cv.map((i) => <CaseVide key={"case" + i} c={gab.cases[i]} exemples={candidatsCase(gab.cases[i], sel, pris).slice(0, 2)} onClick={() => setCaseOuverte(i)} />)}
+                  </div>
+                );
+              }) : avecSupersets(sec.el, carte, cadreSS)}
+            </div>
+          )) : L.guide ? null : (
+            <button data-visite="creer-ajouter" onClick={() => ouvrirAjout()} className="flex flex-col items-center gap-1.5 rounded-[20px] border border-dashed border-plate/60 bg-card/50 p-6 text-[15px] font-semibold text-plate-ink active:scale-[.99]">
+              <PlusIcon className="size-6" weight="bold" />{tr("Ajouter un exercice")}
+            </button>
+          )}
+        </div>
+        {/* l'avis d'Oxa : ce qu'un coach changerait (volume, équilibre, ordre, réglages) */}
+        {!suivi && <div className="mt-3 empty:hidden"><AvisSeance L={L} sel={sel} /></div>}
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <button data-visite="creer-ajouter" onClick={() => { tactile(6); ouvrirAjout(); }} className="flex items-center justify-center gap-2 rounded-[18px] bg-plate py-3 text-[14.5px] font-semibold text-plate-foreground active:scale-[.98]">
+            <PlusIcon className="size-4" weight="bold" />{tr("Exercice")}
+          </button>
+          <button onClick={ajouterBloc} className="flex items-center justify-center gap-2 rounded-[18px] border border-dashed border-plate/60 py-3 text-[14.5px] font-semibold text-plate-ink active:scale-[.98]">
+            <PlusIcon className="size-4" weight="bold" />{tr("Bloc cardio")}
+          </button>
+        </div>
+        {suivi && <p className="mt-3 px-1 text-[13px] leading-snug text-muted-foreground">{tr("Séries, répétitions et repos se modifient en un geste. Pendant la séance, Oxa te propose ta charge : tu corriges si tu fais autre chose.")}</p>}
+      </section>
+  );
+  const boutons = (
+    <>
+      {/* séance d'Oxa : « Mes séances » seulement si on le décide */}
+      {/* (« Enregistrer » tout court vaut « garder » : la case n'apparaît qu'avec « Enregistrer pour … » ou
+          sur une séance d'Oxa pas encore gardée) */}
+      {((L.pour && L.gen && L.idx == null) || (L.idx != null && !!L.auto)) && (
+        <label className="mb-2 flex items-center gap-2.5 rounded-2xl bg-card px-3.5 py-2.5 text-[14px] font-medium shadow-sm">
+          <input type="checkbox" checked={!!L.garder} onChange={(e) => majLibre((l) => { l.garder = e.target.checked; })} className="size-[18px] accent-[var(--plate)]" />
+          {tr("Garder aussi dans Mes séances")}
+        </label>
+      )}
+      {L.pour && L.pour <= aujHui && L.idx == null ? (
+        /* pour aujourd'hui : l'ajouter à la journée, ou la commencer tout de suite (elle est ajoutée aussi) */
+        <div className="flex gap-2">
+          {/* pas à la salle maintenant : la programmer pour plus tard (aujourd'hui ou un autre jour), avec un rappel */}
+          <Button variant="outline" size="xl" className="flex-1 bg-background" disabled={!L.ex.length}
+            onClick={() => { tactile(6); if (L.demo) { void enregistrer(); return; } setPlusTard({ d: decaler(aujHui, 1), rappel: etat.A.rappelAgenda === undefined ? { veille: true, h: 20 } : etat.A.rappelAgenda }); }}>{tr("Plus tard")}</Button>
+          <Button variant="plate" size="xl" className="flex-[1.4]" disabled={!L.ex.length} onClick={() => enregistrer(true)}>{tr("Commencer")}</Button>
+        </div>
+      ) : L.pour ? (
+        <Button variant="plate" size="xl" className="w-full" disabled={!L.ex.length} onClick={() => enregistrer()}>{tr("Programmer pour {j}", { j: jourCourt(L.pour) })}</Button>
+      ) : L.idx == null && !L.agenda && suivi ? (
+        /* mode Suivi : la garder, la garder et la commencer, ou la faire juste aujourd'hui (hors « Mes séances ») */
+        <div className="flex flex-col gap-1.5">
+          <div className="flex gap-2">
+            <Button variant="outline" size="xl" className="flex-1 bg-background" disabled={!L.ex.length} onClick={() => enregistrer(false, true)}>{tr("Enregistrer")}</Button>
+            <Button variant="plate" size="xl" className="flex-[1.4]" disabled={!L.ex.length} onClick={() => enregistrer(true, true)}>{tr("Commencer")}</Button>
+          </div>
+          <button disabled={!L.ex.length} onClick={() => { tactile(6); void enregistrer(true, false, undefined, true); }}
+            className="h-10 rounded-full text-[14.5px] font-semibold text-plate-ink disabled:opacity-40 dark:text-plate">{tr("Juste aujourd'hui, sans l'enregistrer")}</button>
+        </div>
+      ) : L.idx == null && !L.agenda ? (
+        <div className="flex gap-2">
+          <Button variant="outline" size="xl" className="flex-1 bg-background" disabled={!L.ex.length} onClick={() => enregistrer(false, true)}>{tr("Enregistrer")}</Button>
+          <Button variant="plate" size="xl" className="flex-[1.6]" disabled={!L.ex.length} onClick={() => enregistrer(true)}>{L.gen || L.premiere ? tr("Commencer") : tr("Enregistrer et commencer")}</Button>
+        </div>
+      ) : (
+        <Button variant="plate" size="xl" className="w-full" disabled={!L.ex.length} onClick={() => enregistrer()}>{tr("Enregistrer la séance")}</Button>
+      )}
+    </>
+  );
   const quitterDemo = () => { part.current = true; setLibre(null); router.replace("/entrainement" as Route); };
   return (
     <>
@@ -407,53 +504,7 @@ export default function PageComposer() {
           <BandeauGabarit g={gab} vides={vides} onModifier={() => setChoixM(true)} onDuree={(d) => preparerCases(gab.m, d)} onCompleter={completer} onVider={vider} onSans={() => majLibre((l) => { delete l.gab; l.guide = false; })} />
         )}
 
-        <section>
-          <div className="eyebrow mb-2 px-1">{tr("Ta séance · {length} exercice{a} {a1} {a2}", { length: L.ex.length, a: pluriel(L.ex.length) ? "s" : "", a1: L.blocs?.length ? tr(" + {length} bloc{a} cardio", { length: L.blocs.length, a: pluriel(L.blocs.length) ? "s" : "" }) : "", a2: L.ex.length ? tr(" · environ {a} min", { a: dureeSeance(L) }) : "" })}</div>
-          {/* séance d'Oxa nettement plus courte que la durée choisie : on le dit, et pourquoi */}
-          {L.gen && L.ex.length > 0 && dureeSeance(L) <= L.gen.d - 10 && (
-            <p className="mb-2 px-1 text-[12.5px] leading-snug text-muted-foreground">
-              {(etat.A.regularite ?? 2) <= 1
-                ? tr("Environ {a} min au lieu de {b} : à ton niveau, c'est suffisant pour progresser.", { a: dureeSeance(L), b: L.gen.d })
-                : tr("Environ {a} min au lieu de {b} : ajoute un exercice, un muscle ou du matériel pour la remplir.", { a: dureeSeance(L), b: L.gen.d })}
-            </p>
-          )}
-          <div ref={liste} className="flex flex-col gap-2">
-            {L.ex.length || L.blocs?.length || gab ? secs.map((sec, k, tout) => (
-              <div key={sec.p + k} data-partie={sec.p} className="flex flex-col gap-2">
-                {tout.length > 1 && (
-                  <TitrePartie p={sec.p} n={sec.el.length} haut={k > 0 ? () => bougerPartie(sec.p, -1) : undefined} bas={k < tout.length - 1 ? () => bougerPartie(sec.p, 1) : undefined} />
-                )}
-                {gab && sec.p === "muscu" ? ROLES_BLOCS.map((ro) => {
-                  /* séance guidée : un bloc par rôle, les exercices choisis puis les cases vides */
-                  const el = sec.el.filter((x) => x.t === "ex" && blocDe(x.e) === ro), cv = vides.filter((i) => gab.cases[i].ro === ro);
-                  if (!el.length && !cv.length) return null;
-                  return (
-                    <div key={ro} data-partie={"muscu-" + ro} className="flex flex-col gap-2">
-                      <TitreBloc ro={ro} n={el.length + cv.length} />
-                      {avecSupersets(el, carte, cadreSS)}
-                      {cv.map((i) => <CaseVide key={"case" + i} c={gab.cases[i]} exemples={candidatsCase(gab.cases[i], sel, pris).slice(0, 2)} onClick={() => setCaseOuverte(i)} />)}
-                    </div>
-                  );
-                }) : avecSupersets(sec.el, carte, cadreSS)}
-              </div>
-            )) : L.guide ? null : (
-              <button data-visite="creer-ajouter" onClick={() => setAjout(true)} className="flex flex-col items-center gap-1.5 rounded-[20px] border border-dashed border-plate/60 bg-card/50 p-6 text-[15px] font-semibold text-plate-ink active:scale-[.99]">
-                <PlusIcon className="size-6" weight="bold" />{tr("Ajouter un exercice")}
-              </button>
-            )}
-          </div>
-          {/* l'avis d'Oxa : ce qu'un coach changerait (volume, équilibre, ordre, réglages) */}
-          {!suivi && <div className="mt-3 empty:hidden"><AvisSeance L={L} sel={sel} /></div>}
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <button data-visite="creer-ajouter" onClick={() => { tactile(6); setAjout(true); }} className="flex items-center justify-center gap-2 rounded-[18px] bg-plate py-3 text-[14.5px] font-semibold text-plate-foreground active:scale-[.98]">
-              <PlusIcon className="size-4" weight="bold" />{tr("Exercice")}
-            </button>
-            <button onClick={ajouterBloc} className="flex items-center justify-center gap-2 rounded-[18px] border border-dashed border-plate/60 py-3 text-[14.5px] font-semibold text-plate-ink active:scale-[.98]">
-              <PlusIcon className="size-4" weight="bold" />{tr("Bloc cardio")}
-            </button>
-          </div>
-          {suivi && <p className="mt-3 px-1 text-[13px] leading-snug text-muted-foreground">{tr("Séries, répétitions et repos se modifient en un geste. Pendant la séance, Oxa te propose ta charge : tu corriges si tu fais autre chose.")}</p>}
-        </section>
+        {pageCorps ? <div className="flex flex-col gap-3"><PanneauAjout etat={etatAjout} onAjouter={ajouter} pris={pris} sel={suivi && !selB ? sel : selFeuille} onSel={setSel} onFiche={(id) => setFiche({ id, idx: -1, pres: [3, 10, tr("90 s")], libelle: tr("bibliothèque") })} /></div> : seance}
       </div>
 
       {gab && (
@@ -465,50 +516,36 @@ export default function PageComposer() {
           onFiche={(id) => setFiche({ id, idx: -1, pres: [3, 10, tr("90 s")], libelle: tr("bibliothèque") })}
         />
       )}
-      <FeuilleAjout
+      {pageCorps && (
+        <Drawer open={apercu} onOpenChange={(o) => !o && setApercu(false)} repositionInputs={false}>
+          <DrawerContent className="h-[92dvh] max-h-[92dvh]">
+            <div className="flex items-center justify-between gap-3 px-5 pt-2">
+              <div className="min-w-0">
+                <DrawerTitle className="text-[20px] font-bold">{tr("Aperçu de la séance")}</DrawerTitle>
+                <DrawerDescription className="truncate text-[12.5px] text-muted-foreground">{L.nom.trim() || tr("Séance libre")}</DrawerDescription>
+              </div>
+              <Button variant="outline" className="shrink-0 rounded-full px-4" onClick={() => setApercu(false)}>
+                {etatAjout.vue === "liste" ? tr("Retour à la liste") : tr("Retour au corps")}
+              </Button>
+            </div>
+            {/* la liste se réordonne à la poignée : pas de glissé de la feuille par-dessus */}
+            <div data-vaul-no-drag className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">{seance}</div>
+            <div className="border-t border-border/60 bg-background px-4 pt-3 pb-[max(env(safe-area-inset-bottom),14px)]">{boutons}</div>
+          </DrawerContent>
+        </Drawer>
+      )}
+      {!pageCorps && <FeuilleAjout
         /* mode Suivi : le matériel du Profil d'emblée, pour voir les exercices dès qu'on touche un muscle */
         ouvert={ajout} onClose={() => setAjout(false)} onAjouter={ajouter} pris={pris} sel={suivi && !selB ? sel : selFeuille} onSel={setSel} muscles={L.muscles}
         onFiche={(id) => setFiche({ id, idx: -1, pres: [3, 10, tr("90 s")], libelle: tr("bibliothèque") })}
-      />
+      />}
       {/* fond opaque sous les boutons : désactivés (semi-transparents), ils ne laissent pas voir la liste derrière */}
       <div data-visite="creer-lancer" className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[480px] bg-background px-4 pt-3 pb-[max(env(safe-area-inset-bottom),14px)] shadow-[0_-10px_14px_-6px_var(--background)]">
-        {/* séance d'Oxa : « Mes séances » seulement si on le décide */}
-        {/* (« Enregistrer » tout court vaut « garder » : la case n'apparaît qu'avec « Enregistrer pour … » ou
-            sur une séance d'Oxa pas encore gardée) */}
-        {((L.pour && L.gen && L.idx == null) || (L.idx != null && !!L.auto)) && (
-          <label className="mb-2 flex items-center gap-2.5 rounded-2xl bg-card px-3.5 py-2.5 text-[14px] font-medium shadow-sm">
-            <input type="checkbox" checked={!!L.garder} onChange={(e) => majLibre((l) => { l.garder = e.target.checked; })} className="size-[18px] accent-[var(--plate)]" />
-            {tr("Garder aussi dans Mes séances")}
-          </label>
-        )}
-        {L.pour && L.pour <= aujHui && L.idx == null ? (
-          /* pour aujourd'hui : l'ajouter à la journée, ou la commencer tout de suite (elle est ajoutée aussi) */
-          <div className="flex gap-2">
-            {/* pas à la salle maintenant : la programmer pour plus tard (aujourd'hui ou un autre jour), avec un rappel */}
-            <Button variant="outline" size="xl" className="flex-1 bg-background" disabled={!L.ex.length}
-              onClick={() => { tactile(6); if (L.demo) { void enregistrer(); return; } setPlusTard({ d: decaler(aujHui, 1), rappel: etat.A.rappelAgenda === undefined ? { veille: true, h: 20 } : etat.A.rappelAgenda }); }}>{tr("Plus tard")}</Button>
-            <Button variant="plate" size="xl" className="flex-[1.4]" disabled={!L.ex.length} onClick={() => enregistrer(true)}>{tr("Commencer")}</Button>
-          </div>
-        ) : L.pour ? (
-          <Button variant="plate" size="xl" className="w-full" disabled={!L.ex.length} onClick={() => enregistrer()}>{tr("Programmer pour {j}", { j: jourCourt(L.pour) })}</Button>
-        ) : L.idx == null && !L.agenda && suivi ? (
-          /* mode Suivi : la garder, la garder et la commencer, ou la faire juste aujourd'hui (hors « Mes séances ») */
-          <div className="flex flex-col gap-1.5">
-            <div className="flex gap-2">
-              <Button variant="outline" size="xl" className="flex-1 bg-background" disabled={!L.ex.length} onClick={() => enregistrer(false, true)}>{tr("Enregistrer")}</Button>
-              <Button variant="plate" size="xl" className="flex-[1.4]" disabled={!L.ex.length} onClick={() => enregistrer(true, true)}>{tr("Commencer")}</Button>
-            </div>
-            <button disabled={!L.ex.length} onClick={() => { tactile(6); void enregistrer(true, false, undefined, true); }}
-              className="h-10 rounded-full text-[14.5px] font-semibold text-plate-ink disabled:opacity-40 dark:text-plate">{tr("Juste aujourd'hui, sans l'enregistrer")}</button>
-          </div>
-        ) : L.idx == null && !L.agenda ? (
-          <div className="flex gap-2">
-            <Button variant="outline" size="xl" className="flex-1 bg-background" disabled={!L.ex.length} onClick={() => enregistrer(false, true)}>{tr("Enregistrer")}</Button>
-            <Button variant="plate" size="xl" className="flex-[1.6]" disabled={!L.ex.length} onClick={() => enregistrer(true)}>{L.gen || L.premiere ? tr("Commencer") : tr("Enregistrer et commencer")}</Button>
-          </div>
-        ) : (
-          <Button variant="plate" size="xl" className="w-full" disabled={!L.ex.length} onClick={() => enregistrer()}>{tr("Enregistrer la séance")}</Button>
-        )}
+        {pageCorps ? (
+          <Button variant="plate" size="xl" className="w-full" onClick={() => { tactile(6); setApercu(true); }}>
+            {tr("Obtenir un aperçu de la séance")}{L.ex.length + (L.blocs?.length ?? 0) ? ` (${L.ex.length + (L.blocs?.length ?? 0)})` : ""}
+          </Button>
+        ) : boutons}
       </div>
 
       <FicheExercice fiche={fiche} onClose={() => setFiche(null)} />
