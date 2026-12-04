@@ -7,8 +7,8 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { ROUTINES_SOIN } from "@/lib/data/soin";
-import { etapesDe, FAMILLES_STREET, niveauConseille, PROGRAMMES_STREET, testARefaire, type TestStreet } from "@/lib/data/street";
-import { lancerRoutine, minutesRoutine, zonesASoigner } from "@/lib/logic/soin";
+import { etapesDe, FAMILLES_STREET, MATERIEL_STREET, niveauConseille, OUTILS_STREET, PROGRAMMES_STREET, testARefaire, type TestStreet } from "@/lib/data/street";
+import { echauffementSoin, lancerRoutine, minutesRoutine, zonesASoigner } from "@/lib/logic/soin";
 import { ajouterProgramme, noterTest } from "@/lib/logic/street";
 import type { Etat, Reponses, SeanceLibre } from "@/lib/logic/types";
 
@@ -46,6 +46,8 @@ function reference() {
     auj: AUJ,
     minutes: Object.fromEntries(ROUTINES_SOIN.map((r) => [r.z, minutesRoutine(r)])),
     zones: Object.fromEntries(Object.entries(A).map(([k, a]) => [k, { A: a, z: zonesASoigner(a, T) }])),
+    echauffement: Object.fromEntries(Object.entries(A).map(([k, a]) => [k, echauffementSoin(a, T)])),
+    materielStreet: { depart: MATERIEL_STREET, outils: OUTILS_STREET },
     lancer: { i: lancees, seances: E.SEANCES },
     programmes: { resultats: programmes, P: P.SEANCES, Q: Q.SEANCES },
     tests: tests.A.testsStreet,

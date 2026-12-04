@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { FirstAidKitIcon, PlayIcon } from "@phosphor-icons/react";
 import { EX } from "@/lib/data/exercices";
 import { AVERTISSEMENT_SOIN, routineDe, ZONES_SOIN, type RoutineSoin, type ZoneSoin } from "@/lib/data/soin";
-import { lancerRoutine, minutesRoutine, zonesASoigner } from "@/lib/logic/soin";
+import { echauffementSoin, lancerRoutine, minutesRoutine, zonesASoigner } from "@/lib/logic/soin";
 import { useRepere } from "@/lib/store";
 import { AVANT } from "@/lib/nav";
 import { LigneExercice } from "./ligne-exercice";
@@ -61,19 +61,20 @@ export function useZonesASoigner(): ZoneSoin[] {
   return zonesASoigner(A);
 }
 
-/** Échauffement de la séance : la routine de la zone sensible, en option. */
+/** Échauffement de la séance : la routine de la zone sensible, en option (logique : echauffementSoin). */
 export function EchauffementSoin({ onFiche }: { onFiche: (id: string) => void }) {
-  const zones = useZonesASoigner();
+  const A = useRepere((s) => s.etat.A);
+  const zones = echauffementSoin(A);
   if (!zones.length) return null;
   return (
     <div className="rounded-[22px] bg-plate-soft p-3.5">
       <p className="flex items-center gap-1.5 text-[14px] font-semibold text-plate-ink"><FirstAidKitIcon className="size-4" weight="fill" />{tr("En option, pour ta zone sensible")}</p>
       <p className="mt-1 text-[12.5px] text-muted-foreground">{tr("Deux ou trois de ces exercices avant de charger, en douceur.")}</p>
       {zones.map((z) => (
-        <div key={z} className="mt-2.5">
-          <div className="mb-1.5 px-1 text-[12.5px] font-medium">{routineDe(z).nom}</div>
+        <div key={z.z} className="mt-2.5">
+          <div className="mb-1.5 px-1 text-[12.5px] font-medium">{z.nom}</div>
           <div className="flex flex-col gap-1.5">
-            {routineDe(z).ex.slice(0, 3).map((e) => <LigneExercice key={e.id} id={e.id} onOuvrir={() => onFiche(e.id)} />)}
+            {z.ex.map((id) => <LigneExercice key={id} id={id} onOuvrir={() => onFiche(id)} />)}
           </div>
         </div>
       ))}

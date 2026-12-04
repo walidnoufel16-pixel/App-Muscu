@@ -10,7 +10,10 @@
    proposée des exercices pas commencés suit la forme du jour), l'effort visé (RPE 8) et, à la fin de chaque
    exercice, « C'était comment pour un RPE 8 ? », rangé avec l'exercice. Rien de tout ça en mode Suivi.
    Séance combinée : ses blocs cardio à leur place entre les exercices (lib/logique/combinee.dart), chacun lancé
-   dans le cardio guidé (ecrans/cardio.dart) et noté « fait aujourd'hui » une fois joué, comme le site. */
+   dans le cardio guidé (ecrans/cardio.dart) et noté « fait aujourd'hui » une fois joué, comme le site.
+   Échauffement en tête, comme la partie « Échauffement » du site (seance-vues.tsx, Echauffement) : ses étapes
+   (lib/logique/echauffement.dart) dans une feuille, puis, hors séance de Soin, l'échauffement Soin en option
+   pour la zone sensible (EchauffementSoin, lib/logique/soin.dart). */
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -22,12 +25,15 @@ import '../donnees/compte.dart';
 import '../logique/cardio.dart';
 import '../logique/charge.dart';
 import '../logique/combinee.dart';
+import '../logique/echauffement.dart';
 import '../logique/forme.dart';
 import '../logique/mode.dart' show Mode, jourDe, modeDe, nb;
 import '../logique/modele.dart';
+import '../logique/soin.dart' show ZoneEchauffement, echauffementSoin;
 import 'cardio.dart';
 import 'editer_seance.dart';
 import 'fiche.dart';
+import 'plus_entrainements.dart' show LigneExercice;
 import 'vignette.dart';
 
 num? _lire(String t) => num.tryParse(t.trim().replaceAll(',', '.'));
@@ -375,6 +381,7 @@ class _EcranSeanceState extends State<EcranSeance> {
                 child: Text('Cette séance n\'a pas d\'exercice. Ajoute-les sur le site Oxa.',
                     textAlign: TextAlign.center, style: TextStyle(color: t.colorScheme.onSurfaceVariant)),
               ),
+            if (_exos.isNotEmpty) ...[_ligneEchauffement(), const SizedBox(height: 12)],
             if (_guide && _exos.isNotEmpty) ...[_ligneForme(), const SizedBox(height: 12)],
             for (final x in ordre(_s.ex, _s.blocs))
               if (x.estBloc)
@@ -405,6 +412,42 @@ class _EcranSeanceState extends State<EcranSeance> {
         ),
       ),
       bottomNavigationBar: _reste > 0 ? _barreRepos(t) : null,
+    );
+  }
+
+  /// L'échauffement de la séance, sur une ligne : il s'ouvre dans une feuille (la partie « Échauffement » du site).
+  Widget _ligneEchauffement() {
+    final c = Theme.of(context).colorScheme;
+    final ech = echauffementDe([for (final e in _s.ex) e.id], _compte.catalogue);
+    final soin = _s.soin == null && echauffementSoin(_compte.etat?.a ?? const {}, _auj).isNotEmpty;
+    return Material(
+      color: c.surfaceContainer,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        leading: Icon(Icons.local_fire_department_outlined, color: c.secondary),
+        title: Text('Échauffement · ${ech.min} min', style: const TextStyle(fontWeight: FontWeight.w700)),
+        subtitle: Text(soin ? '${ech.l.length} étapes · en option pour ta zone sensible' : '${ech.l.length} étapes avant de toucher aux charges'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => showModalBottomSheet<void>(
+          context: context,
+          isScrollControlled: true,
+          useSafeArea: true,
+          showDragHandle: true,
+          builder: (f) => FractionallySizedBox(
+            heightFactor: 0.9,
+            child: _FeuilleEchauffement(
+              compte: _compte,
+              etapes: ech,
+              soin: _s.soin == null ? echauffementSoin(_compte.etat?.a ?? const {}, _auj) : const [],
+              onFiche: (id) {
+                Navigator.pop(f);
+                ouvrirFiche(context, _compte, id);
+              },
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -767,5 +810,102 @@ class _FeuilleFormeState extends State<_FeuilleForme> {
         ]),
       ),
     );
+  }
+}
+
+/// La partie « Échauffement » de la séance : la durée, les étapes (l'exercice qui l'illustre ouvre sa fiche),
+/// puis l'échauffement Soin en option pour la zone sensible (EchauffementSoin du site).
+class _FeuilleEchauffement extends StatelessWidget {
+  const _FeuilleEchauffement({required this.compte, required this.etapes, required this.soin, required this.onFiche});
+  final Compte compte;
+  final ({int min, List<Etape> l}) etapes;
+  final List<ZoneEchauffement> soin;
+  final void Function(String id) onFiche;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final gris = TextStyle(fontSize: 13.5, height: 1.4, color: c.onSurfaceVariant);
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 32), children: [
+      const Text('Échauffement', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+      const SizedBox(height: 10),
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(16)),
+        child: Row(children: [
+          Icon(Icons.schedule, size: 16, color: c.onSurfaceVariant),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text.rich(TextSpan(children: [
+              TextSpan(text: 'Environ ${etapes.min} minutes', style: const TextStyle(fontWeight: FontWeight.w600)),
+              const TextSpan(text: ' avant de toucher aux charges'),
+            ])),
+          ),
+          Text('${etapes.l.length} étapes', style: TextStyle(fontSize: 12.5, color: c.onSurfaceVariant)),
+        ]),
+      ),
+      for (var k = 0; k < etapes.l.length; k++)
+        Container(
+          margin: const EdgeInsets.only(top: 8),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: c.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: c.outlineVariant),
+          ),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SizedBox(
+              width: 26,
+              child: Text('${k + 1}', style: TextStyle(fontSize: 22, height: 1, fontWeight: FontWeight.w700, color: c.primary)),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(child: Text(etapes.l[k].nom, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600))),
+                  const SizedBox(width: 8),
+                  Text(etapes.l[k].duree, style: TextStyle(fontSize: 12.5, color: c.onSurfaceVariant)),
+                ]),
+                const SizedBox(height: 4),
+                Text(etapes.l[k].texte, style: gris),
+                if (etapes.l[k].ex case final id? when compte.catalogue[id] != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: LigneExercice(compte: compte, id: id, onTap: () => onFiche(id)),
+                  ),
+              ]),
+            ),
+          ]),
+        ),
+      if (soin.isNotEmpty)
+        Container(
+          margin: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: c.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(22)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Icon(Icons.healing, size: 16, color: c.primary),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text('En option, pour ta zone sensible', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: c.primary)),
+              ),
+            ]),
+            const SizedBox(height: 4),
+            Text('Deux ou trois de ces exercices avant de charger, en douceur.', style: gris.copyWith(fontSize: 12.5)),
+            for (final z in soin) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 10, 4, 6),
+                child: Text(z.nom, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500)),
+              ),
+              for (final id in z.ex)
+                if (compte.catalogue[id] != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: LigneExercice(compte: compte, id: id, onTap: () => onFiche(id)),
+                  ),
+            ],
+          ]),
+        ),
+    ]);
   }
 }

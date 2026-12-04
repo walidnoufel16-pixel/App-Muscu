@@ -81,6 +81,11 @@ DonneesStreet get donneesStreet => _d ?? (throw StateError('assets/entrainements
   return null;
 }
 
+/// « Une séance street sur mesure » (MATERIEL_STREET et OUTILS_STREET du site) : le matériel coché au départ
+/// (poids du corps et barre de traction) et les seuls types qu'on peut cocher.
+const materielStreet = ['m3', 'bt'];
+const outilsStreet = ['m3', 'bt', 'el', 'trx'];
+
 /// Un test d'entrée : quatre maxima, une fois.
 class TestStreet {
   final String d;

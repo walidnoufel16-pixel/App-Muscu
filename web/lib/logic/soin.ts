@@ -28,3 +28,8 @@ export function lancerRoutine(E: Pick<Etat, "SEANCES">, z: ZoneSoin): number {
 /** Zones de soin à proposer : gênes déclarées et douleur du jour. */
 export const zonesASoigner = (A: Reponses, t = Date.now()): ZoneSoin[] =>
   [...new Set(zonesActives(A, t).map((i) => SOIN_DE_BLESSURE[i]).filter(Boolean))];
+
+/** Échauffement Soin d'une séance (EchauffementSoin) : pour chaque zone à soigner, sa routine et ses
+    trois premiers exercices, à faire en option avant de charger. Vide sans zone sensible. */
+export const echauffementSoin = (A: Reponses, t = Date.now()): { z: ZoneSoin; nom: string; ex: string[] }[] =>
+  zonesASoigner(A, t).map((z) => ({ z, nom: routineDe(z).nom, ex: routineDe(z).ex.slice(0, 3).map((e) => e.id) }));
