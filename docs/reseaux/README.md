@@ -43,6 +43,9 @@ est ouvert compte par compte par l'admin. **La comm ne parle donc que du suivi.*
 - Pack semaine 4 prêt (23 nov.), premier pack orienté suivi et testeurs : carrousel « La science dit » sur le fait
   de noter ses séances (mardi), vidéo « Ta charge de la dernière fois ? » (jeudi), « On cherche 30 testeurs » (samedi).
   Voir `semaine-4/legendes.md`.
+- Semaine 8 : carrousel fessiers (couverture photo cadrée barre-fessiers) : peu de vues, possible restriction TikTok, à relever.
+- Semaine 9 prête (4 déc.) : carrousel « La science dit » « Changer d'exercices tous les mois pour “choquer” le muscle ? »
+  (4 images, photos Pexels non suggestives), à publier le vendredi 4 déc. vers 18 h. Voir `semaine-9/legendes.md`.
 - Prochaine étape : mettre à jour ce bloc à la fin de chaque session.
 
 ## Les fichiers
