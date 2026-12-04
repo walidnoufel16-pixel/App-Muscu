@@ -1,7 +1,7 @@
 /* Oxa Plan v3 — libellés affichés (types de bloc et de séance, raisons d'un bloc, muscles).
    Les textes écrits par l'IA viendront au lot 6 ; ceux-ci restent le repli. */
 import { tr } from "@/lib/i18n";
-import type { TypeBloc } from "./constantes";
+import type { RoleTemps, TypeBloc } from "./constantes";
 import type { Muscle } from "./muscles";
 import type { Raison, TypeSeance } from "./types";
 
@@ -21,8 +21,41 @@ export const butBloc = (t: TypeBloc) =>
 export const nomTypeSeance = (t: TypeSeance) =>
   ({ full: tr("Full body"), haut: tr("Haut du corps"), bas: tr("Bas du corps"), push: tr("Poussée"), pull: tr("Tirage"), jambes: tr("Jambes") })[t];
 
-/** « Full body A », « Haut du corps B ». */
-export const nomSeanceV3 = (s: { type: TypeSeance; lettre: string }) => `${nomTypeSeance(s.type)} ${s.lettre}`;
+/* Groupe affiché dans le nom d'une séance, par muscle du créneau. */
+const GROUPE_NOM: Record<Muscle, string> = {
+  pec: "Pecs", dorsal: "Dos", dosEp: "Dos", deltAnt: "Épaules", deltLat: "Épaules", deltPost: "Épaules", biceps: "Biceps",
+  triceps: "Triceps", quadri: "Quadriceps", ischio: "Ischios", fessiers: "Fessiers", mollets: "Mollets", abdos: "Abdos",
+  lombaires: "Lombaires", adducteurs: "Adducteurs", avantBras: "Avant-bras", trapezes: "Trapèzes",
+};
+/* Ordre d'affichage, du haut vers le bas du corps : les mêmes groupes donnent toujours le même nom. */
+const ORDRE = [...new Set(Object.values(GROUPE_NOM))];
+const RANG: Record<RoleTemps, number> = { lourd: 0, principal: 0, complement: 1, isolation: 2, gainage: 3 };
+
+type SeanceNommee = { type: TypeSeance; lettre: string; ex: { muscle: Muscle; role: RoleTemps }[] };
+
+/** Les trois groupes travaillés en premier, principaux d'abord (le gainage seulement s'il n'y a rien d'autre),
+    rangés du haut vers le bas du corps. */
+export function groupesSeance(s: SeanceNommee): string[] {
+  const ex = s.ex.map((l, i) => ({ l, i })).sort((a, b) => RANG[a.l.role] - RANG[b.l.role] || a.i - b.i).map((x) => x.l);
+  const hors = ex.filter((l) => l.role !== "gainage");
+  const g = [...new Set((hors.length ? hors : ex).map((l) => GROUPE_NOM[l.muscle]))].slice(0, 3);
+  return g.sort((x, y) => ORDRE.indexOf(x) - ORDRE.indexOf(y));
+}
+
+const nomBase = (s: SeanceNommee) => {
+  const g = groupesSeance(s);
+  return g.length ? g.map((x) => tr(x)).join(" · ") : nomTypeSeance(s.type);
+};
+
+/** « Pecs · Dos · Épaules » : les groupes travaillés en premier. Avec les séances de la semaine, une lettre
+    (A, B…) départage deux séances qui ont le même nom. */
+export function nomSeanceV3(s: SeanceNommee, semaine?: SeanceNommee[]): string {
+  const b = nomBase(s);
+  const memes = (semaine || []).filter((x) => nomBase(x) === b);
+  if (memes.length < 2) return b;
+  const k = memes.findIndex((x) => x.lettre === s.lettre && x.type === s.type);
+  return `${b} ${String.fromCharCode(65 + Math.max(0, k))}`;
+}
 
 /** Pourquoi ce bloc (§5, affiché au bilan et en tête du programme). */
 export const texteRaison = (r: Raison) =>

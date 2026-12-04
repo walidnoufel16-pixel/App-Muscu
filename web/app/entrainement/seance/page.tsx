@@ -470,7 +470,7 @@ function SeanceV3({ n, semaine, index, minutes }: { n: number; semaine: number; 
   const P = etat.PROG, bloc = P?.blocs[P.blocs.length - 1];
   const sj = useMemo(() => (P && bloc?.n === n ? seanceV3(P, etat.HIST || [], maintenant, semaine, index, minutes) : null), [P, bloc, n, etat.HIST, maintenant, semaine, index, minutes]);
   if (!P || !bloc || !sj) return <Introuvable />;
-  const S = sj.seance, cle = cleSeance(n, semaine, index), nom = nomSeanceV3(S), rir = S.ex[0]?.dose.rir ?? 2;
+  const S = sj.seance, cle = cleSeance(n, semaine, index), nom = nomSeanceV3(bloc.seances[index] ?? S, bloc.seances), rir = S.ex[0]?.dose.rir ?? 2;
   const ordre = bloc.seances[index].ex.map((l) => l.id);
   const cles = S.ex.map((l) => `${cle}|${ordre.indexOf(l.id)}`);
   const ex: ExLibre[] = S.ex.map((l) => ({

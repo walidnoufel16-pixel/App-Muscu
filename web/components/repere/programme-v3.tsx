@@ -191,7 +191,7 @@ function SeanceDuJour({ P, semaine, index }: { P: Prog; semaine: number; index: 
       <div className="text-[12px] font-bold tracking-[0.08em] uppercase opacity-70">
         {enCours ? tr("Séance en cours") : s.prevue ? tr("Aujourd'hui") : tr("Prochaine séance · prévue {j}", { j: JOURS_LONGS()[S.jour].toLowerCase() })}
       </div>
-      <div className="mt-1 text-[24px] leading-tight font-bold tracking-[-0.02em]">{nomSeanceV3(S)}</div>
+      <div className="mt-1 text-[24px] leading-tight font-bold tracking-[-0.02em]">{nomSeanceV3(P.blocs[P.blocs.length - 1].seances[index], P.blocs[P.blocs.length - 1].seances)}</div>
       <div className="mt-1 text-[14px] opacity-75">
         {tp(S.ex.length, "{n} exercice", "{n} exercices")} · {tr("environ {d} min", { d: m ?? P.duree })} · {tr("RIR {r}", { r: S.ex[0]?.dose.rir ?? 2 })}
       </div>
@@ -290,7 +290,7 @@ function Programme({ P }: { P: Prog }) {
           ))}
         </div>
         {seances.map((s, i) => (
-          <SeanceDeLaSemaine key={i} s={s} fait={faites.has(i)} jouable={sv === semaine && !faites.has(i) && v.jour?.index !== i ? lienSeanceV3(bloc.n, sv, i) : undefined} />
+          <SeanceDeLaSemaine key={i} s={s} nom={nomSeanceV3(bloc.seances[i] ?? s, bloc.seances)} fait={faites.has(i)} jouable={sv === semaine && !faites.has(i) && v.jour?.index !== i ? lienSeanceV3(bloc.n, sv, i) : undefined} />
         ))}
 
         {(bloc.alerte || bloc.sansExercice) && (
@@ -324,7 +324,7 @@ function Programme({ P }: { P: Prog }) {
   );
 }
 
-function SeanceDeLaSemaine({ s, fait, jouable }: { s: SeanceSemaine; fait: boolean; jouable?: Route }) {
+function SeanceDeLaSemaine({ s, nom, fait, jouable }: { s: SeanceSemaine; nom: string; fait: boolean; jouable?: Route }) {
   const router = useRouter();
   const [ouvert, setOuvert] = useState(false);
   return (
@@ -334,7 +334,7 @@ function SeanceDeLaSemaine({ s, fait, jouable }: { s: SeanceSemaine; fait: boole
           {fait ? <CheckIcon className="size-4" weight="bold" /> : JOURS_COURTS()[s.jour]}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[16px] font-semibold">{nomSeanceV3(s)}</span>
+          <span className="block truncate text-[16px] font-semibold">{nom}</span>
           <span className="block text-[13px] text-muted-foreground">{JOURS_LONGS()[s.jour]} · {tp(s.ex.length, "{n} exercice", "{n} exercices")}{fait ? " · " + tr("faite") : ""}</span>
         </span>
         <CaretDownIcon className={cn("size-4 text-muted-foreground transition-transform", ouvert && "rotate-180")} weight="bold" />
@@ -436,7 +436,7 @@ function BilanV3({ P }: { P: Prog }) {
             <div className="text-[12px] font-bold tracking-[0.08em] uppercase opacity-70">{tr("Bloc {n}", { n: prochain.n })} · {tp(prochain.semaines, "{n} semaine", "{n} semaines")}</div>
             <div className="mt-1 text-[24px] font-bold tracking-[-0.02em]">{txSuite?.titre ?? nomBloc(prochain.type)}</div>
             <p className="mt-1 text-[14px] leading-relaxed opacity-80">{txSuite?.pourquoi} {txSuite?.intro}</p>
-            <p className="mt-2 text-[13.5px] opacity-75">{prochain.seances.map((s) => `${JOURS_COURTS()[s.jour]} ${nomSeanceV3(s)}`).join(" · ")}</p>
+            <p className="mt-2 text-[13.5px] opacity-75">{prochain.seances.map((s) => `${JOURS_COURTS()[s.jour]} ${nomSeanceV3(s, prochain.seances)}`).join(" · ")}</p>
           </Carte>
         )}
 
