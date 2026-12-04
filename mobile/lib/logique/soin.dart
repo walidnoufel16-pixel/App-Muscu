@@ -109,8 +109,11 @@ List<String> zonesASoigner(Map<String, dynamic> a, String auj) {
 typedef ZoneEchauffement = ({String z, String nom, List<String> ex});
 
 /// Échauffement Soin d'une séance (EchauffementSoin du site) : pour chaque zone à soigner, sa routine et
-/// ses trois premiers exercices, à faire en option avant de charger. Vide sans zone sensible.
-List<ZoneEchauffement> echauffementSoin(Map<String, dynamic> a, String auj) => [
+/// ses trois premiers exercices, à faire en option avant de charger. Vide sans zone sensible, ou tant que
+/// assets/entrainements.json n'est pas chargé (l'échauffement Soin n'est qu'une option de la séance).
+List<ZoneEchauffement> echauffementSoin(Map<String, dynamic> a, String auj) => _d == null
+    ? const []
+    : [
       for (final z in zonesASoigner(a, auj))
         (z: z, nom: routineDe(z).nom, ex: [for (final e in routineDe(z).ex.take(3)) e.id]),
     ];

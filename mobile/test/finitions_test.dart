@@ -160,7 +160,7 @@ void main() {
         haut(t);
         final c = CompteLocal({'A': {'mode': mode, 'blessure': [0, 2]}, 'SEANCES': [jambes]});
         await ouvrir(t, c);
-        expect(find.textContaining('avant de toucher aux charges', findRichText: true), findsOneWidget);
+        expect(find.textContaining('minutes avant de toucher aux charges', findRichText: true), findsOneWidget);
         expect(find.text('En option, pour ta zone sensible'), findsOneWidget);
         expect(find.text('Deux ou trois de ces exercices avant de charger, en douceur.'), findsOneWidget);
         final zones = echauffementSoin(Map<String, dynamic>.from(c.doc['A'] as Map), auj);
@@ -188,7 +188,7 @@ void main() {
       haut(t);
       final c = CompteLocal({'A': {'mode': 'guide'}, 'SEANCES': [jambes]});
       await ouvrir(t, c);
-      expect(find.textContaining('avant de toucher aux charges', findRichText: true), findsOneWidget);
+      expect(find.textContaining('minutes avant de toucher aux charges', findRichText: true), findsOneWidget);
       expect(find.text('En option, pour ta zone sensible'), findsNothing);
     });
 
