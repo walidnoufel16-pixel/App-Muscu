@@ -6,6 +6,7 @@
 import type { Etat, Journal } from "./types";
 import type { Bloc, Prog } from "./plan3/types";
 import { ECART_SEANCE, jourDe } from "./historique";
+import { seanceDeCle } from "./cle-seance";
 
 type Sauvegarde = Partial<Etat> & { ts?: number };
 
@@ -53,7 +54,7 @@ export function fusionner(a: Sauvegarde, b: Sauvegarde): Sauvegarde {
   const T = tombes([...(vieux.RETIRES || []), ...(recent.RETIRES || [])]);
   const retiree = (d: string, s: string, ts = 0) => { const t = T.get(`${d}|${s}`); return t != null && ts <= t; };
   const vivant = ([k, j]: [string, Journal]) => {
-    const s = k.split("|").slice(0, 2).join("|"), ts = j?.ts || 0;
+    const s = seanceDeCle(k), ts = j?.ts || 0;
     return !ts || !(retiree(jourDe(ts), s, ts) || retiree(jourDe(ts - ECART_SEANCE), s, ts));
   };
   const LOG: Record<string, Journal> = Object.fromEntries(Object.entries(vieux.LOG || {}).filter(vivant));

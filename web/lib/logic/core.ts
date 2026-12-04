@@ -14,6 +14,7 @@ import { ajuster, formeDuJour, zonesDe } from "./forme";
 import type { Etat, ExLibre, Journal, Reponses, SeanceIA, SeanceSemaine, Serie } from "./types";
 import type { LigneHist } from "./historique";
 import { enSuivi } from "./mode";
+import { seanceDeCle } from "./cle-seance";
 
 /* ---------------- petits utilitaires ---------------- */
 export const nb = (v: number | string) => (langue() === "en" ? String(v) : String(v).replace(".", ","));
@@ -327,7 +328,7 @@ export function precedentHist(E: Etat, id: string, k: string): Journal | null {
 /** Les n dernières fois où l'exercice figure dans Progrès, de la plus récente à la plus ancienne
     (séance en cours exclue, comme precedentHist). */
 export function historiqueEx(E: Etat, id: string, k: string, n = 3): Journal[] {
-  const s = k.split("|").slice(0, 2).join("|"), cur = E.LOG[k];
+  const s = seanceDeCle(k), cur = E.LOG[k];
   const auj = cur?.ts && (cur.series || []).some((x) => okDe(cur, x)) ? jourLocal(cur.ts) : null;
   const H: LigneHist[] = E.HIST || [], out: Journal[] = [];
   for (let i = H.length - 1; i >= 0 && out.length < n; i--) {
@@ -445,7 +446,7 @@ export type Ctx = {
 export type MaxEx = { v: number; reps: number; d: string };
 const scoreMax = (ch: string | undefined, v: number, reps: number) => (ch === "temps" || ch === "dist" ? v : v * 1000 + reps);
 export function maxHist(E: Etat, id: string, k: string): MaxEx | null {
-  const s = k.split("|").slice(0, 2).join("|"), cur = E.LOG[k];
+  const s = seanceDeCle(k), cur = E.LOG[k];
   const auj = cur?.ts && (cur.series || []).some((x) => okDe(cur, x)) ? jourLocal(cur.ts) : null;
   const ch = EX[id]?.ch;
   let best: MaxEx | null = null;
