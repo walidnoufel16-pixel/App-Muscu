@@ -2,7 +2,8 @@
 
 /* Feuille « Ajouter un exercice » : la bibliothèque (sur le corps d'abord, avec la musculation
    et le soin & mobilité de la zone touchée, ou en liste ; filtre matériel) dans une feuille. Chaque exercice touché s'ajoute ; « Terminé » referme.
-   Utilisée par le composeur et pendant une séance libre.
+   Utilisée par le composeur et pendant une séance libre. Le contenu (PanneauAjout) sert aussi en pleine page :
+   nouvelle séance en mode Suivi, où le corps reste affiché et la séance s'ouvre dans « Aperçu de la séance ».
    Mode Suivi : sur le corps, on touche un ou plusieurs muscles ; leurs exercices apparaissent dessous,
    rangés par muscle puis par rôle (Base, Complément, Isolation, avec une ligne d'explication). */
 import { tr } from "@/lib/i18n";
@@ -25,7 +26,7 @@ import { selDeclare } from "@/lib/logic/core";
 import { useRepere } from "@/lib/store";
 
 export function FeuilleAjout({
-  ouvert, onClose, onAjouter, pris, onFiche, sel: selP, onSel, une = false, muscles,
+  ouvert, onClose, onAjouter, pris, onFiche, sel, onSel, une = false, muscles,
 }: {
   ouvert: boolean;
   onClose: () => void;
@@ -39,19 +40,58 @@ export function FeuilleAjout({
   /* mode Suivi : muscles déjà touchés (le corps de l'accueil) */
   muscles?: string[];
 }) {
-  const suivi = useRepere((s) => enSuivi(s.etat));
+  /* l'état de la bibliothèque (corps ou liste, muscles touchés, recherche) reste d'une ouverture à l'autre */
+  const e = useEtatAjout(muscles);
+  const [n, setN] = useState(0);
+  return (
+    <Drawer open={ouvert} onOpenChange={(o) => { if (!o) { onClose(); setN(0); } }} repositionInputs={false}>
+      <DrawerContent className="h-[92dvh] max-h-[92dvh]">
+        <div className="flex items-center justify-between gap-3 px-5 pt-2">
+          <div>
+            <DrawerTitle className="text-[20px] font-bold">{tr("Ajouter un exercice")}</DrawerTitle>
+            <DrawerDescription className="text-[12.5px] text-muted-foreground">{une ? tr("Il s'ajoute à la fin de ta séance.") : tr("Touche + sur chaque exercice à ajouter.")}</DrawerDescription>
+          </div>
+          {!une && <Button variant="plate" className="shrink-0 rounded-full px-5" onClick={() => { onClose(); setN(0); }}>{tr("Terminé{a}", { a: n ? ` (${n})` : "" })}</Button>}
+        </div>
+        <div className="mt-3 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 pb-[max(env(safe-area-inset-bottom),20px)]">
+          <PanneauAjout etat={e} onAjouter={(id) => { onAjouter(id); if (une) onClose(); else setN((x) => x + 1); }} pris={pris} onFiche={onFiche} sel={sel} onSel={onSel} />
+        </div>
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
+/** L'état de la bibliothèque d'ajout : corps ou liste, muscles touchés, zone, recherche, matériel local. */
+export function useEtatAjout(muscles?: string[]) {
   const [m, setM] = useState<string[]>(muscles ?? []);
-  const A = useRepere((s) => s.etat.A);
   const [selL, setSelL] = useState<string[] | null>(null);
-  const sel = selP ?? selL ?? [];
-  const setSel = onSel ?? setSelL;
   const [vue, setVue] = useState<"corps" | "liste">("corps");
   const [zone, setZone] = useState<{ z: string; p: string | null } | null>(null);
   const [q, setQ] = useState("");
-  const [n, setN] = useState(0);
+  const [tous, setTous] = useState(false);
+  return { m, setM, selL, setSelL, vue, setVue, zone, setZone, q, setQ, tous, setTous };
+}
+export type EtatAjout = ReturnType<typeof useEtatAjout>;
+
+/** La bibliothèque d'ajout (corps d'abord, ou liste ; filtre matériel), sans cadre : dans la feuille
+    « Ajouter un exercice », ou en pleine page dans le composeur (nouvelle séance en mode Suivi). */
+export function PanneauAjout({
+  etat: e, onAjouter, pris, onFiche, sel: selP, onSel,
+}: {
+  etat: EtatAjout;
+  onAjouter: (id: string) => void;
+  pris?: (id: string) => boolean;
+  onFiche: (id: string) => void;
+  sel?: string[];
+  onSel?: (s: string[]) => void;
+}) {
+  const suivi = useRepere((s) => enSuivi(s.etat));
+  const A = useRepere((s) => s.etat.A);
+  const { m, setM, vue, setVue, zone, setZone, q, setQ, tous, setTous } = e;
+  const sel = selP ?? e.selL ?? [];
+  const setSel = onSel ?? e.setSelL;
   /* la liste reprend les muscles touchés sur le corps (en Suivi : ceux cochés ; sinon le muscle touché),
      comme les exercices sous le corps ; « Tout afficher » l'élargit */
-  const [tous, setTous] = useState(false);
   const mListe = suivi ? m : zone?.p && PAT2MUSC[zone.p] ? [PAT2MUSC[zone.p]] : [];
   const cleListe = mListe.join();
   const cleSel = sel.join();
@@ -72,30 +112,18 @@ export function FeuilleAjout({
   const ajouter = (id: string) => {
     onAjouter(id);
     toast.success(tr("Ajouté : {a}", { a: EX[id]?.n || id }), { duration: 1400 });
-    if (une) onClose(); else setN((x) => x + 1);
   };
   return (
-    <Drawer open={ouvert} onOpenChange={(o) => { if (!o) { onClose(); setN(0); } }} repositionInputs={false}>
-      <DrawerContent className="h-[92dvh] max-h-[92dvh]">
-        <div className="flex items-center justify-between gap-3 px-5 pt-2">
-          <div>
-            <DrawerTitle className="text-[20px] font-bold">{tr("Ajouter un exercice")}</DrawerTitle>
-            <DrawerDescription className="text-[12.5px] text-muted-foreground">{une ? tr("Il s'ajoute à la fin de ta séance.") : tr("Touche + sur chaque exercice à ajouter.")}</DrawerDescription>
-          </div>
-          {!une && <Button variant="plate" className="shrink-0 rounded-full px-5" onClick={() => { onClose(); setN(0); }}>{tr("Terminé{a}", { a: n ? ` (${n})` : "" })}</Button>}
-        </div>
-        <div className="mt-3 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 pb-[max(env(safe-area-inset-bottom),20px)]">
-          {/* mode Suivi : le corps d'abord ; le matériel replié sur une ligne, sous le corps */}
-          {!suivi && <FiltreMateriel sel={sel} declare={selDeclare(A)} onChange={setSel} />}
-          <Segmente label={tr("Affichage de la bibliothèque")} valeur={vue} onChange={setVue} options={[{ v: "corps", n: tr("Corps") }, { v: "liste", n: tr("Liste d'exercices") }]} />
-          {vue === "corps" && suivi
-            ? <CorpsMuscles sel={sel} m={m} setM={setM} pris={pris} onAjouter={ajouter} onFiche={onFiche} materiel={<MaterielRepliable sel={sel} declare={selDeclare(A)} onChange={setSel} />} />
-            : vue === "corps"
-            ? <Bibliotheque sel={sel} zone={zone} setZone={setZone} pris={pris} onAjouter={ajouter} onFiche={onFiche} />
-            : <>{suivi && <MaterielRepliable sel={sel} declare={selDeclare(A)} onChange={setSel} />}<ListeRecherche sel={sel} q={q} setQ={setQ} pris={pris} onAjouter={ajouter} onFiche={onFiche} garder={garder} filtre={filtre} /></>}
-        </div>
-      </DrawerContent>
-    </Drawer>
+    <>
+      {/* mode Suivi : le corps d'abord ; le matériel replié sur une ligne, sous le corps */}
+      {!suivi && <FiltreMateriel sel={sel} declare={selDeclare(A)} onChange={setSel} />}
+      <Segmente label={tr("Affichage de la bibliothèque")} valeur={vue} onChange={setVue} options={[{ v: "corps", n: tr("Corps") }, { v: "liste", n: tr("Liste d'exercices") }]} />
+      {vue === "corps" && suivi
+        ? <CorpsMuscles sel={sel} m={m} setM={setM} pris={pris} onAjouter={ajouter} onFiche={onFiche} materiel={<MaterielRepliable sel={sel} declare={selDeclare(A)} onChange={setSel} />} />
+        : vue === "corps"
+        ? <Bibliotheque sel={sel} zone={zone} setZone={setZone} pris={pris} onAjouter={ajouter} onFiche={onFiche} />
+        : <>{suivi && <MaterielRepliable sel={sel} declare={selDeclare(A)} onChange={setSel} />}<ListeRecherche sel={sel} q={q} setQ={setQ} pris={pris} onAjouter={ajouter} onFiche={onFiche} garder={garder} filtre={filtre} /></>}
+    </>
   );
 }
 

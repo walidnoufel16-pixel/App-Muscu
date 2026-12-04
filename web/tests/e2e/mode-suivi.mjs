@@ -136,9 +136,10 @@ const avecSeances = (A) => ({
   await corps.locator("path", { has: pg.locator("title", { hasText: "Pectoraux" }) }).first().click();
   await pg.getByRole("button", { name: /Choisir mes exercices · Pectoraux/ }).click();
   await pg.waitForURL(/\/entrainement\/composer/);
-  /* la feuille s'ouvre avec les pectoraux déjà touchés ; on ajoute les triceps sur le corps */
-  const feuille = pg.getByRole("dialog", { name: "Ajouter un exercice" });
+  /* le corps est la page elle-même (pas de feuille), avec les pectoraux déjà touchés ; on ajoute les triceps */
+  const feuille = pg.locator("main");
   await feuille.locator('section[aria-label="Pectoraux"]').waitFor({ timeout: 8000 });
+  ok(await pg.getByRole("dialog", { name: "Ajouter un exercice" }).count() === 0, "nouvelle séance : le corps en pleine page, sans feuille");
   ok(/Plusieurs muscles, le plus lourd : en premier/.test(await feuille.locator('section[aria-label="Pectoraux"]').innerText()), "Base, Complément, Isolation : une ligne d'explication");
   await feuille.locator('svg[aria-label="Schéma du corps"] path', { has: pg.locator("title", { hasText: "Triceps" }) }).first().click();
   await feuille.locator('section[aria-label="Triceps"]').waitFor();
@@ -158,17 +159,22 @@ const avecSeances = (A) => ({
   await feuille.locator('section[aria-label="Pectoraux"]').waitFor();
   await feuille.locator('section[aria-label="Pectoraux"] button[aria-label^="Ajouter "]').first().click();
   await feuille.locator('section[aria-label="Triceps"] button[aria-label^="Ajouter "]').first().click();
-  await feuille.getByRole("button", { name: /^Terminé/ }).click();
-  await pg.waitForTimeout(500);
-  /* la feuille refermée (animation finie) : la page redevient accessible */
-  await pg.getByRole("button", { name: "Juste aujourd'hui, sans l'enregistrer" }).waitFor({ timeout: 8000 });
-  ok(/2 exercices/i.test(await pg.getByText(/Ta séance · /).innerText()), "un toucher par exercice l'ajoute à la séance");
-  ok(await pg.getByRole("button", { name: "Enregistrer", exact: true }).count() === 1 && await pg.getByRole("button", { name: "Commencer", exact: true }).count() === 1 && await pg.getByRole("button", { name: "Juste aujourd'hui, sans l'enregistrer" }).count() === 1, "trois choix : Enregistrer, Commencer, Juste aujourd'hui");
-  ok(/ kg/.test(await pg.locator("[data-carte]").first().innerText()), "composeur : la charge proposée, comme en Guidé");
+  /* « Obtenir un aperçu de la séance » : la séance dans une feuille ; la refermer ramène au corps */
+  await pg.getByRole("button", { name: "Obtenir un aperçu de la séance (2)" }).click();
+  const apercu = pg.getByRole("dialog", { name: "Aperçu de la séance" });
+  await apercu.getByRole("button", { name: "Juste aujourd'hui, sans l'enregistrer" }).waitFor({ timeout: 8000 });
+  ok(/2 exercices/i.test(await apercu.getByText(/Ta séance · /).innerText()), "un toucher par exercice l'ajoute à la séance");
+  ok(await apercu.getByRole("button", { name: "Enregistrer", exact: true }).count() === 1 && await apercu.getByRole("button", { name: "Commencer", exact: true }).count() === 1 && await apercu.getByRole("button", { name: "Juste aujourd'hui, sans l'enregistrer" }).count() === 1, "trois choix : Enregistrer, Commencer, Juste aujourd'hui");
+  ok(/ kg/.test(await apercu.locator("[data-carte]").first().innerText()), "composeur : la charge proposée, comme en Guidé");
   ok(await pg.getByRole("button", { name: /^Objectif/ }).count() === 0, "aucun réglage en plus");
-  await cap(pg, "3b-corps-exercices");
+  await cap(pg, "3b0-apercu");
+  await apercu.getByRole("button", { name: "Retour au corps" }).click();
+  await pg.waitForTimeout(600);
+  ok(await pg.getByRole("dialog", { name: "Aperçu de la séance" }).count() === 0 && await feuille.locator('svg[aria-label="Schéma du corps"]').count() === 1, "aperçu refermé : retour au corps");
+  await pg.getByRole("button", { name: "Obtenir un aperçu de la séance (2)" }).click();
+  await apercu.getByRole("button", { name: "Juste aujourd'hui, sans l'enregistrer" }).waitFor({ timeout: 8000 });
   const avant = await pg.evaluate(() => JSON.parse(localStorage.getItem("palier.state.v1")).SEANCES.length);
-  await pg.getByRole("button", { name: "Juste aujourd'hui, sans l'enregistrer" }).click();
+  await apercu.getByRole("button", { name: "Juste aujourd'hui, sans l'enregistrer" }).click();
   await pg.waitForURL(/\/entrainement\/seance/);
   const S = await pg.evaluate(() => JSON.parse(localStorage.getItem("palier.state.v1")).SEANCES);
   ok(S.length === avant + 1 && S.at(-1).auto === true, "Juste aujourd'hui : la séance se lance, hors de Mes séances");
