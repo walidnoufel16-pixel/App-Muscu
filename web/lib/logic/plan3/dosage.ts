@@ -31,8 +31,12 @@ export const plafondHebdo = (p: ProfilPlan, type: TypeBloc) => CIBLES_HEBDO[nive
 export const plafondSeance = (p: ProfilPlan, type: TypeBloc) =>
   niveauVolume(p, type) === "debutant" ? PLAFOND_SEANCE.debutant : PLAFOND_SEANCE.autre;
 
+/** Évolution des cibles d'un bloc à l'autre (§3.7) : séries ajoutées aux muscles prioritaires (cumul),
+    séries ajoutées (ou retirées, si négatif) à tous les muscles suivis. */
+export type AjustCibles = { prio?: number; tous?: number };
+
 /** Séries effectives par semaine visées pour chaque muscle : [minimum, maximum]. */
-export function ciblesDe(p: ProfilPlan, type: TypeBloc): Record<Muscle, [number, number]> {
+export function ciblesDe(p: ProfilPlan, type: TypeBloc, ajust: AjustCibles = {}): Record<Muscle, [number, number]> {
   const niv = niveauVolume(p, type), { depart, plafond } = CIBLES_HEBDO[niv];
   const exclus = new Set(musclesDe(p.exclus)), prio = new Set(musclesDe(p.prio));
   const retrait: Partial<Record<Muscle, number>> = {};
@@ -53,6 +57,8 @@ export function ciblesDe(p: ProfilPlan, type: TypeBloc): Record<Muscle, [number,
     a *= 1 - senior; b *= 1 - senior;
     if (type === "maintien") { a *= PART_MAINTIEN; b *= PART_MAINTIEN; }
     if (type === "allegement") { a *= 1 - ALLEGEMENT.retire; b *= 1 - ALLEGEMENT.retire; }
+    const d = (prio.has(m) ? ajust.prio ?? 0 : 0) + (ajust.tous ?? 0);
+    a += d; b += d;
     b = Math.min(plafond, Math.round(b));
     a = Math.max(0, Math.min(b, Math.round(a)));
     r[m] = [a, Math.max(a, b)];

@@ -1,0 +1,115 @@
+{
+ "bloc": [
+  [
+   "dhd",
+   "principal",
+   5
+  ],
+  [
+   "tpn",
+   "principal",
+   4
+  ],
+  [
+   "dmsm",
+   "principal",
+   4
+  ],
+  [
+   "tps",
+   "complement",
+   4
+  ],
+  [
+   "elp",
+   "isolation",
+   4
+  ],
+  [
+   "pupp",
+   "isolation",
+   4
+  ],
+  [
+   "bfront",
+   "isolation",
+   3
+  ],
+  [
+   "oisp",
+   "isolation",
+   4
+  ]
+ ],
+ "courte": {
+  "semaine": 1,
+  "index": 0,
+  "prevue": true,
+  "seance": {
+   "jour": 0,
+   "type": "haut",
+   "lettre": "A",
+   "ex": [
+    {
+     "id": "dhd",
+     "muscle": "pec",
+     "role": "principal",
+     "series": 3,
+     "dose": {
+      "series": 3,
+      "reps": [
+       6,
+       10
+      ],
+      "rir": 3,
+      "repos": 135,
+      "tenu": false
+     }
+    },
+    {
+     "id": "tpn",
+     "muscle": "dorsal",
+     "role": "principal",
+     "series": 3,
+     "sup": 1,
+     "dose": {
+      "series": 3,
+      "reps": [
+       6,
+       10
+      ],
+      "rir": 3,
+      "repos": 135,
+      "tenu": false
+     }
+    },
+    {
+     "id": "dmsm",
+     "muscle": "deltAnt",
+     "role": "principal",
+     "series": 3,
+     "dose": {
+      "series": 3,
+      "reps": [
+       6,
+       10
+      ],
+      "rir": 3,
+      "repos": 135,
+      "tenu": false
+     }
+    }
+   ]
+  },
+  "courte": {
+   "minutes": 30,
+   "retires": [
+    "bfront",
+    "pupp",
+    "elp",
+    "tps",
+    "oisp"
+   ]
+  }
+ }
+}
