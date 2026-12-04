@@ -1,0 +1,280 @@
+{
+ "profil": {
+  "objectif": 2,
+  "niveau": "intermediaire",
+  "materiel": 3,
+  "acc": [
+   "el"
+  ],
+  "barre": true,
+  "blessures": [],
+  "exclus": [],
+  "prio": []
+ },
+ "options": {
+  "jours": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "duree": 30
+ },
+ "bloc": {
+  "n": 1,
+  "type": "hypertrophie",
+  "debut": 0,
+  "semaines": 5,
+  "seances": [
+   {
+    "jour": 0,
+    "type": "haut",
+    "lettre": "A",
+    "ex": [
+     {
+      "id": "dip",
+      "muscle": "pec",
+      "role": "principal",
+      "series": 5
+     },
+     {
+      "id": "trs",
+      "muscle": "dorsal",
+      "role": "principal",
+      "series": 3,
+      "sup": 1
+     },
+     {
+      "id": "eldm",
+      "muscle": "deltAnt",
+      "role": "principal",
+      "series": 3
+     }
+    ]
+   },
+   {
+    "jour": 1,
+    "type": "bas",
+    "lettre": "A",
+    "ex": [
+     {
+      "id": "elsq",
+      "muscle": "quadri",
+      "role": "principal",
+      "series": 3
+     },
+     {
+      "id": "elgm",
+      "muscle": "ischio",
+      "role": "principal",
+      "series": 3
+     },
+     {
+      "id": "fepc",
+      "muscle": "quadri",
+      "role": "complement",
+      "series": 2,
+      "sup": 1
+     },
+     {
+      "id": "nord",
+      "muscle": "ischio",
+      "role": "isolation",
+      "series": 3
+     }
+    ]
+   },
+   {
+    "jour": 2,
+    "type": "push",
+    "lettre": "A",
+    "ex": [
+     {
+      "id": "eldc",
+      "muscle": "pec",
+      "role": "principal",
+      "series": 3
+     },
+     {
+      "id": "eldm",
+      "muscle": "deltAnt",
+      "role": "principal",
+      "series": 3
+     },
+     {
+      "id": "pompe",
+      "muscle": "pec",
+      "role": "complement",
+      "series": 2,
+      "sup": 1
+     },
+     {
+      "id": "elel",
+      "muscle": "deltLat",
+      "role": "isolation",
+      "series": 3
+     }
+    ]
+   },
+   {
+    "jour": 3,
+    "type": "pull",
+    "lettre": "A",
+    "ex": [
+     {
+      "id": "eltr",
+      "muscle": "dorsal",
+      "role": "principal",
+      "series": 3
+     },
+     {
+      "id": "ra",
+      "muscle": "dosEp",
+      "role": "complement",
+      "series": 2,
+      "sup": 1
+     },
+     {
+      "id": "trs",
+      "muscle": "biceps",
+      "role": "isolation",
+      "series": 2
+     },
+     {
+      "id": "tr",
+      "muscle": "dorsal",
+      "role": "complement",
+      "series": 2,
+      "sup": 1
+     },
+     {
+      "id": "eloi",
+      "muscle": "deltPost",
+      "role": "isolation",
+      "series": 4
+     }
+    ]
+   },
+   {
+    "jour": 4,
+    "type": "jambes",
+    "lettre": "A",
+    "ex": [
+     {
+      "id": "sqpc",
+      "muscle": "quadri",
+      "role": "principal",
+      "series": 3
+     },
+     {
+      "id": "elgm",
+      "muscle": "ischio",
+      "role": "principal",
+      "series": 3
+     },
+     {
+      "id": "fepc",
+      "muscle": "quadri",
+      "role": "complement",
+      "series": 2,
+      "sup": 1
+     },
+     {
+      "id": "elmol",
+      "muscle": "mollets",
+      "role": "isolation",
+      "series": 3
+     }
+    ]
+   }
+  ],
+  "cibles": {
+   "pec": [
+    10,
+    14
+   ],
+   "dorsal": [
+    10,
+    14
+   ],
+   "dosEp": [
+    10,
+    14
+   ],
+   "deltAnt": [
+    10,
+    14
+   ],
+   "deltLat": [
+    10,
+    14
+   ],
+   "deltPost": [
+    10,
+    14
+   ],
+   "biceps": [
+    10,
+    14
+   ],
+   "triceps": [
+    10,
+    14
+   ],
+   "quadri": [
+    10,
+    14
+   ],
+   "ischio": [
+    10,
+    14
+   ],
+   "fessiers": [
+    10,
+    14
+   ],
+   "mollets": [
+    10,
+    14
+   ],
+   "abdos": [
+    5,
+    7
+   ],
+   "lombaires": [
+    5,
+    7
+   ],
+   "adducteurs": [
+    0,
+    0
+   ],
+   "avantBras": [
+    0,
+    0
+   ],
+   "trapezes": [
+    0,
+    0
+   ]
+  },
+  "raison": "depart",
+  "alerte": {
+   "muscles": [
+    "dosEp",
+    "deltLat",
+    "deltPost",
+    "biceps",
+    "triceps",
+    "ischio",
+    "fessiers",
+    "mollets",
+    "abdos",
+    "lombaires"
+   ],
+   "minutes": 15,
+   "jourEnPlus": true
+  }
+ }
+}

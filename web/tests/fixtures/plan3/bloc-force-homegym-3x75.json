@@ -1,0 +1,263 @@
+{
+ "profil": {
+  "objectif": 1,
+  "niveau": "confirme",
+  "materiel": 1,
+  "acc": [],
+  "barre": true,
+  "blessures": [],
+  "exclus": [
+   "Bras"
+  ],
+  "prio": []
+ },
+ "options": {
+  "jours": [
+   0,
+   2,
+   4
+  ],
+  "duree": 75
+ },
+ "bloc": {
+  "n": 1,
+  "type": "force",
+  "debut": 0,
+  "semaines": 5,
+  "seances": [
+   {
+    "jour": 0,
+    "type": "haut",
+    "lettre": "A",
+    "ex": [
+     {
+      "id": "dcd",
+      "muscle": "pec",
+      "role": "lourd",
+      "series": 5
+     },
+     {
+      "id": "trs",
+      "muscle": "dorsal",
+      "role": "lourd",
+      "series": 4
+     },
+     {
+      "id": "dm",
+      "muscle": "deltAnt",
+      "role": "lourd",
+      "series": 4
+     },
+     {
+      "id": "tbar",
+      "muscle": "dosEp",
+      "role": "complement",
+      "series": 3
+     },
+     {
+      "id": "el",
+      "muscle": "deltLat",
+      "role": "isolation",
+      "series": 4,
+      "sup": 1
+     },
+     {
+      "id": "ois",
+      "muscle": "deltPost",
+      "role": "isolation",
+      "series": 4
+     }
+    ]
+   },
+   {
+    "jour": 2,
+    "type": "bas",
+    "lettre": "A",
+    "ex": [
+     {
+      "id": "sq",
+      "muscle": "quadri",
+      "role": "lourd",
+      "series": 5
+     },
+     {
+      "id": "rm",
+      "muscle": "ischio",
+      "role": "lourd",
+      "series": 5
+     },
+     {
+      "id": "ferh",
+      "muscle": "quadri",
+      "role": "complement",
+      "series": 3,
+      "sup": 1
+     },
+     {
+      "id": "nord",
+      "muscle": "ischio",
+      "role": "isolation",
+      "series": 3
+     },
+     {
+      "id": "molab",
+      "muscle": "mollets",
+      "role": "isolation",
+      "series": 4,
+      "sup": 1
+     },
+     {
+      "id": "rjb",
+      "muscle": "abdos",
+      "role": "gainage",
+      "series": 3
+     },
+     {
+      "id": "molh",
+      "muscle": "mollets",
+      "role": "isolation",
+      "series": 4
+     }
+    ]
+   },
+   {
+    "jour": 4,
+    "type": "full",
+    "lettre": "A",
+    "ex": [
+     {
+      "id": "sqf",
+      "muscle": "quadri",
+      "role": "lourd",
+      "series": 3
+     },
+     {
+      "id": "dc",
+      "muscle": "pec",
+      "role": "lourd",
+      "series": 5
+     },
+     {
+      "id": "tr",
+      "muscle": "dorsal",
+      "role": "lourd",
+      "series": 4
+     },
+     {
+      "id": "gm",
+      "muscle": "ischio",
+      "role": "complement",
+      "series": 3,
+      "sup": 1
+     },
+     {
+      "id": "eli",
+      "muscle": "deltLat",
+      "role": "isolation",
+      "series": 4
+     },
+     {
+      "id": "mol1",
+      "muscle": "mollets",
+      "role": "isolation",
+      "series": 4,
+      "sup": 1
+     },
+     {
+      "id": "situp",
+      "muscle": "abdos",
+      "role": "gainage",
+      "series": 3
+     }
+    ]
+   }
+  ],
+  "cibles": {
+   "pec": [
+    12,
+    18
+   ],
+   "dorsal": [
+    12,
+    18
+   ],
+   "dosEp": [
+    12,
+    18
+   ],
+   "deltAnt": [
+    12,
+    18
+   ],
+   "deltLat": [
+    12,
+    18
+   ],
+   "deltPost": [
+    12,
+    18
+   ],
+   "biceps": [
+    0,
+    0
+   ],
+   "triceps": [
+    0,
+    0
+   ],
+   "quadri": [
+    12,
+    18
+   ],
+   "ischio": [
+    12,
+    18
+   ],
+   "fessiers": [
+    12,
+    18
+   ],
+   "mollets": [
+    12,
+    18
+   ],
+   "abdos": [
+    6,
+    9
+   ],
+   "lombaires": [
+    6,
+    9
+   ],
+   "adducteurs": [
+    0,
+    0
+   ],
+   "avantBras": [
+    0,
+    0
+   ],
+   "trapezes": [
+    0,
+    0
+   ]
+  },
+  "raison": "depart",
+  "alerte": {
+   "muscles": [
+    "pec",
+    "dorsal",
+    "dosEp",
+    "deltAnt",
+    "deltLat",
+    "deltPost",
+    "quadri",
+    "ischio",
+    "fessiers",
+    "lombaires"
+   ],
+   "minutes": 20,
+   "jourEnPlus": true
+  }
+ }
+}

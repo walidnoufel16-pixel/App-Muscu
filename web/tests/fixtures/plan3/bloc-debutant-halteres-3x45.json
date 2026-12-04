@@ -1,0 +1,272 @@
+{
+ "profil": {
+  "objectif": 0,
+  "niveau": "debutant",
+  "materiel": 2,
+  "acc": [],
+  "barre": true,
+  "blessures": [
+   1
+  ],
+  "exclus": [],
+  "prio": []
+ },
+ "options": {
+  "jours": [
+   0,
+   2,
+   4
+  ],
+  "duree": 45
+ },
+ "bloc": {
+  "n": 1,
+  "type": "fondation",
+  "debut": 0,
+  "semaines": 4,
+  "seances": [
+   {
+    "jour": 0,
+    "type": "full",
+    "lettre": "A",
+    "ex": [
+     {
+      "id": "gob",
+      "muscle": "quadri",
+      "role": "principal",
+      "series": 3
+     },
+     {
+      "id": "dhd",
+      "muscle": "pec",
+      "role": "principal",
+      "series": 3
+     },
+     {
+      "id": "tr",
+      "muscle": "dorsal",
+      "role": "principal",
+      "series": 3
+     },
+     {
+      "id": "nord",
+      "muscle": "ischio",
+      "role": "complement",
+      "series": 2,
+      "sup": 1
+     },
+     {
+      "id": "eli",
+      "muscle": "deltLat",
+      "role": "isolation",
+      "series": 2
+     },
+     {
+      "id": "zott",
+      "muscle": "biceps",
+      "role": "isolation",
+      "series": 2,
+      "sup": 1
+     },
+     {
+      "id": "kickt",
+      "muscle": "triceps",
+      "role": "isolation",
+      "series": 2
+     }
+    ]
+   },
+   {
+    "jour": 2,
+    "type": "full",
+    "lettre": "B",
+    "ex": [
+     {
+      "id": "nord",
+      "muscle": "ischio",
+      "role": "principal",
+      "series": 3
+     },
+     {
+      "id": "ra",
+      "muscle": "dosEp",
+      "role": "principal",
+      "series": 3
+     },
+     {
+      "id": "dmhd",
+      "muscle": "deltAnt",
+      "role": "principal",
+      "series": 3
+     },
+     {
+      "id": "mont",
+      "muscle": "quadri",
+      "role": "complement",
+      "series": 2,
+      "sup": 1
+     },
+     {
+      "id": "dhi",
+      "muscle": "pec",
+      "role": "complement",
+      "series": 2
+     },
+     {
+      "id": "ois",
+      "muscle": "deltPost",
+      "role": "isolation",
+      "series": 2,
+      "sup": 1
+     },
+     {
+      "id": "extnh",
+      "muscle": "triceps",
+      "role": "isolation",
+      "series": 2
+     }
+    ]
+   },
+   {
+    "jour": 4,
+    "type": "full",
+    "lettre": "C",
+    "ex": [
+     {
+      "id": "sqh",
+      "muscle": "quadri",
+      "role": "principal",
+      "series": 3
+     },
+     {
+      "id": "dh",
+      "muscle": "pec",
+      "role": "principal",
+      "series": 3
+     },
+     {
+      "id": "trs",
+      "muscle": "dorsal",
+      "role": "complement",
+      "series": 2,
+      "sup": 1
+     },
+     {
+      "id": "velocr",
+      "muscle": "abdos",
+      "role": "gainage",
+      "series": 2
+     },
+     {
+      "id": "kickpc",
+      "muscle": "fessiers",
+      "role": "complement",
+      "series": 2,
+      "sup": 1
+     },
+     {
+      "id": "scap",
+      "muscle": "deltLat",
+      "role": "isolation",
+      "series": 2
+     },
+     {
+      "id": "oisi",
+      "muscle": "deltPost",
+      "role": "isolation",
+      "series": 3,
+      "sup": 1
+     },
+     {
+      "id": "molah",
+      "muscle": "mollets",
+      "role": "isolation",
+      "series": 3
+     }
+    ]
+   }
+  ],
+  "cibles": {
+   "pec": [
+    6,
+    10
+   ],
+   "dorsal": [
+    6,
+    10
+   ],
+   "dosEp": [
+    6,
+    10
+   ],
+   "deltAnt": [
+    6,
+    10
+   ],
+   "deltLat": [
+    6,
+    10
+   ],
+   "deltPost": [
+    6,
+    10
+   ],
+   "biceps": [
+    6,
+    10
+   ],
+   "triceps": [
+    6,
+    10
+   ],
+   "quadri": [
+    6,
+    10
+   ],
+   "ischio": [
+    6,
+    10
+   ],
+   "fessiers": [
+    6,
+    10
+   ],
+   "mollets": [
+    6,
+    10
+   ],
+   "abdos": [
+    3,
+    5
+   ],
+   "lombaires": [
+    3,
+    5
+   ],
+   "adducteurs": [
+    0,
+    0
+   ],
+   "avantBras": [
+    0,
+    0
+   ],
+   "trapezes": [
+    0,
+    0
+   ]
+  },
+  "raison": "depart",
+  "alerte": {
+   "muscles": [
+    "deltLat",
+    "ischio",
+    "mollets",
+    "abdos",
+    "lombaires"
+   ],
+   "minutes": 10,
+   "jourEnPlus": true
+  }
+ }
+}

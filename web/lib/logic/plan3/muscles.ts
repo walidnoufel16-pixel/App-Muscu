@@ -145,8 +145,12 @@ export function poidsMuscles(id: string): Poids {
 }
 
 /** Muscles principaux d'un exercice (poids 1). */
-export const principaux = (id: string): Muscle[] =>
-  MUSCLES.filter((k) => poidsMuscles(id)[k] === POIDS_PRINCIPAL);
+const CACHE_PRINCIPAUX = new Map<string, Muscle[]>();
+export function principaux(id: string): Muscle[] {
+  let r = CACHE_PRINCIPAUX.get(id);
+  if (!r) CACHE_PRINCIPAUX.set(id, (r = MUSCLES.filter((k) => poidsMuscles(id)[k] === POIDS_PRINCIPAL)));
+  return r;
+}
 
 /** Une série de travail compte-t-elle comme effective ? (RIR inconnu : oui, c'est une série de travail.) */
 export const estEffective = (rir?: number) => rir === undefined || rir <= RIR_EFFECTIF_MAX;
@@ -158,7 +162,8 @@ export function seriesEffectives(lignes: LigneVolume[]): Partial<Record<Muscle, 
   const r: Partial<Record<Muscle, number>> = {};
   for (const l of lignes) {
     if (!estEffective(l.rir) || l.series <= 0) continue;
-    for (const [k, w] of Object.entries(poidsMuscles(l.id)) as [Muscle, number][]) r[k] = (r[k] ?? 0) + w * l.series;
+    const p = poidsMuscles(l.id);
+    for (const k in p) r[k as Muscle] = (r[k as Muscle] ?? 0) + p[k as Muscle]! * l.series;
   }
   return r;
 }
