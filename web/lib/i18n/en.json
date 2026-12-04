@@ -3787,5 +3787,16 @@
 "principal": "main",
 "séances faites": "sessions done",
 "{d} min": "{d} min",
-"{e} ne progresse plus. Il changera au prochain bloc pour relancer tes progrès.": "{e} is no longer progressing. It will change in the next block to restart your progress."
+"{e} ne progresse plus. Il changera au prochain bloc pour relancer tes progrès.": "{e} is no longer progressing. It will change in the next block to restart your progress.",
+"Nouvel Oxa Plan ouvert pour ce compte": "New Oxa Plan enabled for this account",
+"Ce compte repasse sur l'Oxa Plan actuel": "This account is back on the current Oxa Plan",
+"Nouvel Oxa Plan (v3)": "New Oxa Plan (v3)",
+"Ouvert : programme par blocs. Un programme en cours peut passer au nouveau, l'historique est gardé.": "On: block-based plan. A plan in progress can switch to the new one; history is kept.",
+"Fermé : ce compte garde l'Oxa Plan actuel.": "Off: this account keeps the current Oxa Plan.",
+"Accès au nouvel Oxa Plan": "Access to the new Oxa Plan",
+"Nouvel Oxa Plan": "New Oxa Plan",
+"Nouveau": "New",
+"Le nouvel Oxa Plan est prêt pour toi": "The new Oxa Plan is ready for you",
+"Des blocs qui s'ajustent à tes séances, à tes jours et à ton temps. Tes réponses sont reprises et ton historique est gardé : il sert à régler ton premier bloc.": "Blocks that adapt to your workouts, your days and your time. Your answers carry over and your history is kept: it is used to set up your first block.",
+"Passer au nouvel Oxa Plan": "Switch to the new Oxa Plan"
 }

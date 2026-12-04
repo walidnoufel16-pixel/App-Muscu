@@ -26,7 +26,7 @@ import { noter as mesurer } from "@/lib/mesure";
 import { usePile, useSens } from "@/lib/nav";
 import { suivreHistorique } from "@/lib/suivi";
 import { suivreDefis } from "@/lib/defis";
-import { useVerifierAccesGuide, useVerifierAccesProgramme } from "@/lib/fonctionnalites";
+import { useVerifierAccesGuide, useVerifierAccesOxaPlan3, useVerifierAccesProgramme } from "@/lib/fonctionnalites";
 import { memoriserPhotosAuRepos } from "@/lib/photos-hors-ligne";
 import { MiseAJour } from "./mise-a-jour";
 import { Demenagement } from "./demenagement";
@@ -58,6 +58,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useVerifierAccesProgramme();
   /* mode Guidé : ouvert compte par compte par l'admin (les nouveaux comptes n'ont que Suivi) */
   useVerifierAccesGuide();
+  useVerifierAccesOxaPlan3();
   /* Pile des écrans (bouton retour) ; le sens d'un retour ne sert qu'une fois. */
   useEffect(() => {
     usePile.getState().noter(chemin + location.search);

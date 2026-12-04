@@ -24,7 +24,7 @@ import { MUSCLES_CIBLES, semaineDe, type LigneSemaine, type SeanceSemaine } from
 import { JOURS_COURTS, JOURS_LONGS, nomBloc, nomMuscle, nomSeanceV3 } from "@/lib/logic/plan3/libelles";
 import { useTextesBloc } from "@/lib/textes-plan";
 import { avecChangements, bilanEnCours, changerDispo, continuer, faitesSemaine, seanceV3, vueProgramme, type Changements } from "@/lib/logic/plan3/programme";
-import { depuisV2, type ReponsesV3 } from "@/lib/logic/plan3/questionnaire";
+import { depuisV2, passerEnV3, type ReponsesV3 } from "@/lib/logic/plan3/questionnaire";
 import { cleSeance } from "@/lib/logic/plan3/seance-jour";
 import type { Decision } from "@/lib/logic/plan3/ajustement";
 import type { Prog } from "@/lib/logic/plan3/types";
@@ -226,6 +226,24 @@ function SeanceDuJour({ P, semaine, index }: { P: Prog; semaine: number; index: 
         <div className="[&_li]:border-background/15 opacity-90"><ListeExercices ex={S.ex} /></div>
       </details>
     </Carte>
+  );
+}
+
+/* ---------------- passage v2 → v3 (lot 7) ----------------
+   Compte ouvert à la v3 qui suit encore un programme v2 : une seule porte, en tête de l'écran du programme
+   (le même en mode Suivi et Guidé). Le questionnaire v3 s'ouvre pré-rempli d'après les réponses v2 ; le
+   programme v2 et l'historique restent intacts jusqu'à la fin du questionnaire. */
+export function CartePasserV3() {
+  const router = useRouter();
+  const muter = useRepere((s) => s.muter);
+  const passer = () => { tactile(10); muter((E) => { passerEnV3(E); }); router.push("/questionnaire", AVANT); };
+  return (
+    <section aria-label={tr("Nouvel Oxa Plan")} className="mb-4 rounded-[20px] border-2 border-plate/70 bg-card p-4">
+      <span className="inline-block rounded-full bg-plate px-2.5 py-1 text-[11px] font-extrabold tracking-[0.04em] text-plate-foreground uppercase">{tr("Nouveau")}</span>
+      <h2 className="mt-2 text-[17px] leading-tight font-bold">{tr("Le nouvel Oxa Plan est prêt pour toi")}</h2>
+      <p className="mt-1 text-[13.5px] leading-snug text-muted-foreground">{tr("Des blocs qui s'ajustent à tes séances, à tes jours et à ton temps. Tes réponses sont reprises et ton historique est gardé : il sert à régler ton premier bloc.")}</p>
+      <Button variant="plate" size="xl" className="mt-3 w-full" onClick={passer}>{tr("Passer au nouvel Oxa Plan")}<ArrowRightIcon className="size-4" weight="bold" /></Button>
+    </section>
   );
 }
 

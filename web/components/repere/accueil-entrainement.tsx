@@ -213,7 +213,8 @@ export function CarteDuJour({ auj, setF }: { auj: string; setF: (f: Feuille) => 
   if (!(etat.HIST || []).length) return <PremiersPas auj={auj} />;
   /* rien de prévu ni de fait aujourd'hui : la séance du jour d'Oxa (ou le repos que le rythme impose) ;
      pas pendant un programme Oxa Plan, qui a sa propre séance du jour (sa tuile) */
-  if (prog && (v3 ? !!etat.PROG : etat.PLAN || etat.FINI)) return null;
+  /* compte v3 qui suit encore un programme v2 : comme en v2 tant qu'il n'est pas passé au nouveau */
+  if (prog && ((v3 && etat.PROG) || etat.PLAN || etat.FINI)) return null;
   return <CarteReco auj={auj} />;
 }
 

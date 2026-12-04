@@ -6,7 +6,7 @@ import { loc, pluriel, tr } from "@/lib/i18n";
 import { Component, Suspense, useEffect, useMemo, useState } from "react";
 import { CaretDownIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
-import { CalendarDotsIcon, CompassIcon, TrashIcon } from "@phosphor-icons/react";
+import { CalendarDotsIcon, CompassIcon, SparkleIcon, TrashIcon } from "@phosphor-icons/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { EnTete } from "@/components/repere/en-tete";
 import { Retour } from "@/components/repere/retour";
@@ -26,7 +26,7 @@ import { jourDe, nomMuscle, records, semaines } from "@/lib/logic/historique";
 import { BADGES, stats } from "@/lib/logic/motivation";
 import { objectifProteines, poidsDe } from "@/lib/logic/nutrition";
 import { recap } from "@/lib/logic/questionnaire";
-import { accesGuide, accesProgramme, comptesGuide, fiche, supprimer, useEstAdmin } from "@/lib/admin";
+import { accesGuide, accesOxaPlan3, accesProgramme, comptesGuide, comptesOxaPlan3, fiche, supprimer, useEstAdmin } from "@/lib/admin";
 import { Button } from "@/components/ui/button";
 import { confirmer } from "@/components/repere/confirmer";
 import { useRepere, versEtat } from "@/lib/store";
@@ -71,6 +71,7 @@ function Fiche() {
       <div className="flex flex-col gap-5 px-4 pb-10">
         <AccesProgramme F={F} onChange={(programme) => setF({ ...F, programme })} />
         <AccesGuide F={F} />
+        <AccesOxaPlan3 F={F} />
         <Garde><Contenu F={F} E={E} /></Garde>
         <Suppression F={F} seances={(E.HIST || []).length + (E.CARDIO || []).length + (E.SORTIES || []).length} />
       </div>
@@ -151,6 +152,42 @@ function AccesGuide({ F }: { F: FicheAdmin }) {
         </span>
       </span>
       <button role="switch" aria-checked={!!on} aria-label={tr("Accès au mode Guidé")} disabled={occupe || on == null} onClick={basculer}
+        className={cn("relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-60", on ? "bg-plate" : "bg-muted-foreground/30")}>
+        <span className={cn("absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow transition-transform", on && "translate-x-5")} />
+      </button>
+    </section>
+  );
+}
+
+/* Nouvel Oxa Plan (v3, docs/oxa-plan-v3/plan.md §8) : ouvert ici compte par compte ; sans, la v2 reste. */
+function AccesOxaPlan3({ F }: { F: FicheAdmin }) {
+  const [on, setOn] = useState<boolean | null>(null);
+  const [occupe, setOccupe] = useState(false);
+  const [err, setErr] = useState("");
+  useEffect(() => { comptesOxaPlan3().then((l) => setOn(l.includes(F.id))).catch((e) => setErr((e as Error).message)); }, [F.id]);
+  const basculer = async () => {
+    setOccupe(true);
+    try {
+      const v = await accesOxaPlan3(F.id, !on);
+      setOn(v);
+      toast.success(v ? tr("Nouvel Oxa Plan ouvert pour ce compte") : tr("Ce compte repasse sur l'Oxa Plan actuel"));
+    } catch (e) {
+      toast.error(tr("Changement impossible"), { description: (e as Error).message });
+    }
+    setOccupe(false);
+  };
+  return (
+    <section className="flex items-center gap-3 rounded-[22px] bg-card p-4">
+      <SparkleIcon className="size-5 shrink-0 text-plate" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-semibold">{tr("Nouvel Oxa Plan (v3)")}</span>
+        <span className="block text-[12.5px] text-muted-foreground">
+          {err ? tr("Indisponible : {message}", { message: err })
+            : on ? tr("Ouvert : programme par blocs. Un programme en cours peut passer au nouveau, l'historique est gardé.")
+            : tr("Fermé : ce compte garde l'Oxa Plan actuel.")}
+        </span>
+      </span>
+      <button role="switch" aria-checked={!!on} aria-label={tr("Accès au nouvel Oxa Plan")} disabled={occupe || on == null} onClick={basculer}
         className={cn("relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-60", on ? "bg-plate" : "bg-muted-foreground/30")}>
         <span className={cn("absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow transition-transform", on && "translate-x-5")} />
       </button>

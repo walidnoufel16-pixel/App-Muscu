@@ -85,6 +85,10 @@ export const accesProgramme = (id: string, acces: boolean) => appel<boolean>("ad
 export const comptesGuide = () => appel<string[]>("admin_comptes_guide").then((l) => l || []);
 export const accesGuide = (id: string, acces: boolean) => appel<boolean>("admin_acces_guide", { p_user: id, p_acces: acces });
 
+/** Nouvel Oxa Plan v3 (migration 20261204090000_acces_oxaplan3.sql) : les comptes ouverts, et l'interrupteur. */
+export const comptesOxaPlan3 = () => appel<string[]>("admin_comptes_oxaplan3").then((l) => l || []);
+export const accesOxaPlan3 = (id: string, acces: boolean) => appel<boolean>("admin_acces_oxaplan3", { p_user: id, p_acces: acces });
+
 /** null tant qu'on ne sait pas, puis vrai ou faux. Revérifié à chaque changement de compte. */
 export function useEstAdmin() {
   /* On attend que la session soit restaurée : au rechargement d'une page admin,
