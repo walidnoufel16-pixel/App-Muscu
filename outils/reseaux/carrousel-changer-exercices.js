@@ -58,8 +58,8 @@ h2{font-size:80px;line-height:1.06;font-weight:800;letter-spacing:-2px}
     const haut = `<div class="marque"><img src="data:image/png;base64,${LOGO}">Oxa</div><div class="page">${i + 1}/${S.length}</div>`;
     let corps;
     if (x.couv) corps = `<div class="centre"><div class="etiq">${nb(x.k)}</div><h1>${nb(x.t)}</h1><div class="trait"></div><p class="s">${nb(x.s)}</p></div><div class="src" style="font-size:32px;color:#71717a">@oxafit.app</div><div class="glisse">Glisse →</div>`;
-    else if (x.fin) corps = `<div class="centre" style="bottom:170px"><div class="enr">💾 Enregistre <em>ce post</em></div>
-      <p class="regle">Mêmes exercices.<br>Charges notées.<br>Un peu plus à chaque fois.</p>
+    else if (x.fin) corps = `<div class="centre" style="bottom:170px"><div class="enr" style="font-size:104px;letter-spacing:-3px">Pour ça, il faut savoir ce que tu as fait <em>la dernière fois</em>.</div>
+      <p class="regle" style="font-weight:800;color:#fff">💾 Enregistre ce post</p>
       <p class="abo">Un mythe démonté chaque semaine&nbsp;: abonne-toi</p></div>
       <div class="cta"><div style="color:#a1a1aa">Tes séances notées sur</div><span>oxafit.app</span></div>`;
     else corps = `<img class="fond" src="${photo(x.f)}" style="object-position:${x.pos}"><div class="voile" style="background:rgba(20,45,70,.28)"></div><div class="voile" style="background:${VOILE_BAS}"></div>
