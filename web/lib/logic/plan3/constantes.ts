@@ -172,3 +172,29 @@ export const JOURS_MIN = 2;
 export const PROGRES_MIN = 0.02;
 /** Le bloc suivant ajoute des séries aux prioritaires si l'assiduité du bloc atteint ce niveau. */
 export const ASSIDUITE_PROGRES = 0.8;
+
+/* ---------------- §6 Questionnaire ---------------- */
+
+/** Niveau selon la régularité des 6 derniers mois (ligne : 0 pas du tout, 1 par périodes, 2 une à deux
+    fois par semaine, 3 trois fois ou plus) et l'ancienneté (colonne : 0 moins de 6 mois, 1 de 6 mois à
+    2 ans, 2 de 2 à 5 ans, 3 plus de 5 ans). Une reprise reste « debutant » quelle que soit l'ancienneté. */
+export const NIVEAU_QUESTIONNAIRE: Niveau[][] = [
+  ["debutant", "debutant", "debutant", "debutant"],
+  ["debutant", "debutant", "intermediaire", "intermediaire"],
+  ["debutant", "intermediaire", "intermediaire", "intermediaire"],
+  ["debutant", "intermediaire", "confirme", "confirme"],
+];
+
+/** Nombre de jours d'entraînement au plus (le découpage couvre JOURS_MIN à 6). */
+export const JOURS_MAX = 6;
+
+/** Jours proposés par défaut selon le nombre de séances (0 = lundi), bien espacés. */
+export const JOURS_DEFAUT: Record<number, number[]> = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 4, 5], 6: [0, 1, 2, 3, 4, 5] };
+
+/** Durée proposée quand rien ne la dit (compte existant, nouveau compte). */
+export const DUREE_DEFAUT = 60;
+
+/** Âge proposé par défaut, et bornes acceptées. */
+export const AGE_DEFAUT = 30;
+export const AGE_MIN = 14;
+export const AGE_MAX = 90;

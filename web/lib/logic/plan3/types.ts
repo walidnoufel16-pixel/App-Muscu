@@ -25,6 +25,10 @@ export type ProfilPlan = {
   age?: number;
   /** Sports pratiqués (index de SPORTS). */
   sports?: number[];
+  /** Fréquence de chaque sport (index de SPORTS → 0 une fois, 1 deux fois, 2 trois fois ou plus par semaine). */
+  sportFreq?: Record<number, number>;
+  /** 0 homme, 1 femme, 2 non précisé (comme `Reponses.sexe`) : ordre des groupes, textes. */
+  sexe?: number;
 };
 
 export type TypeSeance = "full" | "haut" | "bas" | "push" | "pull" | "jambes";
@@ -100,7 +104,7 @@ export type Bloc = {
   fin?: { quand: number; bilan: BilanBloc };
 };
 
-/** Programme v3 (futur `Etat.PROG`, lot 4). */
+/** Programme v3 : `Etat.PROG` (lib/logic/types.ts), créé par le questionnaire v3 (plan3/questionnaire.ts). */
 export type Prog = {
   v: 3;
   cree: number;

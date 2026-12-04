@@ -5,7 +5,7 @@
    (migration 20261019090000_acces_programme.sql, fiche admin). La réponse du serveur
    est gardée sur le téléphone pour fonctionner hors ligne, liée au compte.
    `localStorage["repere.programme"] = "1"` rallume l'écran (tests, démonstration) ; le serveur garde le dernier mot. */
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { sb } from "@/lib/supabase";
 import { useRepere } from "@/lib/store";
@@ -96,3 +96,13 @@ export function useVerifierAccesGuide() {
     return () => { vivant = false; };
   }, [id]);
 }
+
+/* ---------- Oxa Plan v3 (docs/oxa-plan-v3/plan.md §8) ----------
+   Interrupteur de test : `localStorage["repere.oxaplan3"] = "1"` sur l'appareil. Sans lui, la v2 reste
+   telle quelle. L'accès au programme reste décidé par useProgrammeActif (un seul point d'entrée) ;
+   le dernier lot remplacera cette lecture par une option du compte dans la fiche admin. */
+export const CLE_OXAPLAN3 = "repere.oxaplan3";
+export const oxaPlan3 = () => { try { return localStorage.getItem(CLE_OXAPLAN3) === "1"; } catch { return false; } };
+const abonnerStockage = (f: () => void) => { window.addEventListener("storage", f); return () => window.removeEventListener("storage", f); };
+/** L'interrupteur v3, lu après l'hydratation (faux côté serveur). */
+export const useOxaPlan3 = () => useSyncExternalStore(abonnerStockage, oxaPlan3, () => false);

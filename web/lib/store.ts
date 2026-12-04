@@ -107,6 +107,8 @@ export function versEtat(s: Stocke | null): Etat {
   e.AGENDA = Array.isArray(s.AGENDA) ? (nettoieArbre(s.AGENDA) as Prevu[]).filter((p) => p && typeof p.d === "string" && p.quoi && (p.hebdo || p.d >= jourDe(Date.now() - 60 * 864e5))).slice(-200) : [];
   e.ACTIVITES = Array.isArray(s.ACTIVITES) ? (nettoieArbre(s.ACTIVITES) as NonNullable<Etat["ACTIVITES"]>).filter((a) => a && typeof a.d === "string" && typeof a.sp === "string" && Array.isArray(a.m) && a.d >= jourDe(Date.now() - 60 * 864e5)).slice(-200) : [];
   e.RETIRES = Array.isArray(s.RETIRES) ? (s.RETIRES as unknown[]).filter((x): x is string => typeof x === "string").slice(-300) : [];
+  /* Oxa Plan v3 : programme en blocs (absent en v2) */
+  if (s.PROG && typeof s.PROG === "object" && s.PROG.v === 3 && Array.isArray(s.PROG.blocs)) e.PROG = nettoieArbre(s.PROG);
   /* séries restées à la position d'un autre exercice (séance modifiée avant la correction) */
   rattacherJournaux(e);
   /* séance complétée après minuit, notée comme une séance du lendemain : remise sur son jour */

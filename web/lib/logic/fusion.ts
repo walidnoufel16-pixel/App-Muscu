@@ -4,6 +4,7 @@
    enregistrées (qui se modifient plutôt qu'ils ne s'ajoutent) viennent de la sauvegarde la
    plus récente. */
 import type { Etat, Journal } from "./types";
+import type { Bloc, Prog } from "./plan3/types";
 import { ECART_SEANCE, jourDe } from "./historique";
 
 type Sauvegarde = Partial<Etat> & { ts?: number };
@@ -31,6 +32,19 @@ function tombes(R: string[]) {
   return m;
 }
 
+/* moment le plus récent connu d'un bloc : son début, ou sa fin s'il est terminé */
+const recenceBloc = (b: Bloc) => Math.max(b.debut || 0, b.fin?.quand || 0);
+
+/** Oxa Plan v3 (`Etat.PROG`) : un programme recréé (questionnaire refait) remplace l'ancien ; sinon les
+    réglages viennent de la sauvegarde récente et les blocs sont réunis par numéro : à numéro égal, le
+    bloc le plus récent gagne (début, ou fin s'il est terminé), à égalité celui de la sauvegarde récente. */
+export function fusionnerProg(vieux?: Prog, recent?: Prog): Prog | undefined {
+  if (!vieux || !recent) return recent ?? vieux;
+  if (vieux.cree !== recent.cree) return vieux.cree > recent.cree ? vieux : recent;
+  const blocs = reunir(vieux.blocs, recent.blocs, (b) => String(b.n), (x, y) => (recenceBloc(x) > recenceBloc(y) ? x : y));
+  return { ...recent, blocs: blocs.sort((x, y) => x.n - y.n) };
+}
+
 /** La sauvegarde fusionnée ; `ts` est celui de la plus récente des deux. */
 export function fusionner(a: Sauvegarde, b: Sauvegarde): Sauvegarde {
   const [vieux, recent] = (a.ts || 0) <= (b.ts || 0) ? [a, b] : [b, a];
@@ -49,9 +63,11 @@ export function fusionner(a: Sauvegarde, b: Sauvegarde): Sauvegarde {
   const tests = reunir(vieux.A?.testsStreet, recent.A?.testsStreet, (t) => t.d);
   if (tests.length) A.testsStreet = tests.sort((x, y) => x.d.localeCompare(y.d)).slice(-12);
   /* une séance retirée de l'historique sur un appareil ne revient pas par l'autre */
+  const PROG = fusionnerProg(vieux.PROG, recent.PROG);
   const retires = [...new Set([...(vieux.RETIRES || []), ...(recent.RETIRES || [])])].slice(-300), R = new Set(retires);
   return {
     ...vieux, ...recent, A, LOG,
+    ...(PROG ? { PROG } : {}),
     RETIRES: retires,
     /* une séance du même jour : la ligne la plus fournie (plus de séries) */
     HIST: reunir(histVivant(vieux.HIST), histVivant(recent.HIST), (l) => `${l.d}|${l.s}`, (x, y) => ((y.ser || 0) >= (x.ser || 0) ? y : x)).sort((x, y) => x.d.localeCompare(y.d)),
