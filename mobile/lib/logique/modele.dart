@@ -203,7 +203,10 @@ class Etat {
   final List<Map<String, dynamic>> cardio, sorties, activites, agenda;
   /// Les séances cardio enregistrées (SEANCES_CARDIO), lues telles quelles (lib/logique/cardio.dart).
   final List<Map<String, dynamic>> seancesCardio;
+  /// La préparation Oxa Run en cours (COURSE), lue telle quelle (lib/logique/course.dart).
+  final Map<String, dynamic>? course;
   const Etat({
+    this.course,
     this.seancesCardio = const [],
     this.a = const {},
     this.seances = const [],
@@ -244,6 +247,7 @@ class Etat {
       activites: _cartes(j['ACTIVITES']),
       agenda: _cartes(j['AGENDA']),
       seancesCardio: _cartes(j['SEANCES_CARDIO']),
+      course: j['COURSE'] is Map ? Map<String, dynamic>.from(j['COURSE'] as Map) : null,
     );
   }
 }

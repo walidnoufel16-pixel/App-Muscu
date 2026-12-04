@@ -2,6 +2,7 @@
 // web/tests/recommandation.test.ts et rythme.test.ts.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oxa/logique/assistant.dart';
+import 'package:oxa/logique/course.dart';
 import 'package:oxa/logique/mode.dart' show decaler;
 import 'package:oxa/logique/modele.dart';
 import 'package:oxa/logique/recommandation.dart';
@@ -267,6 +268,25 @@ void main() {
       });
       for (final p in recoPour(e, mer, mer, cat).propositions) {
         expect(p.muscles, isNot(contains('qua')));
+      }
+    });
+    test("la veille d'une sortie longue du plan de course, pas de jambes (course-audit.test.ts)", () {
+      final p = PlanCourse(obj: 'semi', date: '2027-03-07', debut: calendrier('semi', '2027-03-07', lun).debut, jours: 4, renfo: 1,
+          ref: (km: 10, sec: 50 * 60), cree: lun);
+      final S = genererPlan(p);
+      const k = 2;
+      final j = S[k].seances.indexWhere((s) => s.type == 'longue');
+      const auj = '2026-11-12';
+      final e = Etat.depuis({
+        'A': {'regularite': 2, 'objHebdo': 3},
+        'COURSE': p.versJson(),
+        'AGENDA': [
+          {'id': 'x', 'd': decaler(auj, 1), 'nom': 'Sortie longue', 'quoi': {'t': 'course', 'cle': '$k|$j'}},
+        ],
+      });
+      expect(courseDureLe(e, decaler(auj, 1), auj), isTrue);
+      for (final q in recoPour(e, auj, auj, cat).propositions) {
+        expect(q.muscles.any((m) => ['qua', 'isc', 'mol'].contains(m)), isFalse, reason: q.nom);
       }
     });
   });

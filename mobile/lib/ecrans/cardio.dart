@@ -628,6 +628,8 @@ class _EcranCardioState extends State<EcranCardio> {
 }
 
 /// Le minuteur plein écran. Renvoie, en se refermant, le temps écoulé en secondes (null : rien à noter).
+/// Une phase « libre » (Oxa Run : un km, un atelier Hyrox, un test) dure jusqu'à son bouton : le chrono y monte
+/// vers l'objectif, et la phase est prolongée de 30 s tant qu'on ne l'a pas touché (comme le minuteur du site).
 class EcranMinuteur extends StatefulWidget {
   const EcranMinuteur({super.key, required this.phases, required this.titre, this.horloge});
   final List<Phase> phases;
@@ -649,8 +651,10 @@ class _EcranMinuteurState extends State<EcranMinuteur> {
   int _phase = 0;
   int _dernierBip = -1;
   bool _fini = false;
+  /// Les phases, les libres prolongées tant qu'on n'a pas touché leur bouton.
+  late final List<Phase> _p = [...widget.phases];
 
-  int get _total => dureeTotale(widget.phases);
+  int get _total => dureeTotale(_p);
 
   num _ecouleA(DateTime t) {
     final pause = _pause != null ? t.difference(_pause!) : Duration.zero;
@@ -673,8 +677,13 @@ class _EcranMinuteurState extends State<EcranMinuteur> {
   void _avancer() {
     if (_pause != null || _fini) return;
     final e = _ecouleA(_maintenant());
+    final l = ou(_p, e);
+    if (l.phase?.libre != null && l.reste < 1) {
+      setState(() => _p[l.i] = _p[l.i].avecDuree(_p[l.i].duree + 30));
+      return;
+    }
     if (e >= _total) return _finir();
-    final o = ou(widget.phases, e);
+    final o = ou(_p, e);
     if (o.i != _phase) {
       _phase = o.i;
       _dernierBip = -1;
@@ -687,7 +696,7 @@ class _EcranMinuteurState extends State<EcranMinuteur> {
       }
     }
     final reste = o.reste.ceil();
-    if (o.phase != null && o.phase!.duree >= 8 && reste <= 3 && reste >= 1 && reste != _dernierBip) {
+    if (o.phase != null && o.phase!.libre == null && o.phase!.duree >= 8 && reste <= 3 && reste >= 1 && reste != _dernierBip) {
       _dernierBip = reste;
       SystemSound.play(SystemSoundType.click);
       HapticFeedback.selectionClick();
@@ -718,7 +727,7 @@ class _EcranMinuteurState extends State<EcranMinuteur> {
   }
 
   void _passer() {
-    final o = ou(widget.phases, _ecouleA(_maintenant()));
+    final o = ou(_p, _ecouleA(_maintenant()));
     if (o.phase == null) return;
     setState(() => _saut += o.reste + 0.01);
     _avancer();
@@ -749,11 +758,13 @@ class _EcranMinuteurState extends State<EcranMinuteur> {
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final ecoule = _ecouleA(_maintenant());
-    final o = ou(widget.phases, ecoule);
+    final o = ou(_p, ecoule);
     final p = o.phase;
     final effort = p?.type == TypePhase.effort;
     final fond = effort ? c.primary : c.surface, encre = effort ? c.onPrimary : c.onSurface, doux = encre.withValues(alpha: 0.72);
-    final part = p == null ? 0.0 : (o.reste / p.duree).toDouble();
+    /* phase libre : le chrono monte (temps passé), l'anneau se remplit vers l'objectif */
+    final objectif = p?.libre != null ? widget.phases[o.i].duree : 0;
+    final part = p == null ? 0.0 : (p.libre != null ? math.min(1.0, o.depuis / objectif) : o.reste / p.duree).toDouble();
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (pop, _) {
@@ -809,12 +820,13 @@ class _EcranMinuteurState extends State<EcranMinuteur> {
                           ),
                           Column(mainAxisSize: MainAxisSize.min, children: [
                             Text(p == null ? 'Terminé' : p.titre ?? nomPhase[p.type]!, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
-                            Text(mmss(o.reste.ceil()),
+                            Text(p?.libre != null ? mmss(o.depuis.floor()) : mmss(o.reste.ceil()),
                                 style: TextStyle(
                                     fontSize: 76,
                                     height: 1.05,
                                     fontWeight: FontWeight.w700,
-                                    color: !effort && o.reste <= 3 ? c.primary : encre)),
+                                    color: !effort && p?.libre == null && o.reste <= 3 ? c.primary : encre)),
+                            if (p?.libre != null) Text('objectif ${mmss(objectif)}', style: TextStyle(fontSize: 12.5, color: doux)),
                             if (p != null)
                               Container(
                                 margin: const EdgeInsets.only(top: 4),
@@ -834,7 +846,7 @@ class _EcranMinuteurState extends State<EcranMinuteur> {
                           TextSpan(children: [
                             const TextSpan(text: 'Ensuite : '),
                             TextSpan(text: o.suivante!.titre ?? nomPhase[o.suivante!.type], style: const TextStyle(fontWeight: FontWeight.w700)),
-                            TextSpan(text: ' · ${mmss(o.suivante!.duree)}'),
+                            TextSpan(text: ' · ${o.suivante!.libre != null ? o.suivante!.rpe : mmss(o.suivante!.duree)}'),
                           ]),
                           style: TextStyle(fontSize: 14, color: doux),
                         ),
@@ -856,6 +868,18 @@ class _EcranMinuteurState extends State<EcranMinuteur> {
                     ),
                     SizedBox(width: 48, child: Text(mmss(_total), textAlign: TextAlign.right, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: doux))),
                   ]),
+                  if (p?.libre != null) ...[
+                    const SizedBox(height: 14),
+                    FilledButton(
+                      onPressed: _passer,
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(56),
+                        backgroundColor: effort ? c.onPrimary : c.primary,
+                        foregroundColor: effort ? c.primary : c.onPrimary,
+                      ),
+                      child: Text('${p!.libre} →', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                    ),
+                  ],
                   const SizedBox(height: 18),
                   Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     const SizedBox(width: 56),
