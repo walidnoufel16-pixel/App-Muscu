@@ -1,6 +1,7 @@
 /* Oxa Plan v3 — types du moteur (docs/oxa-plan-v3/plan.md §2). */
 import type { Niveau, RoleTemps, TypeBloc } from "./constantes";
 import type { Muscle } from "./muscles";
+import type { TextesBloc } from "./textes";
 
 /** Réponses utiles au moteur (copie figée au démarrage du bloc). Le questionnaire v3 (lot 4) la remplit. */
 export type ProfilPlan = {
@@ -115,4 +116,6 @@ export type Prog = {
   duree: number;
   /** Historique des blocs, le dernier est en cours. */
   blocs: Bloc[];
+  /** Textes écrits par l'IA, par numéro de bloc (facultatif : les modèles s'affichent sinon, plan3/textes.ts). */
+  textes?: Record<string, TextesBloc>;
 };

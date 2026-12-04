@@ -43,7 +43,9 @@ export function fusionnerProg(vieux?: Prog, recent?: Prog): Prog | undefined {
   if (!vieux || !recent) return recent ?? vieux;
   if (vieux.cree !== recent.cree) return vieux.cree > recent.cree ? vieux : recent;
   const blocs = reunir(vieux.blocs, recent.blocs, (b) => String(b.n), (x, y) => (recenceBloc(x) > recenceBloc(y) ? x : y));
-  return { ...recent, blocs: blocs.sort((x, y) => x.n - y.n) };
+  /* textes IA : réunis par bloc ; à numéro égal, ceux de la sauvegarde récente */
+  const textes = vieux.textes || recent.textes ? { ...vieux.textes, ...recent.textes } : undefined;
+  return { ...recent, blocs: blocs.sort((x, y) => x.n - y.n), ...(textes ? { textes } : {}) };
 }
 
 /** La sauvegarde fusionnée ; `ts` est celui de la plus récente des deux. */

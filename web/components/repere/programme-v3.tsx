@@ -21,7 +21,8 @@ import { nb } from "@/lib/logic/core";
 import { jourEnCours } from "@/lib/logic/historique";
 import { DUREES_SEANCE } from "@/lib/logic/plan3/constantes";
 import { MUSCLES_CIBLES, semaineDe, type LigneSemaine, type SeanceSemaine } from "@/lib/logic/plan3";
-import { butBloc, JOURS_COURTS, JOURS_LONGS, nomBloc, nomMuscle, nomSeanceV3, texteRaison } from "@/lib/logic/plan3/libelles";
+import { JOURS_COURTS, JOURS_LONGS, nomBloc, nomMuscle, nomSeanceV3 } from "@/lib/logic/plan3/libelles";
+import { useTextesBloc } from "@/lib/textes-plan";
 import { avecChangements, bilanEnCours, changerDispo, continuer, faitesSemaine, seanceV3, vueProgramme, type Changements } from "@/lib/logic/plan3/programme";
 import { depuisV2, type ReponsesV3 } from "@/lib/logic/plan3/questionnaire";
 import { cleSeance } from "@/lib/logic/plan3/seance-jour";
@@ -253,16 +254,18 @@ function Programme({ P }: { P: Prog }) {
   const ign = useSyncExternalStore(abonner, ignorees, () => [] as string[]);
   const [dispo, setDispo] = useState<{ jours?: number[]; duree?: number } | null>(null);
   const [semaineVue, setSemaineVue] = useState<number | null>(null);
-  if (v.fini) return <BilanV3 P={P} />;
+  /* textes modèles tout de suite, ceux de l'IA quand ils arrivent (lot 6) */
+  const tx = useTextesBloc(P, v.fini ? undefined : v.bloc);
+  if (v.fini || !tx) return <BilanV3 P={P} />;
   const { bloc, semaine } = v, sv = semaineVue ?? semaine;
   const seances: SeanceSemaine[] = sv === semaine ? v.seances : semaineDe(bloc, P.profil, P.duree, sv);
   const faites = sv === semaine ? v.faites : faitesSemaine(bloc, sv, H || []);
   const props = v.propositions.filter((d) => !ign.includes(`${d.k}|${bloc.n}|${semaine}`));
   return (
     <>
-      <EnTete surtitre={tr("Oxa Plan · bloc {n}", { n: bloc.n })} titre={nomBloc(bloc.type)} gauche={<Retour repli="/entrainement" />}
+      <EnTete surtitre={tr("Oxa Plan · bloc {n}", { n: bloc.n })} titre={tx.titre} gauche={<Retour repli="/entrainement" />}
         actions={<Button variant="ghost" size="icon" aria-label={tr("Mes jours et ma durée")} onClick={() => setDispo({})}><SlidersHorizontalIcon className="size-5" /></Button>}>
-        <p className="mt-1 text-[14.5px] leading-relaxed text-muted-foreground">{butBloc(bloc.type)} {bloc.raison !== "depart" ? texteRaison(bloc.raison) : ""}</p>
+        <p className="mt-1 text-[14.5px] leading-relaxed text-muted-foreground">{tx.intro} {tx.ia || bloc.raison !== "depart" ? tx.pourquoi : ""}</p>
         <div className="mt-3 flex items-center gap-2">
           <div className="flex flex-1 gap-1" aria-hidden>
             {Array.from({ length: bloc.semaines }, (_, k) => <span key={k} className={cn("h-1.5 flex-1 rounded-full", k + 1 < semaine ? "bg-foreground" : k + 1 === semaine ? "bg-plate" : "bg-muted")} />)}
@@ -300,6 +303,16 @@ function Programme({ P }: { P: Prog }) {
             {bloc.sansExercice && <p className={cn("text-[14px] leading-relaxed text-muted-foreground", bloc.alerte && "mt-2")}>
               {tr("Aucun exercice possible avec ton matériel et tes contraintes pour : {m}.", { m: bloc.sansExercice.map(nomMuscle).join(", ").toLowerCase() })}
             </p>}
+          </Carte>
+        )}
+        {tx.choix.length > 0 && (
+          <Carte>
+            <div className="text-[16px] font-semibold">{tr("Les choix de ce bloc")}</div>
+            <ul className="mt-2 flex flex-col gap-2.5">
+              {tx.choix.map((c, i) => (
+                <li key={i} className="text-[14px] leading-relaxed"><span className="font-semibold">{c.titre}</span> <span className="text-muted-foreground">{c.texte}</span></li>
+              ))}
+            </ul>
           </Carte>
         )}
         <p className="px-2 pt-1 text-center text-[12.5px] leading-relaxed text-muted-foreground">
@@ -353,6 +366,9 @@ function BilanV3({ P }: { P: Prog }) {
     ? continuer(P, H, maintenant, { choix: alleger ? { type: "allegement" } : undefined, changements: JSON.parse(sigC) as Changements, q: q3 })
     : null), [P, H, maintenant, alleger, sigC, okDispo, q3]);
   const bloc = P.blocs[P.blocs.length - 1], prochain = suite?.blocs[suite.blocs.length - 1];
+  /* « pourquoi ce bloc » : texte de l'IA pour l'aperçu, demandé une fois les réglages posés ; rangé sous le
+     numéro du bloc suivant, il resservira tel quel si les réglages ne changent plus */
+  const txSuite = useTextesBloc(suite ?? P, prochain, { attente: 1500 });
   const { faites, prevues } = bilan.assiduite;
   const valider = () => {
     tactile(14);
@@ -418,8 +434,8 @@ function BilanV3({ P }: { P: Prog }) {
         {prochain && (
           <Carte className="bg-foreground text-background">
             <div className="text-[12px] font-bold tracking-[0.08em] uppercase opacity-70">{tr("Bloc {n}", { n: prochain.n })} · {tp(prochain.semaines, "{n} semaine", "{n} semaines")}</div>
-            <div className="mt-1 text-[24px] font-bold tracking-[-0.02em]">{nomBloc(prochain.type)}</div>
-            <p className="mt-1 text-[14px] leading-relaxed opacity-80">{texteRaison(prochain.raison)} {butBloc(prochain.type)}</p>
+            <div className="mt-1 text-[24px] font-bold tracking-[-0.02em]">{txSuite?.titre ?? nomBloc(prochain.type)}</div>
+            <p className="mt-1 text-[14px] leading-relaxed opacity-80">{txSuite?.pourquoi} {txSuite?.intro}</p>
             <p className="mt-2 text-[13.5px] opacity-75">{prochain.seances.map((s) => `${JOURS_COURTS()[s.jour]} ${nomSeanceV3(s)}`).join(" · ")}</p>
           </Carte>
         )}

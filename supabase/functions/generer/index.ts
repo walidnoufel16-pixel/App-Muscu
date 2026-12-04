@@ -669,6 +669,129 @@ function valider(plan: any, A: any): any {
   };
 }
 
+/* ============================================================
+   Oxa Plan v3, lot 6 : mode « textes » (docs/oxa-plan-v3/plan.md §7).
+   Entrée : un résumé structurel du bloc, construit par l'app (web/lib/logic/plan3/textes.ts) — jamais
+   d'âge, de poids, de sexe ni de charge ; tout champ inconnu est refusé. Sortie : titre, intro, trois
+   choix expliqués et « pourquoi ce bloc », au format imposé (structured outputs), en un seul appel.
+   Le moteur de l'app n'attend pas cette réponse : il affiche ses textes modèles et les remplace ensuite.
+   ============================================================ */
+const VERSION_TEXTES = 1;
+const MODELE_TEXTES = "claude-haiku-5-5";
+const TYPES_BLOC: Record<string, string> = { fondation: "fondation (apprendre les mouvements, poser les bases)", hypertrophie: "hypertrophie (le volume monte de semaine en semaine)", force: "force (moins de répétitions, charges qui montent)", maintien: "maintien (moins de séries, même intensité)", allegement: "allègement (moins de séries, plus de récupération)" };
+const RAISONS: Record<string, string> = { depart: "premier bloc, construit d'après le questionnaire", suite: "suite logique de l'objectif", progres: "bonne progression et bonne récupération : une série de plus sur les muscles prioritaires", stagnation: "certains mouvements principaux ne progressaient plus : ils changent", fatigue: "signes de fatigue : on allège", pause: "reprise après une pause", choix: "type de bloc choisi par la personne" };
+const TYPES_SEANCE: Record<string, string> = { full: "full body", haut: "haut du corps", bas: "bas du corps", push: "poussée", pull: "tirage", jambes: "jambes" };
+const NIVEAUX: Record<string, string> = { debutant: "débutant", intermediaire: "intermédiaire", confirme: "confirmé" };
+const CLES_RESUME = new Set(["langue", "objectif", "niveau", "type", "raison", "avant", "semaines", "jours", "duree", "decoupage", "prio", "exclus", "blessures", "materiel"]);
+const entier = (x: unknown, min: number, max: number) => Number.isInteger(x) && (x as number) >= min && (x as number) <= max;
+
+/** Le résumé tel que l'app l'envoie, ou null s'il sort du cadre (champ inconnu, valeur hors bornes). */
+export function resumeValide(r: any): any | null {
+  if (!r || typeof r !== "object" || Array.isArray(r)) return null;
+  if (Object.keys(r).some((k) => !CLES_RESUME.has(k))) return null;
+  if (r.langue !== "fr" && r.langue !== "en") return null;
+  if (!entier(r.objectif, 0, 3) || !entier(r.materiel, 0, 3) || !entier(r.semaines, 1, 12) || !entier(r.jours, 1, 7) || !entier(r.duree, 15, 180)) return null;
+  if (!(r.niveau in NIVEAUX) || !(r.type in TYPES_BLOC) || !(r.raison in RAISONS)) return null;
+  if (r.avant !== undefined && !(r.avant in TYPES_BLOC)) return null;
+  if (!Array.isArray(r.decoupage) || r.decoupage.length > 7 || r.decoupage.some((t: unknown) => typeof t !== "string" || !(t in TYPES_SEANCE))) return null;
+  for (const k of ["prio", "exclus"]) if (!Array.isArray(r[k]) || r[k].length > 7 || r[k].some((g: unknown) => typeof g !== "string" || !GROUPES_OK.has(g))) return null;
+  if (!Array.isArray(r.blessures) || r.blessures.length > BLESS.length || r.blessures.some((b: unknown) => !entier(b, 0, BLESS.length - 1))) return null;
+  const { langue, objectif, niveau, type, raison, avant, semaines, jours, duree, decoupage, prio, exclus, blessures, materiel } = r;
+  return { langue, objectif, niveau, type, raison, avant, semaines, jours, duree, decoupage, prio, exclus, blessures, materiel };
+}
+
+function promptTextes(r: any) {
+  const en = r.langue === "en";
+  return {
+    system: `Tu es un coach de musculation qui présente à une personne le bloc d'entraînement que l'app vient de construire pour elle. Le programme est déjà fait : tu ne le changes pas, tu expliques ses choix.
+Écris ${en ? "en anglais britannique simple, à la deuxième personne (\"you\")" : "en français simple, en tutoyant"}, sur un ton direct et chaleureux, sans jargon ni emoji.
+- titre : nom court du bloc (40 caractères au plus).
+- intro : deux phrases au plus sur ce que fait ce bloc et ce qu'il demande.
+- choix : exactement trois choix du programme expliqués (par exemple le découpage, la durée du bloc, le type de bloc, les priorités, les contraintes respectées). Chaque choix : un titre de quelques mots et une phrase d'explication.
+- pourquoi : une phrase qui dit pourquoi ce bloc arrive maintenant, d'après la raison donnée.
+N'invente aucun chiffre sur la personne (âge, poids, charges, mesures) et ne cite aucun exercice précis.`,
+    user: [
+      `Objectif : ${OBJ[r.objectif]}`,
+      `Niveau : ${NIVEAUX[r.niveau]}`,
+      `Bloc : ${TYPES_BLOC[r.type]}, ${r.semaines} semaine(s)`,
+      `Raison du bloc : ${RAISONS[r.raison]}${r.avant ? ` (bloc précédent : ${r.avant})` : ""}`,
+      `Semaine : ${r.jours} séance(s) de ${r.duree} min — ${r.decoupage.map((t: string) => TYPES_SEANCE[t]).join(", ")}`,
+      `Matériel : ${MAT[r.materiel]}`,
+      r.prio.length ? `Groupes prioritaires : ${r.prio.join(", ")}` : "Aucun groupe prioritaire",
+      r.exclus.length ? `Groupes exclus : ${r.exclus.join(", ")}` : "",
+      r.blessures.length ? `Zones à ménager : ${r.blessures.map((b: number) => BLESS[b]).join(", ")}` : "",
+    ].filter(Boolean).join("\n"),
+  };
+}
+
+const SCHEMA_TEXTES = {
+  type: "object",
+  properties: {
+    titre: { type: "string", description: "40 caractères au plus" },
+    intro: { type: "string", description: "deux phrases au plus" },
+    choix: {
+      type: "array", description: "exactement trois éléments",
+      items: { type: "object", properties: { titre: { type: "string" }, texte: { type: "string" } }, required: ["titre", "texte"], additionalProperties: false },
+    },
+    pourquoi: { type: "string", description: "une phrase" },
+  },
+  required: ["titre", "intro", "choix", "pourquoi"],
+  additionalProperties: false,
+};
+
+/** Textes renvoyés à l'app (et mis en cache) : nettoyés, bornés, sans chiffre personnel ; null si la forme est fausse. */
+export function textesPropres(o: any): any | null {
+  const t = (x: unknown, max: number) => (typeof x === "string" ? coupe(sansChiffresPerso(x), max) : "");
+  if (!o || typeof o !== "object") return null;
+  const choix = (Array.isArray(o.choix) ? o.choix : []).slice(0, 3).map((c: any) => ({ titre: t(c?.titre, 60), texte: t(c?.texte, 240) }));
+  const r = { titre: t(o.titre, 60), intro: t(o.intro, 400), choix, pourquoi: t(o.pourquoi, 300) };
+  return r.titre && r.intro && r.pourquoi && choix.length === 3 && choix.every((c: any) => c.titre && c.texte) ? r : null;
+}
+
+async function textesBloc(J: any, uid: string, cle: string): Promise<Response> {
+  const r = resumeValide(J?.resume);
+  if (!r) return rep({ erreur: "Résumé refusé." }, 400);
+  /* préfixe « t » : jamais confondu avec la signature d'un plan v2 */
+  const sig = "t" + (await empreinte(JSON.stringify({ v: VERSION_TEXTES, ...r }))).slice(1);
+  const enCache = await lireCache(sig);
+  if (enCache) return rep({ textes: enCache, cache: true });
+  try {
+    if (!(await consommerQuota(uid))) return rep({ erreur: "Limite atteinte." }, 429);
+  } catch (e) { console.error("quota textes", e); return rep({ erreur: "Indisponible." }, 503); }
+  let facture = false;
+  try {
+    const p = promptTextes(r);
+    const ac = new AbortController();
+    const minuteur = setTimeout(() => ac.abort(), 25000);
+    const reponse = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST", signal: ac.signal,
+      headers: { "content-type": "application/json", "x-api-key": cle, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({
+        model: MODELE_TEXTES, max_tokens: 900, system: p.system,
+        messages: [{ role: "user", content: p.user }],
+        output_config: { format: { type: "json_schema", schema: SCHEMA_TEXTES } },
+      }),
+    });
+    clearTimeout(minuteur);
+    if (!reponse.ok) {
+      console.error("textes Anthropic", reponse.status, (await reponse.text()).slice(0, 300));
+      await rendreQuota(uid);
+      return rep({ erreur: "Le service de textes n'a pas répondu." }, 502);
+    }
+    facture = true;
+    const d = await reponse.json();
+    const txt = (Array.isArray(d.content) ? d.content : []).filter((b: any) => b?.type === "text").map((b: any) => b.text || "").join("");
+    const textes = textesPropres(JSON.parse(txt));
+    if (!textes) return rep({ erreur: "Textes refusés par la validation." }, 502);
+    await ecrireCache(sig, textes);
+    return rep({ textes, cache: false });
+  } catch (e) {
+    if (!facture) await rendreQuota(uid);
+    console.error("textes", e);
+    return rep({ erreur: "Textes impossibles." }, 500);
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return rep({ erreur: "Méthode non autorisée." }, 405);
@@ -683,12 +806,15 @@ Deno.serve(async (req) => {
      pas seulement dans l'app (sinon n'importe quel compte appellerait l'IA payante). */
   if (!(await programmeAutorise(req))) return rep({ erreur: "Le programme n'est pas encore ouvert pour ce compte." }, 403);
 
-  let A: any;
+  let A: any, J: any;
   try {
     const brut = await req.text();
     if (brut.length > 8000) return rep({ erreur: "Requête trop longue." }, 413);
-    A = nettoyer(JSON.parse(brut));
+    J = JSON.parse(brut);
+    if (J?.mode !== "textes") A = nettoyer(J);
   } catch { return rep({ erreur: "Requête illisible." }, 400); }
+  /* Oxa Plan v3 : textes d'un bloc (le plan v2 ci-dessous n'est pas concerné) */
+  if (J?.mode === "textes") return await textesBloc(J, uid, cle);
 
   /* Un profil déjà rencontré est renvoyé instantanément, sans appel payant. */
   const t0 = Date.now();
