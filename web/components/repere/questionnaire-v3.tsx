@@ -3,7 +3,7 @@
 /* Questionnaire Oxa Plan v3 (docs/oxa-plan-v3/plan.md §6) : 6 écrans + « Affiner » facultatif, pré-rempli.
    Les réponses vivent dans Etat.A.q3 (reprise possible, synchronisées) ; à la fin, Etat.PROG est créé avec
    son premier bloc (lib/logic/plan3/questionnaire.ts). Affiché par app/questionnaire quand l'interrupteur
-   `repere.oxaplan3` est allumé. Les écrans du programme v3 viennent au lot 5 : la fin montre un résumé. */
+   `repere.oxaplan3` est allumé. À la fin, l'écran du programme v3 s'ouvre (components/repere/programme-v3.tsx). */
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CaretLeftIcon, CheckIcon, MinusIcon, PlusIcon } from "@phosphor-icons/react";
@@ -16,18 +16,14 @@ import { groupes } from "@/lib/logic/core";
 import { AGE_DEFAUT, AGE_MAX, AGE_MIN, DUREES_SEANCE, JOURS_MAX } from "@/lib/logic/plan3/constantes";
 import { creerProg, depuisV2, ECRANS_V3, ecranRepondu, type EcranV3, type ReponsesV3 } from "@/lib/logic/plan3/questionnaire";
 import type { Reponses } from "@/lib/logic/types";
-import { ARRIERE } from "@/lib/nav";
+import { ARRIERE, AVANT } from "@/lib/nav";
 import { tactile } from "@/lib/repos";
 import { useRepere } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 const JOURS_COURTS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
-const TYPES_BLOC: Record<string, string> = {
-  fondation: "Fondation", hypertrophie: "Hypertrophie", force: "Force", maintien: "Maintien", allegement: "Allègement",
-};
-const TYPES_SEANCE: Record<string, string> = { full: "Full body", haut: "Haut du corps", bas: "Bas du corps", push: "Poussée", pull: "Tirage", jambes: "Jambes" };
 
-type Maj = (fn: (q: ReponsesV3) => void) => void;
+export type Maj = (fn: (q: ReponsesV3) => void) => void;
 
 export function QuestionnaireV3() {
   const router = useRouter();
@@ -35,7 +31,6 @@ export function QuestionnaireV3() {
   /* pré-rempli depuis les réponses v2 la première fois */
   const q: ReponsesV3 = useMemo(() => etat.A.q3 ?? depuisV2(etat.A), [etat.A]);
   const [i, setI] = useState(() => Math.min(q.etape ?? 0, ECRANS_V3.length - 1));
-  const [fin, setFin] = useState(false);
   const e = ECRANS_V3[i];
   const majQ: Maj = (fn) => muter((E) => { const c = E.A.q3 ?? depuisV2(E.A); fn(c); E.A.q3 = c; });
   const aller = (n: number) => { setI(n); majQ((c) => { c.etape = n; }); window.scrollTo({ top: 0 }); };
@@ -43,15 +38,13 @@ export function QuestionnaireV3() {
   const suivant = () => {
     if (i < ECRANS_V3.length - 1) return aller(i + 1);
     muter((E) => { E.PROG = creerProg(E.A.q3 ?? q, E.HIST || [], Date.now()); });
-    setFin(true);
+    router.replace("/entrainement/programme", AVANT);
   };
   const precedent = async () => {
     if (i > 0) return aller(i - 1);
     if (await confirmer({ titre: tr("Quitter le questionnaire ?"), texte: tr("Tes réponses sont gardées : tu pourras reprendre où tu en étais."), ok: tr("Quitter") }))
       router.replace("/entrainement", ARRIERE);
   };
-
-  if (fin && etat.PROG) return <Resume />;
 
   const total = ECRANS_V3.length, ok = ecranRepondu(q, e);
   const T: Record<EcranV3, [string, string]> = {
@@ -141,7 +134,7 @@ const basculer = (l: number[] | undefined, v: number) => { const s = [...(l || [
 
 /* ---------------- écrans ---------------- */
 
-function EcranObjectif({ q, majQ }: { q: ReponsesV3; majQ: Maj }) {
+export function EcranObjectif({ q, majQ }: { q: ReponsesV3; majQ: Maj }) {
   const O: [string, string][] = [
     [tr("Prendre du muscle"), tr("Volume et surcharge progressive")], [tr("Gagner en force"), tr("Charges lourdes, séries courtes")],
     [tr("M'affiner et perdre du gras"), tr("Garder le muscle en déficit")], [tr("Rester en forme"), tr("Entretien, sans forcer")],
@@ -149,7 +142,7 @@ function EcranObjectif({ q, majQ }: { q: ReponsesV3; majQ: Maj }) {
   return <div className="flex flex-col gap-2">{O.map(([t, d], k) => <Choix key={k} on={q.objectif === k} titre={t} detail={d} onClick={() => majQ((c) => { c.objectif = k; })} />)}</div>;
 }
 
-function EcranDispo({ q, majQ }: { q: ReponsesV3; majQ: Maj }) {
+export function EcranDispo({ q, majQ }: { q: ReponsesV3; majQ: Maj }) {
   const j = q.jours || [];
   return (
     <>
@@ -303,35 +296,5 @@ function EcranAffiner({ q, majQ }: { q: ReponsesV3; majQ: Maj }) {
         <Preferences A={q as Reponses} majA={majQ as never} rows={G} noteVolume={false} />
       </section>
     </>
-  );
-}
-
-/* ---------------- fin : résumé du premier bloc (les écrans du programme arrivent au lot 5) ---------------- */
-
-function Resume() {
-  const router = useRouter();
-  const P = useRepere((s) => s.etat.PROG)!, b = P.blocs[P.blocs.length - 1];
-  return (
-    <div className="flex min-h-dvh flex-col px-5 pt-[max(env(safe-area-inset-top),24px)] pb-10">
-      <div className="eyebrow">{tr("Oxa Plan")}</div>
-      <h1 className="mt-2 text-[30px] leading-[1.08] font-bold tracking-[-0.025em]">{tr("Ton programme est prêt")}</h1>
-      <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
-        {tr("Premier bloc : {t}, {n} semaines. Il s'ajustera ensuite à tes séances.", { t: tr(TYPES_BLOC[b.type]), n: b.semaines })}
-      </p>
-      <div className="mt-6 flex flex-col gap-2">
-        {b.seances.map((s, k) => (
-          <div key={k} className="flex items-center justify-between rounded-[18px] bg-card px-4 py-3.5">
-            <span className="text-[16px] font-semibold">{tr(TYPES_SEANCE[s.type])} {s.lettre}</span>
-            <span className="text-[13.5px] text-muted-foreground">{tr(JOURS_COURTS[s.jour])} · {tr("{n} exercices", { n: s.ex.length })} · {P.duree} {tr("min")}</span>
-          </div>
-        ))}
-      </div>
-      {b.alerte && (
-        <p className="mt-4 rounded-2xl bg-plate-soft p-4 text-[14px] leading-relaxed">
-          {tr("Pour atteindre ton objectif de volume, il faudrait {m} min de plus par séance{j}.", { m: b.alerte.minutes, j: b.alerte.jourEnPlus ? tr(" ou un jour de plus") : "" })}
-        </p>
-      )}
-      <Button size="xl" className="mt-auto w-full" onClick={() => router.replace("/entrainement", ARRIERE)}>{tr("Terminer")}</Button>
-    </div>
   );
 }

@@ -23,12 +23,16 @@ import { CarteSport } from "@/components/repere/carte-sport";
 import { EX } from "@/lib/data/exercices";
 import { AXES } from "@/lib/data/referentiels";
 import {
-  alternativesDe, avecSalle, baseRPE, ctxLibre, exoFiltre, selDeclare, ctxPlan, journalActif, variationDe, kLibre, curId, nb, espacementDe, key, musclesDe, nomPat, noRPE, okDe, rirTxt, rpeOf, sportsChoisis, titreSeance, week,
+  alternativesDe, avecSalle, baseRPE, ctxLibre, maxAuDessus, maxHist, propositionLibre, type Ctx, exoFiltre, selDeclare, ctxPlan, journalActif, variationDe, kLibre, curId, nb, espacementDe, key, musclesDe, nomPat, noRPE, okDe, rirTxt, rpeOf, sportsChoisis, titreSeance, week,
 } from "@/lib/logic/core";
 import { exPourRole, objCollation } from "@/lib/logic/assistant";
 import { estPoly } from "@/lib/logic/roles";
 import * as act from "@/lib/logic/actions";
-import type { BlocCardio, Journal } from "@/lib/logic/types";
+import type { BlocCardio, ExLibre, Journal, RoleEx } from "@/lib/logic/types";
+import { seanceV3 } from "@/lib/logic/plan3/programme";
+import { cleSeance } from "@/lib/logic/plan3/seance-jour";
+import { nomSeanceV3, texteRepos } from "@/lib/logic/plan3/libelles";
+import { minutesGardees } from "@/components/repere/programme-v3";
 import type { Route } from "next";
 import { dureeTotale as dureeSeance, minutesBloc, sections, type Element } from "@/lib/logic/combinee";
 import { TitrePartie } from "@/components/repere/parties";
@@ -449,6 +453,107 @@ function SeanceLibre({ i }: { i: number }) {
   );
 }
 
+/* ---------------- séance Oxa Plan v3 ----------------
+   Une séance de la semaine du bloc (?v3=bloc.semaine.séance, &m=minutes pour la version courte). Journal :
+   « v3|bloc|semaine|séance|exercice », l'exercice repéré par sa place dans le squelette du bloc (stable même
+   raccourcie) ; l'historique la range sous cleSeance (lib/logic/cle-seance.ts). Charges : double progression
+   dans la fourchette (propositionLibre). */
+const RO_V3: Record<string, RoleEx> = { lourd: "b", principal: "b", complement: "c", isolation: "i", gainage: "g" };
+function SeanceV3({ n, semaine, index, minutes }: { n: number; semaine: number; index: number; minutes?: number }) {
+  const router = useRouter();
+  const { etat, muter } = useRepere();
+  const premiere = usePremiereVisite();
+  const [sect, setSect] = useState<Partie>(1);
+  const [ouvertChoisi, setOuvert] = useState<string | null | undefined>(undefined);
+  const [fiche, setFiche] = useState<FicheOuverte | null>(null);
+  const [maintenant] = useState(() => Date.now());
+  const P = etat.PROG, bloc = P?.blocs[P.blocs.length - 1];
+  const sj = useMemo(() => (P && bloc?.n === n ? seanceV3(P, etat.HIST || [], maintenant, semaine, index, minutes) : null), [P, bloc, n, etat.HIST, maintenant, semaine, index, minutes]);
+  if (!P || !bloc || !sj) return <Introuvable />;
+  const S = sj.seance, cle = cleSeance(n, semaine, index), nom = nomSeanceV3(S), rir = S.ex[0]?.dose.rir ?? 2;
+  const ordre = bloc.seances[index].ex.map((l) => l.id);
+  const cles = S.ex.map((l) => `${cle}|${ordre.indexOf(l.id)}`);
+  const ex: ExLibre[] = S.ex.map((l) => ({
+    id: l.id, s: l.dose.series, r: Math.round((l.dose.reps[0] + l.dose.reps[1]) / 2), p: texteRepos(l.dose.repos), ro: RO_V3[l.role], ...(l.sup ? { sup: 1 as const } : {}),
+  }));
+  const ctx = (j: number): Ctx | null => {
+    const e = ex[j], k = cles[j], p = e && propositionLibre(etat, e, { obj: P.profil.objectif, k });
+    if (!p) return null;
+    const c: Ctx = { k, id: e.id, n: e.s, base: p.base, why: p.why, repos: e.p, prev: p.prev };
+    const max = maxAuDessus(e.id, maxHist(etat, e.id, k), p.prev);
+    return max ? { ...c, max } : c;
+  };
+  const rpeDe = (id: string) => (noRPE(id) ? 0 : 10 - rir);
+  const faits = cles.filter((k, j) => etat.LOG[k]?.ex === ex[j].id && etat.LOG[k]?.done).length;
+  const ouvert = ouvertChoisi === undefined ? (cles.find((k, j) => !(etat.LOG[k]?.ex === ex[j].id && etat.LOG[k]?.done)) ?? null) : ouvertChoisi;
+  const fin = (k: string) => enchainer({ k, cles, titre: nom, setOuvert });
+  const enchainement = (j: number) => {
+    const p = partenaire(ex, j);
+    if (p < 0) return {};
+    return {
+      enchaine: ex[j].sup ? EX[ex[p].id]?.n : undefined,
+      onValide: () => {
+        const k = cles[p], L = useRepere.getState().etat.LOG[k];
+        if (L?.ex === ex[p].id && L.done) return;
+        setOuvert(k);
+        setTimeout(() => { const el = document.getElementById("ex-" + k); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 76, behavior: "smooth" }); }, 350);
+      },
+    };
+  };
+  const carte = (el: Element) => {
+    if (el.t !== "ex") return null;
+    const j = el.i, e = ex[j], l = S.ex[j], c = ctx(j);
+    if (!c) return null;
+    const x = EX[e.id], L = etat.LOG[c.k]?.ex === e.id ? journalActif(etat.LOG[c.k]) : undefined, r = rpeDe(e.id);
+    const reps = l.dose.reps[0] === l.dose.reps[1] ? l.dose.reps[0] : `${l.dose.reps[0]}–${l.dose.reps[1]}`;
+    return (
+      <ExerciceCarte
+        key={c.k} ancre={c.k}
+        num={j + 1} id={e.id} prescr={prescription(x, e.s, reps, L ? undefined : c.base?.v)} repos={e.p} rpe={r} ro={e.ro} variation={L ? 0 : variationDe(c)} L={L} n={e.s} ouvert={ouvert === c.k}
+        onToggle={() => { tactile(5); setOuvert(ouvert === c.k ? null : c.k); }}
+        onFiche={() => setFiche({ id: e.id, idx: -1, pres: [e.s, e.r, e.p], libelle: tr("Oxa Plan"), rpe: r || undefined })}
+        onTout={() => { tactile(12); muter((E) => act.toutCocher(E, c)); if (!L?.done && useRepere.getState().etat.LOG[c.k]?.done) { if (r) setOuvert(c.k); else fin(c.k); } }}
+      >
+        <TableauSeries c={c} rpe={r} onReplier={() => setOuvert(null)} onFini={() => fin(c.k)} garder={() => setOuvert(c.k)} {...enchainement(j)} />
+      </ExerciceCarte>
+    );
+  };
+  return (
+    <Cadre
+      surtitre={<>{tr("Bloc {n} · semaine {s}", { n, s: semaine })} · <span className="num text-[13px]">{tr("RIR {r}", { r: rir })}</span></>}
+      titre={nom} faits={faits} total={cles.length} sect={sect} setSect={setSect}
+      entete={<Muscles ids={ex.map((e) => e.id)} />}
+    >
+      <PartieEnFeuille ouvert={sect === 0} onClose={() => setSect(1)} titre={tr("Échauffement")}>
+        <Echauffement ids={ex.map((e) => e.id)} onFiche={(id) => { setSect(1); setFiche({ id, idx: -1, pres: [1, 10, "—"], libelle: tr("échauffement") }); }} />
+      </PartieEnFeuille>
+      <PartieEnFeuille ouvert={sect === 2} onClose={() => setSect(1)} titre={tr("Collation")}>
+        <Collation obj={P.profil.objectif} />
+      </PartieEnFeuille>
+      <div className={cn("flex flex-col gap-2.5 px-4", premiere && "entree")}>
+        {(sj.courte || sj.reprise) && (
+          <p className="rounded-2xl bg-plate-soft px-4 py-3 text-[14px] leading-relaxed">
+            {sj.reprise ? tr("Reprise après une pause : moins de séries et plus de marge cette semaine.") : tr("Version {m} min : les principaux restent.", { m: sj.courte!.minutes })}
+          </p>
+        )}
+        <FormeDuJour cles={cles} />
+        {avecSupersets(ex.map((e, i) => ({ t: "ex" as const, e, i })), carte, (a, enfants) => <CadreSuperset key={"ss" + a.i}>{enfants}</CadreSuperset>)}
+        <p className="px-2 pt-1 text-center text-[12.5px] leading-relaxed text-muted-foreground">
+          {tr("Effort visé")}{" "}<b className="font-semibold text-foreground">{tr("RIR {r}", { r: rir })}</b> : {rirTxt(10 - rir)}{" "}{tr("à la fin de chaque série.")}{" "}
+          {tr("Dans la fourchette, ajoute des répétitions, puis de la charge.")}
+        </p>
+        {faits < cles.length && <div className="mt-2 mb-28"><BoutonArreter s={cle} nom={nom} onArretee={() => router.replace("/entrainement/programme")} /></div>}
+      </div>
+      {ouvert && (() => {
+        const m = cles.indexOf(ouvert), c = m >= 0 ? ctx(m) : null;
+        const ss = m >= 0 && partenaire(ex, m) >= 0 ? tr("Superset · {l}", { l: ex[m].sup ? "A" : "B" }) : undefined;
+        return <BarreSerie c={c} rpe={c ? rpeDe(c.id) : 0} garder={() => setOuvert(ouvert)} etiquette={ss} {...(m >= 0 ? enchainement(m) : {})} onFini={() => fin(ouvert)} />;
+      })()}
+      <FicheExercice fiche={fiche} onClose={() => setFiche(null)} />
+    </Cadre>
+  );
+}
+
 function Introuvable() {
   return (
     <>
@@ -459,14 +564,16 @@ function Introuvable() {
 }
 
 function Seance() {
-  const q = useSearchParams(), l = q.get("l"), demo = q.get("demo") === "1" && !!useRepere.getState().avantDemo;
+  const q = useSearchParams(), l = q.get("l"), v3 = q.get("v3")?.split(".").map(Number), demo = q.get("demo") === "1" && !!useRepere.getState().avantDemo;
   const router = useRouter();
   /* démonstration (Visites guidées › Ta séance) : en quittant la page, l'état d'avant revient */
   useEffect(() => (demo ? finDemoEnQuittant(() => location.pathname.includes("/entrainement/seance") && location.search.includes("demo=1")) : undefined), [demo]);
   return (
     <>
       {demo && <BandeauDemo onQuitter={() => router.replace("/entrainement" as Route)} />}
-      {l != null ? <SeanceLibre i={Number(l)} /> : <SeancePlan />}
+      {v3?.length === 3 && v3.every(Number.isInteger)
+        ? <SeanceV3 n={v3[0]} semaine={v3[1]} index={v3[2]} minutes={Number(q.get("m")) || minutesGardees(cleSeance(v3[0], v3[1], v3[2]))} />
+        : l != null ? <SeanceLibre i={Number(l)} /> : <SeancePlan />}
       <VisiteSeance force={demo} />
     </>
   );

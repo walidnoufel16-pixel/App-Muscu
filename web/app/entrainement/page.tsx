@@ -8,7 +8,7 @@
 import { CarteConnu } from "@/components/repere/carte-connu";
 import { AvatarProfil } from "@/components/repere/avatar-profil";
 import { loc, tr } from "@/lib/i18n";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { EnTete } from "@/components/repere/en-tete";
 import { Reprise } from "@/components/repere/motivation";
 import { FeuillesAgenda, type Feuille } from "@/components/repere/agenda";
@@ -20,7 +20,8 @@ import { jourDe } from "@/lib/logic/historique";
 import { useRepere } from "@/lib/store";
 import { usePremiereVisite } from "@/lib/entree";
 import { cn } from "@/lib/utils";
-import { useProgrammeActif } from "@/lib/fonctionnalites";
+import { useOxaPlan3, useProgrammeActif } from "@/lib/fonctionnalites";
+import { vueProgramme } from "@/lib/logic/plan3/programme";
 import { LigneRecuperation } from "@/components/repere/recuperation";
 import { AccueilSuivi, CarteModeSuivi } from "@/components/repere/accueil-suivi";
 import { enSuivi } from "@/lib/logic/mode";
@@ -38,7 +39,12 @@ export default function PageEntrainement() {
   const debutant = !etat.HIST?.length && !etat.CARDIO?.length && !etat.SORTIES?.length && !etat.AGENDA?.length;
 
   const epingles = useEpingles();
-  const detail = enProgramme && !etat.FINI ? { programme: tr("Semaine {a} sur 8 · {b}/{c}", { a: wk + 1, b: faites, c: socle.length }) } : {};
+  /* Oxa Plan v3 (interrupteur) : le bloc et la semaine en cours */
+  const v3 = useOxaPlan3();
+  const vue3 = useMemo(() => (v3 && etat.PROG ? vueProgramme(etat.PROG, etat.HIST || [], Date.parse(auj + "T12:00")) : null), [v3, etat.PROG, etat.HIST, auj]);
+  const detail = vue3
+    ? { programme: vue3.fini ? tr("Bloc {n} terminé · ton bilan", { n: vue3.bloc.n }) : tr("Bloc {n} · semaine {a} sur {b} · {c}/{d}", { n: vue3.bloc.n, a: vue3.semaine, b: vue3.bloc.semaines, c: vue3.faites.size, d: vue3.seances.length }) }
+    : !v3 && enProgramme && !etat.FINI ? { programme: tr("Semaine {a} sur 8 · {b}/{c}", { a: wk + 1, b: faites, c: socle.length }) } : {};
   const date = new Date(auj + "T12:00").toLocaleDateString(loc(), { weekday: "long", day: "numeric", month: "long" });
   const pseudo = useRepere((s) => s.pseudo);
 

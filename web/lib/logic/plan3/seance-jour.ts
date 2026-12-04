@@ -65,16 +65,17 @@ export function raccourcirJour(ex: LigneSquelette[], minutes: number, debutant: 
 }
 
 /** Séance du jour : la première de la semaine du bloc pas encore faite (null si la semaine est faite
-    ou le bloc fini). `minutes` : temps disponible aujourd'hui, s'il est plus court que la durée prévue. */
+    ou le bloc fini). `minutes` : temps disponible aujourd'hui, s'il est plus court que la durée prévue.
+    `choisie` : une séance précise de la semaine (celle qu'on est en train de faire), faite ou non. */
 export function seanceDuJour(
-  bloc: Bloc, p: ProfilPlan, duree: number, H: LigneHist[], maintenant: number, minutes?: number,
+  bloc: Bloc, p: ProfilPlan, duree: number, H: LigneHist[], maintenant: number, minutes?: number, choisie?: number,
 ): SeanceJour | null {
   const semaine = semaineDuBloc(bloc, maintenant);
   if (semaine > bloc.semaines || bloc.fin) return null;
   const S = semaineDe(bloc, p, duree, semaine);
   const faites = new Set(H.filter((l) => l.s.startsWith(cleSeance(bloc.n, semaine, 0).slice(0, -1))).map((l) => Number(l.s.split("|")[3])));
-  const index = S.findIndex((_, i) => !faites.has(i));
-  if (index < 0) return null;
+  const index = choisie ?? S.findIndex((_, i) => !faites.has(i));
+  if (index < 0 || !S[index]) return null;
   const s = S[index];
 
   // pause de plus de PAUSE_JOURS jours (le bloc avait commencé avant) : reprise allégée
