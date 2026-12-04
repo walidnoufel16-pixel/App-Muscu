@@ -1,7 +1,8 @@
 "use client";
 
 /* Programme : les huit semaines (on choisit celle qu'on suit), les séances de
-   la semaine choisie, puis la synthèse de ce que Repère a construit. */
+   la semaine choisie, puis la synthèse de ce que Repère a construit.
+   Interrupteur Oxa Plan v3 allumé : le programme par blocs (components/repere/programme-v3.tsx). */
 import { tr } from "@/lib/i18n";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -11,11 +12,24 @@ import { Retour } from "@/components/repere/retour";
 import { titreProgramme } from "@/components/repere/synthese";
 import { ToutLeProgramme } from "@/components/repere/programme-vues";
 import { useRepere } from "@/lib/store";
-import { useProgrammeActif } from "@/lib/fonctionnalites";
+import { useOxaPlan3, useProgrammeActif } from "@/lib/fonctionnalites";
+import { ProgrammeV3 } from "@/components/repere/programme-v3";
 import { AVANT } from "@/lib/nav";
 
 
 export default function PageProgramme() {
+  return useOxaPlan3() ? <PageV3 /> : <PageV2 />;
+}
+
+/* même garde d'accès que la v2 */
+function PageV3() {
+  const router = useRouter();
+  const prog = useProgrammeActif();
+  useEffect(() => { if (!prog) router.replace("/entrainement"); }, [prog, router]);
+  return <ProgrammeV3 />;
+}
+
+function PageV2() {
   const router = useRouter();
   /* programme sur 8 semaines mis de côté : retour aux séances libres */
   const prog = useProgrammeActif();

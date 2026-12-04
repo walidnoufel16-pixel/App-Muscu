@@ -6,6 +6,8 @@ import { tr } from "@/lib/i18n";
 import { EX } from "@/lib/data/exercices";
 import { MUSC, PAT2MUSC } from "@/lib/data/referentiels";
 import { okDe, titreSeance, week } from "./core";
+import { seanceDeCle } from "./cle-seance";
+import { nomSeanceV3 } from "./plan3/libelles";
 import type { Etat, HistoCardio, Journal } from "./types";
 
 /** Par exercice : [1RM estimé, volume, meilleure charge, reps à cette charge, séries validées]. */
@@ -65,6 +67,10 @@ export function perfDe(L: Journal): PerfEx | null {
 export function nomSeance(E: Etat, s: string) {
   const [a, b] = s.split("|");
   if (a === "L") return E.SEANCES[+b]?.nom || tr("Séance libre");
+  if (a === "v3") {
+    const [, n, , i] = s.split("|"), S = E.PROG?.blocs.find((x) => x.n === +n)?.seances[+i];
+    return S ? nomSeanceV3(S) : tr("Séance");
+  }
   const S = week(E)[+b];
   return S ? titreSeance(S.t) : tr("Séance");
 }
@@ -111,7 +117,7 @@ export function joursSeance(E: Etat, s: string): Record<string, string> {
     (séance complétée après minuit). Les deux jours concernés sont recalculés. */
 export function redater(E: Etat): LigneHist[] {
   let H = E.HIST || [];
-  const seances = new Set(Object.keys(E.LOG).map((k) => k.split("|").slice(0, 2).join("|")));
+  const seances = new Set(Object.keys(E.LOG).map((k) => seanceDeCle(k)));
   for (const s of seances) {
     const jours = joursSeance(E, s), aRefaire = new Set<string>();
     /* seulement s'il existe encore une ligne au jour de validation : une fois réparé, on ne recalcule plus */
@@ -178,7 +184,7 @@ export function reconstruire(E: Etat): LigneHist[] {
   for (const k in E.LOG) {
     const L = E.LOG[k];
     if (!L?.ts || !(L.series || []).some((x) => okDe(L, x))) continue;
-    const s = k.split("|").slice(0, 2).join("|");
+    const s = seanceDeCle(k);
     paires.add(s + "#" + joursSeance(E, s)[k]);
   }
   let H: LigneHist[] = [];
