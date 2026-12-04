@@ -68,8 +68,8 @@ export function nomSeance(E: Etat, s: string) {
   const [a, b] = s.split("|");
   if (a === "L") return E.SEANCES[+b]?.nom || tr("Séance libre");
   if (a === "v3") {
-    const [, n, , i] = s.split("|"), S = E.PROG?.blocs.find((x) => x.n === +n)?.seances[+i];
-    return S ? nomSeanceV3(S) : tr("Séance");
+    const [, n, , i] = s.split("|"), B = E.PROG?.blocs.find((x) => x.n === +n), S = B?.seances[+i];
+    return S ? nomSeanceV3(S, B!.seances) : tr("Séance");
   }
   const S = week(E)[+b];
   return S ? titreSeance(S.t) : tr("Séance");
