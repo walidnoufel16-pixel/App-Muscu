@@ -1,0 +1,327 @@
+{
+ "profil": {
+  "objectif": 0,
+  "niveau": "intermediaire",
+  "materiel": 0,
+  "acc": [],
+  "barre": true,
+  "blessures": [],
+  "exclus": [],
+  "prio": [
+   "Pectoraux"
+  ]
+ },
+ "options": {
+  "jours": [
+   0,
+   1,
+   3,
+   4
+  ],
+  "duree": 60
+ },
+ "bloc": {
+  "n": 1,
+  "type": "hypertrophie",
+  "debut": 0,
+  "semaines": 5,
+  "seances": [
+   {
+    "jour": 0,
+    "type": "haut",
+    "lettre": "A",
+    "ex": [
+     {
+      "id": "dc",
+      "muscle": "pec",
+      "role": "principal",
+      "series": 5
+     },
+     {
+      "id": "tp",
+      "muscle": "dorsal",
+      "role": "principal",
+      "series": 4
+     },
+     {
+      "id": "dmh",
+      "muscle": "deltAnt",
+      "role": "principal",
+      "series": 3
+     },
+     {
+      "id": "tps1",
+      "muscle": "dosEp",
+      "role": "complement",
+      "series": 2
+     },
+     {
+      "id": "scap",
+      "muscle": "deltLat",
+      "role": "isolation",
+      "series": 3,
+      "sup": 1
+     },
+     {
+      "id": "curlb",
+      "muscle": "biceps",
+      "role": "isolation",
+      "series": 3
+     },
+     {
+      "id": "tricor",
+      "muscle": "triceps",
+      "role": "isolation",
+      "series": 2,
+      "sup": 1
+     },
+     {
+      "id": "oisc",
+      "muscle": "deltPost",
+      "role": "isolation",
+      "series": 2
+     }
+    ]
+   },
+   {
+    "jour": 1,
+    "type": "bas",
+    "lettre": "A",
+    "ex": [
+     {
+      "id": "sql",
+      "muscle": "quadri",
+      "role": "principal",
+      "series": 5
+     },
+     {
+      "id": "rmh",
+      "muscle": "ischio",
+      "role": "principal",
+      "series": 5
+     },
+     {
+      "id": "bulsm",
+      "muscle": "quadri",
+      "role": "complement",
+      "series": 2,
+      "sup": 1
+     },
+     {
+      "id": "lcas",
+      "muscle": "ischio",
+      "role": "isolation",
+      "series": 2
+     },
+     {
+      "id": "mol",
+      "muscle": "mollets",
+      "role": "isolation",
+      "series": 4,
+      "sup": 1
+     },
+     {
+      "id": "rgen",
+      "muscle": "abdos",
+      "role": "gainage",
+      "series": 3
+     },
+     {
+      "id": "molA",
+      "muscle": "mollets",
+      "role": "isolation",
+      "series": 4
+     }
+    ]
+   },
+   {
+    "jour": 3,
+    "type": "haut",
+    "lettre": "B",
+    "ex": [
+     {
+      "id": "ra",
+      "muscle": "dosEp",
+      "role": "principal",
+      "series": 5
+     },
+     {
+      "id": "dmm",
+      "muscle": "deltAnt",
+      "role": "principal",
+      "series": 3
+     },
+     {
+      "id": "chpi",
+      "muscle": "pec",
+      "role": "complement",
+      "series": 4,
+      "sup": 1
+     },
+     {
+      "id": "tpsu",
+      "muscle": "dorsal",
+      "role": "complement",
+      "series": 4
+     },
+     {
+      "id": "el",
+      "muscle": "deltLat",
+      "role": "isolation",
+      "series": 4,
+      "sup": 1
+     },
+     {
+      "id": "extdb",
+      "muscle": "triceps",
+      "role": "isolation",
+      "series": 2
+     },
+     {
+      "id": "curlc",
+      "muscle": "biceps",
+      "role": "isolation",
+      "series": 2,
+      "sup": 1
+     },
+     {
+      "id": "oisi",
+      "muscle": "deltPost",
+      "role": "isolation",
+      "series": 4
+     }
+    ]
+   },
+   {
+    "jour": 4,
+    "type": "bas",
+    "lettre": "B",
+    "ex": [
+     {
+      "id": "gm",
+      "muscle": "ischio",
+      "role": "principal",
+      "series": 4
+     },
+     {
+      "id": "sqh",
+      "muscle": "quadri",
+      "role": "principal",
+      "series": 5
+     },
+     {
+      "id": "ht",
+      "muscle": "fessiers",
+      "role": "complement",
+      "series": 2
+     },
+     {
+      "id": "lext",
+      "muscle": "quadri",
+      "role": "isolation",
+      "series": 2,
+      "sup": 1
+     },
+     {
+      "id": "molab",
+      "muscle": "mollets",
+      "role": "isolation",
+      "series": 4
+     },
+     {
+      "id": "situp",
+      "muscle": "abdos",
+      "role": "gainage",
+      "series": 3,
+      "sup": 1
+     },
+     {
+      "id": "lomsol",
+      "muscle": "lombaires",
+      "role": "gainage",
+      "series": 3
+     }
+    ]
+   }
+  ],
+  "cibles": {
+   "pec": [
+    12,
+    18
+   ],
+   "dorsal": [
+    10,
+    14
+   ],
+   "dosEp": [
+    10,
+    14
+   ],
+   "deltAnt": [
+    10,
+    14
+   ],
+   "deltLat": [
+    10,
+    14
+   ],
+   "deltPost": [
+    10,
+    14
+   ],
+   "biceps": [
+    10,
+    14
+   ],
+   "triceps": [
+    10,
+    14
+   ],
+   "quadri": [
+    10,
+    14
+   ],
+   "ischio": [
+    10,
+    14
+   ],
+   "fessiers": [
+    10,
+    14
+   ],
+   "mollets": [
+    10,
+    14
+   ],
+   "abdos": [
+    5,
+    7
+   ],
+   "lombaires": [
+    5,
+    7
+   ],
+   "adducteurs": [
+    0,
+    0
+   ],
+   "avantBras": [
+    0,
+    0
+   ],
+   "trapezes": [
+    0,
+    0
+   ]
+  },
+  "raison": "depart",
+  "alerte": {
+   "muscles": [
+    "pec",
+    "deltPost"
+   ],
+   "minutes": 5,
+   "jourEnPlus": true
+  }
+ }
+}

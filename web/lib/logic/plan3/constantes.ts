@@ -64,3 +64,63 @@ export const TOLERANCE_DUREE = 5;
 
 /** Durées de séance proposées, en minutes. */
 export const DUREES_SEANCE = [30, 45, 60, 75, 90] as const;
+
+/* ---------------- §4.4 et §5 Dosage et blocs ---------------- */
+
+export type TypeBloc = "fondation" | "hypertrophie" | "force" | "maintien" | "allegement";
+
+/** Durée prévue d'un bloc en semaines, semaine d'allègement comprise quand il y en a une. */
+export const SEMAINES_BLOC: Record<TypeBloc, number> = { fondation: 4, hypertrophie: 5, force: 5, maintien: 4, allegement: 1 };
+
+/** Blocs qui finissent par une semaine d'allègement (la dernière). */
+export const AVEC_ALLEGEMENT: ReadonlySet<TypeBloc> = new Set<TypeBloc>(["hypertrophie", "force"]);
+
+/** Semaine d'allègement : part des séries retirées (−40 %) et RIR visé. */
+export const ALLEGEMENT = { retire: 0.4, rir: 4 };
+
+/** Maintien : part du volume de départ gardée (⅓ à ½), intensité gardée. */
+export const PART_MAINTIEN = 0.5;
+
+/** RIR visé semaine par semaine (hors allègement) ; la dernière valeur sert au-delà. */
+export const RIR_SEMAINE: Record<Exclude<TypeBloc, "allegement">, number[]> = {
+  fondation: [3, 3, 3, 3],
+  hypertrophie: [3, 2, 2, 1],
+  force: [2, 2, 1, 1],
+  maintien: [2],
+};
+
+/** Répétitions selon l'objectif (0 muscle, 1 force, 2 s'affiner, 3 forme) : [principaux, accessoires].
+    Repris de REPS_OBJ (supabase/functions/generer). */
+export const REPS_OBJ: [number, number][][] = [
+  [[6, 10], [10, 15]],
+  [[3, 6], [6, 10]],
+  [[8, 12], [12, 15]],
+  [[8, 12], [10, 15]],
+];
+/** Bloc fondation : des répétitions moyennes sur les principaux, pour apprendre le geste. */
+export const REPS_FONDATION: [number, number] = [8, 12];
+/** Bloc force : répétitions des principaux semaine après semaine (elles baissent, la charge monte). */
+export const REPS_FORCE: [number, number][] = [[5, 6], [4, 6], [4, 5], [3, 5]];
+/** Gainage tenu, en secondes ; gainage en répétitions. */
+export const TENUE: [number, number] = [30, 45];
+export const REPS_GAINAGE: [number, number] = [10, 15];
+
+/** Séries d'un exercice à la construction (avant le remplissage jusqu'à la durée). */
+export const SERIES_DEPART: Record<RoleTemps, number> = { lourd: 3, principal: 3, complement: 2, isolation: 2, gainage: 2 };
+/** Séries au plus par exercice et par séance. */
+export const SERIES_MAX: Record<"debutant" | "autre", Record<RoleTemps, number>> = {
+  debutant: { lourd: 4, principal: 4, complement: 3, isolation: 3, gainage: 3 },
+  autre: { lourd: 5, principal: 5, complement: 4, isolation: 4, gainage: 3 },
+};
+/** Séries au moins quand il faut raccourcir la séance. */
+export const SERIES_MIN = 2;
+
+/** Abdominaux et lombaires : part de la cible des grands muscles (le gainage et les mouvements lourds
+    les font déjà travailler). */
+export const PART_TRONC = 0.5;
+
+/** Sport à côté (trait jambes, épaules, tirage de SPORTS) : séries retirées par niveau du trait. */
+export const RETRAIT_SPORT = 2;
+
+/** Message « pas assez de temps » : temps moyen d'une série à ajouter, en secondes. */
+export const SECONDES_SERIE_AJOUTEE = 130;
