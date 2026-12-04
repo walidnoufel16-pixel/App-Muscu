@@ -527,25 +527,17 @@ class _EcranQuestionnaireCourseState extends State<EcranQuestionnaireCourse> {
                     style: TextStyle(fontSize: 13, color: c.onSurfaceVariant)),
               ),
             const SizedBox(height: 10),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisSpacing: 8,
-              mainAxisSpacing: 8,
-              childAspectRatio: 2.4,
-              children: [
-                tuile('Niveau actuel', chronoTxt(prevu)),
-                tuile('Objectif fin de plan', chronoTxt(objectifChrono(obj, _ref, cal.semaines))),
-                if (hyrox) ...[
-                  tuile('Allure Hyrox', allureTxt(allureHyrox(A))),
-                  tuile('Ateliers', '≈ ${jr(tempsAteliers(V) / 60)} min'),
-                ] else ...[
-                  tuile('Seuil', allureTxt(A.seuil)),
-                  tuile('Fractionné', allureTxt(A.vma)),
-                ],
-              ],
-            ),
+            Row(children: [
+              Expanded(child: tuile('Niveau actuel', chronoTxt(prevu))),
+              const SizedBox(width: 8),
+              Expanded(child: tuile('Objectif fin de plan', chronoTxt(objectifChrono(obj, _ref, cal.semaines)))),
+            ]),
+            const SizedBox(height: 8),
+            Row(children: [
+              Expanded(child: tuile(hyrox ? 'Allure Hyrox' : 'Seuil', allureTxt(hyrox ? allureHyrox(A) : A.seuil))),
+              const SizedBox(width: 8),
+              Expanded(child: tuile(hyrox ? 'Ateliers' : 'Fractionné', hyrox ? '≈ ${jr(tempsAteliers(V) / 60)} min' : allureTxt(A.vma))),
+            ]),
             const SizedBox(height: 8),
             tuile("Footing, plage d'endurance", '${plageFacile(A)} /km'),
             if (alerte != null)
