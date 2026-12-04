@@ -1,0 +1,106 @@
+{
+ "haut-45": {
+  "elements": [
+   {
+    "id": "dc",
+    "series": 3,
+    "role": "principal"
+   },
+   {
+    "id": "tr",
+    "series": 3,
+    "role": "principal"
+   },
+   {
+    "id": "dmh",
+    "series": 3,
+    "role": "principal"
+   },
+   [
+    {
+     "id": "curlh",
+     "series": 3,
+     "role": "isolation"
+    },
+    {
+     "id": "tri",
+     "series": 3,
+     "role": "isolation"
+    }
+   ]
+  ],
+  "secondes": 2655
+ },
+ "bas-60": {
+  "elements": [
+   {
+    "id": "sq",
+    "series": 4,
+    "role": "principal"
+   },
+   {
+    "id": "rm",
+    "series": 3,
+    "role": "principal"
+   },
+   {
+    "id": "fe",
+    "series": 3,
+    "role": "complement"
+   },
+   {
+    "id": "lc",
+    "series": 3,
+    "role": "isolation"
+   },
+   {
+    "id": "mol",
+    "series": 3,
+    "role": "isolation"
+   },
+   {
+    "id": "gai",
+    "series": 3,
+    "role": "gainage"
+   }
+  ],
+  "secondes": 3235
+ },
+ "force-75": {
+  "elements": [
+   {
+    "id": "sq",
+    "series": 5,
+    "role": "lourd"
+   },
+   {
+    "id": "dc",
+    "series": 5,
+    "role": "lourd"
+   },
+   {
+    "id": "rw",
+    "series": 4,
+    "role": "complement"
+   },
+   {
+    "id": "el",
+    "series": 3,
+    "role": "isolation"
+   },
+   [
+    {
+     "id": "curlh",
+     "series": 2,
+     "role": "isolation"
+    },
+    {
+     "id": "tri",
+     "series": 2,
+     "role": "isolation"
+    }
+   ]
+  ],
+  "secondes": 4220
+ }
+}

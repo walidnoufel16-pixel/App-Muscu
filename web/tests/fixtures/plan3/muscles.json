@@ -1,0 +1,926 @@
+{
+ "dc": {
+  "pec": 1,
+  "deltAnt": 0.5,
+  "triceps": 0.5
+ },
+ "dh": {
+  "pec": 1,
+  "deltAnt": 0.5,
+  "triceps": 0.5
+ },
+ "pomp": {
+  "pec": 1,
+  "deltAnt": 0.5,
+  "triceps": 0.5
+ },
+ "dip": {
+  "pec": 1,
+  "deltAnt": 0.5,
+  "triceps": 0.5
+ },
+ "dm": {
+  "deltAnt": 1,
+  "deltLat": 0.5,
+  "triceps": 0.5
+ },
+ "dmh": {
+  "deltAnt": 1,
+  "deltLat": 0.5,
+  "triceps": 0.5
+ },
+ "pv3": {
+  "deltAnt": 1,
+  "deltLat": 0.5,
+  "triceps": 0.5
+ },
+ "tr": {
+  "dorsal": 1,
+  "dosEp": 0.5,
+  "biceps": 0.5
+ },
+ "tp": {
+  "dorsal": 1,
+  "dosEp": 0.5,
+  "biceps": 0.5
+ },
+ "rw": {
+  "dorsal": 0.5,
+  "dosEp": 1,
+  "deltPost": 0.5,
+  "biceps": 0.5
+ },
+ "rh": {
+  "dorsal": 0.5,
+  "dosEp": 1,
+  "deltPost": 0.5,
+  "biceps": 0.5
+ },
+ "ra": {
+  "dorsal": 0.5,
+  "dosEp": 1,
+  "deltPost": 0.5,
+  "biceps": 0.5
+ },
+ "sq": {
+  "quadri": 1,
+  "fessiers": 0.5
+ },
+ "pr": {
+  "quadri": 1,
+  "fessiers": 0.5
+ },
+ "fe": {
+  "quadri": 1,
+  "fessiers": 0.5
+ },
+ "rm": {
+  "ischio": 1,
+  "fessiers": 0.5,
+  "lombaires": 0.5
+ },
+ "ht": {
+  "ischio": 0.5,
+  "fessiers": 1
+ },
+ "el": {
+  "deltLat": 1,
+  "trapezes": 0.5
+ },
+ "fp": {
+  "dosEp": 0.5,
+  "deltPost": 1
+ },
+ "cu": {
+  "biceps": 1,
+  "avantBras": 0.5
+ },
+ "tri": {
+  "triceps": 1
+ },
+ "gai": {
+  "abdos": 1,
+  "lombaires": 0.5
+ },
+ "rj": {
+  "abdos": 1
+ },
+ "lom": {
+  "ischio": 0.5,
+  "fessiers": 0.5,
+  "lombaires": 1
+ },
+ "ram": {},
+ "hip": {},
+ "tho": {},
+ "dci": {
+  "pec": 1,
+  "deltAnt": 0.5,
+  "triceps": 0.5
+ },
+ "dhi": {
+  "pec": 1,
+  "deltAnt": 0.5,
+  "triceps": 0.5
+ },
+ "ecart": {
+  "pec": 1
+ },
+ "arn": {
+  "deltAnt": 1,
+  "deltLat": 0.5,
+  "triceps": 0.5
+ },
+ "trs": {
+  "dorsal": 1,
+  "dosEp": 0.5,
+  "biceps": 0.5
+ },
+ "tpn": {
+  "dorsal": 1,
+  "dosEp": 0.5,
+  "biceps": 0.5
+ },
+ "tps": {
+  "dorsal": 0.5,
+  "dosEp": 1,
+  "deltPost": 0.5,
+  "biceps": 0.5
+ },
+ "rw2": {
+  "dorsal": 0.5,
+  "dosEp": 1,
+  "deltPost": 0.5,
+  "biceps": 0.5
+ },
+ "fb": {
+  "quadri": 1,
+  "fessiers": 0.5
+ },
+ "lext": {
+  "quadri": 1
+ },
+ "sqf": {
+  "quadri": 1,
+  "fessiers": 0.5
+ },
+ "lc": {
+  "ischio": 1
+ },
+ "gm": {
+  "ischio": 1,
+  "fessiers": 0.5,
+  "lombaires": 0.5
+ },
+ "sdt": {
+  "quadri": 0.5,
+  "ischio": 1,
+  "fessiers": 1,
+  "lombaires": 0.5,
+  "avantBras": 0.5,
+  "trapezes": 0.5
+ },
+ "elf": {
+  "deltAnt": 1
+ },
+ "rmf": {
+  "dosEp": 0.5,
+  "deltPost": 1
+ },
+ "rot": {},
+ "curlb": {
+  "biceps": 1,
+  "avantBras": 0.5
+ },
+ "mart": {
+  "biceps": 1,
+  "avantBras": 0.5
+ },
+ "pup": {
+  "biceps": 1,
+  "avantBras": 0.5
+ },
+ "dipt": {
+  "pec": 0.5,
+  "deltAnt": 0.5,
+  "triceps": 1
+ },
+ "nuq": {
+  "triceps": 1
+ },
+ "bdips": {
+  "pec": 0.5,
+  "deltAnt": 0.5,
+  "triceps": 1
+ },
+ "plat": {
+  "abdos": 1
+ },
+ "crp": {
+  "abdos": 1
+ },
+ "cr": {
+  "abdos": 1
+ },
+ "sup": {
+  "ischio": 0.5,
+  "fessiers": 0.5,
+  "lombaires": 1
+ },
+ "corde": {},
+ "enf": {},
+ "mol": {
+  "mollets": 1
+ },
+ "molA": {
+  "mollets": 1
+ },
+ "molP": {
+  "mollets": 1
+ },
+ "shr": {
+  "trapezes": 1
+ },
+ "shrH": {
+  "trapezes": 1
+ },
+ "tir": {
+  "deltLat": 1,
+  "trapezes": 0.5
+ },
+ "poi": {
+  "avantBras": 1
+ },
+ "poiI": {
+  "avantBras": 1
+ },
+ "ferm": {
+  "abdos": 0.5,
+  "avantBras": 1,
+  "trapezes": 0.5
+ },
+ "add": {
+  "adducteurs": 1
+ },
+ "sumo": {
+  "quadri": 0.5,
+  "fessiers": 0.5,
+  "adducteurs": 1
+ },
+ "molh": {
+  "mollets": 1
+ },
+ "molp": {
+  "mollets": 1
+ },
+ "mol1": {
+  "mollets": 1
+ },
+ "elp": {
+  "deltLat": 1
+ },
+ "scap": {
+  "deltAnt": 0.5,
+  "deltLat": 1
+ },
+ "dbug": {
+  "abdos": 1
+ },
+ "pal": {
+  "abdos": 1
+ },
+ "rkp": {
+  "ischio": 0.5,
+  "fessiers": 0.5,
+  "lombaires": 1,
+  "trapezes": 0.5
+ },
+ "lomsol": {
+  "ischio": 0.5,
+  "fessiers": 0.5,
+  "lombaires": 1
+ },
+ "tirp": {
+  "deltLat": 1,
+  "trapezes": 0.5
+ },
+ "poih": {
+  "avantBras": 1
+ },
+ "poiinv": {
+  "avantBras": 1
+ },
+ "addsol": {
+  "adducteurs": 1
+ },
+ "sqlat": {
+  "quadri": 0.5,
+  "fessiers": 0.5,
+  "adducteurs": 1
+ },
+ "ois": {
+  "dosEp": 0.5,
+  "deltPost": 1
+ },
+ "crinv": {
+  "abdos": 1
+ },
+ "russ": {
+  "abdos": 1
+ },
+ "pont": {
+  "ischio": 0.5,
+  "fessiers": 1
+ },
+ "pont1": {
+  "ischio": 0.5,
+  "fessiers": 1
+ },
+ "kick": {
+  "fessiers": 1
+ },
+ "pth": {
+  "ischio": 0.5,
+  "fessiers": 1
+ },
+ "bul": {
+  "quadri": 1,
+  "fessiers": 0.5
+ },
+ "mont": {
+  "quadri": 1,
+  "fessiers": 0.5
+ },
+ "sqpc": {
+  "quadri": 1,
+  "fessiers": 0.5
+ },
+ "fepc": {
+  "quadri": 1,
+  "fessiers": 0.5
+ },
+ "bfront": {
+  "triceps": 1
+ },
+ "extnh": {
+  "triceps": 1
+ },
+ "kickt": {
+  "triceps": 1
+ },
+ "curlp": {
+  "biceps": 1,
+  "avantBras": 0.5
+ },
+ "dmm": {
+  "deltAnt": 1,
+  "deltLat": 0.5,
+  "triceps": 0.5
+ },
+ "velo": {},
+ "scappu": {
+  "dorsal": 0.5,
+  "dosEp": 1
+ },
+ "pompe": {
+  "pec": 1,
+  "deltAnt": 0.5,
+  "triceps": 0.5
+ },
+ "pecdk": {
+  "pec": 1
+ },
+ "chpm": {
+  "pec": 1,
+  "deltAnt": 0.5,
+  "triceps": 0.5
+ },
+ "ecah": {
+  "pec": 1
+ },
+ "ecai": {
+  "pec": 1
+ },
+ "ecab": {
+  "pec": 1
+ },
+ "rwapp": {
+  "dorsal": 0.5,
+  "dosEp": 1,
+  "deltPost": 0.5,
+  "biceps": 0.5
+ },
+ "tbar": {
+  "dorsal": 0.5,
+  "dosEp": 1,
+  "deltPost": 0.5,
+  "biceps": 0.5,
+  "lombaires": 0.5
+ },
+ "rwm": {
+  "dorsal": 0.5,
+  "dosEp": 1,
+  "deltPost": 0.5,
+  "biceps": 0.5
+ },
+ "tbt": {
+  "dorsal": 1
+ },
+ "pull": {
+  "pec": 0.5,
+  "dorsal": 1
+ },
+ "oisp": {
+  "deltPost": 1
+ },
+ "pp": {
+  "deltAnt": 1,
+  "deltLat": 0.5,
+  "triceps": 0.5,
+  "quadri": 0.5
+ },
+ "dcs": {
+  "pec": 0.5,
+  "deltAnt": 0.5,
+  "triceps": 1
+ },
+ "dipm": {
+  "pec": 0.5,
+  "deltAnt": 0.5,
+  "triceps": 1
+ },
+ "curlc": {
+  "biceps": 1
+ },
+ "martc": {
+  "biceps": 1,
+  "avantBras": 0.5
+ },
+ "zott": {
+  "biceps": 1,
+  "avantBras": 0.5
+ },
+ "hack": {
+  "quadri": 1,
+  "fessiers": 0.5
+ },
+ "smith": {
+  "quadri": 1,
+  "fessiers": 0.5
+ },
+ "gob": {
+  "quadri": 1,
+  "fessiers": 0.5
+ },
+ "rmh": {
+  "ischio": 1,
+  "fessiers": 0.5,
+  "lombaires": 0.5
+ },
+ "sdts": {
+  "quadri": 0.5,
+  "ischio": 0.5,
+  "fessiers": 1,
+  "lombaires": 0.5,
+  "adducteurs": 0.5
+ },
+ "trap": {
+  "quadri": 1,
+  "ischio": 0.5,
+  "fessiers": 1,
+  "lombaires": 0.5,
+  "trapezes": 0.5
+ },
+ "abd": {
+  "fessiers": 1
+ },
+ "nord": {
+  "ischio": 1
+ },
+ "roue": {
+  "abdos": 1
+ },
+ "rgen": {
+  "abdos": 1
+ },
+ "mclimb": {
+  "abdos": 1
+ },
+ "ellip": {},
+ "stair": {},
+ "tapis": {},
+ "wgs": {},
+ "ischs": {},
+ "kbsw": {
+  "ischio": 0.5,
+  "fessiers": 1
+ },
+ "kbfs": {
+  "quadri": 1,
+  "fessiers": 0.5
+ },
+ "kbsdt1": {
+  "ischio": 1,
+  "fessiers": 0.5,
+  "lombaires": 0.5
+ },
+ "kbdm": {
+  "deltAnt": 1,
+  "deltLat": 0.5,
+  "triceps": 0.5
+ },
+ "kbfp": {
+  "pec": 1,
+  "deltAnt": 0.5,
+  "triceps": 0.5
+ },
+ "kbrw": {
+  "dorsal": 0.5,
+  "dosEp": 1,
+  "deltPost": 0.5,
+  "biceps": 0.5
+ },
+ "kbhp": {
+  "fessiers": 0.5,
+  "trapezes": 1
+ },
+ "kbtgu": {
+  "deltAnt": 0.5,
+  "fessiers": 0.5,
+  "abdos": 1
+ },
+ "kbwm": {
+  "abdos": 1
+ },
+ "kbthr": {
+  "deltAnt": 1,
+  "triceps": 0.5,
+  "quadri": 1,
+  "fessiers": 0.5
+ },
+ "elpa": {
+  "dosEp": 0.5,
+  "deltPost": 1
+ },
+ "elrot": {},
+ "eldm": {
+  "deltAnt": 1,
+  "deltLat": 0.5,
+  "triceps": 0.5
+ },
+ "elel": {
+  "deltLat": 1
+ },
+ "elec": {
+  "pec": 1
+ },
+ "elsq": {
+  "quadri": 1,
+  "fessiers": 0.5
+ },
+ "elgm": {
+  "ischio": 1,
+  "fessiers": 0.5,
+  "lombaires": 0.5
+ },
+ "elpt": {
+  "ischio": 0.5,
+  "fessiers": 1
+ },
+ "elmw": {
+  "fessiers": 1
+ },
+ "eladd": {
+  "adducteurs": 1
+ },
+ "elmol": {
+  "mollets": 1
+ },
+ "elrm": {
+  "deltLat": 1,
+  "trapezes": 0.5
+ },
+ "eltr": {
+  "dorsal": 1,
+  "dosEp": 0.5,
+  "biceps": 0.5
+ },
+ "curlh": {
+  "biceps": 1,
+  "avantBras": 0.5
+ },
+ "curlez": {
+  "biceps": 1,
+  "avantBras": 0.5
+ },
+ "spid": {
+  "biceps": 1
+ },
+ "pupp": {
+  "biceps": 1
+ },
+ "pupm": {
+  "biceps": 1
+ },
+ "curlinv": {
+  "biceps": 0.5,
+  "avantBras": 1
+ },
+ "drag": {
+  "biceps": 1
+ },
+ "martx": {
+  "biceps": 1,
+  "avantBras": 0.5
+ },
+ "tricor": {
+  "triceps": 1
+ },
+ "skull": {
+  "triceps": 1
+ },
+ "extdb": {
+  "triceps": 1
+ },
+ "pompt": {
+  "pec": 0.5,
+  "deltAnt": 0.5,
+  "triceps": 1
+ },
+ "trim": {
+  "triceps": 1
+ },
+ "trinv": {
+  "triceps": 1
+ },
+ "bfronth": {
+  "triceps": 1
+ },
+ "elskull": {
+  "triceps": 1
+ },
+ "dcd": {
+  "pec": 1,
+  "deltAnt": 0.5,
+  "triceps": 0.5
+ },
+ "dhd": {
+  "pec": 1,
+  "deltAnt": 0.5,
+  "triceps": 0.5
+ },
+ "dcsm": {
+  "pec": 1,
+  "deltAnt": 0.5,
+  "triceps": 0.5
+ },
+ "dcism": {
+  "pec": 1,
+  "deltAnt": 0.5,
+  "triceps": 0.5
+ },
+ "chpi": {
+  "pec": 1,
+  "deltAnt": 0.5,
+  "triceps": 0.5
+ },
+ "pompl": {
+  "pec": 1,
+  "deltAnt": 0.5,
+  "triceps": 0.5
+ },
+ "pompi": {
+  "pec": 1,
+  "deltAnt": 0.5,
+  "triceps": 0.5
+ },
+ "ecpb": {
+  "pec": 1
+ },
+ "ecpi": {
+  "pec": 1
+ },
+ "eldc": {
+  "pec": 1,
+  "deltAnt": 0.5,
+  "triceps": 0.5
+ },
+ "dhn": {
+  "pec": 1,
+  "deltAnt": 0.5,
+  "triceps": 0.5
+ },
+ "dmsm": {
+  "deltAnt": 1,
+  "deltLat": 0.5,
+  "triceps": 0.5
+ },
+ "dmhd": {
+  "deltAnt": 1,
+  "deltLat": 0.5,
+  "triceps": 0.5
+ },
+ "elfp": {
+  "deltAnt": 1
+ },
+ "oisc": {
+  "dosEp": 0.5,
+  "deltPost": 1
+ },
+ "oisi": {
+  "deltPost": 1
+ },
+ "eli": {
+  "deltLat": 1
+ },
+ "cuban": {},
+ "rotp": {},
+ "kbdma": {
+  "deltAnt": 1,
+  "deltLat": 0.5,
+  "triceps": 0.5
+ },
+ "eloi": {
+  "dosEp": 0.5,
+  "deltPost": 1
+ },
+ "tpsu": {
+  "dorsal": 1,
+  "dosEp": 0.5,
+  "biceps": 0.5
+ },
+ "tp1": {
+  "dorsal": 1,
+  "dosEp": 0.5,
+  "biceps": 0.5
+ },
+ "tbtc": {
+  "dorsal": 1
+ },
+ "tps1": {
+  "dorsal": 0.5,
+  "dosEp": 1,
+  "deltPost": 0.5,
+  "biceps": 0.5
+ },
+ "rwsu": {
+  "dorsal": 0.5,
+  "dosEp": 1,
+  "deltPost": 0.5,
+  "biceps": 0.5
+ },
+ "rwhm": {
+  "dorsal": 0.5,
+  "dosEp": 1,
+  "deltPost": 0.5,
+  "biceps": 0.5
+ },
+ "tbarp": {
+  "dorsal": 0.5,
+  "dosEp": 1,
+  "deltPost": 0.5,
+  "biceps": 0.5
+ },
+ "kbrw2": {
+  "dorsal": 0.5,
+  "dosEp": 1,
+  "deltPost": 0.5,
+  "biceps": 0.5
+ },
+ "seal": {
+  "dorsal": 0.5,
+  "dosEp": 1,
+  "deltPost": 0.5,
+  "biceps": 0.5
+ },
+ "landr": {
+  "dorsal": 0.5,
+  "dosEp": 1,
+  "deltPost": 0.5,
+  "biceps": 0.5
+ },
+ "sqh": {
+  "quadri": 1,
+  "fessiers": 0.5
+ },
+ "ferh": {
+  "quadri": 1,
+  "fessiers": 0.5
+ },
+ "montb": {
+  "quadri": 1,
+  "fessiers": 0.5
+ },
+ "lext1": {
+  "quadri": 1
+ },
+ "sql": {
+  "quadri": 1,
+  "fessiers": 0.5,
+  "adducteurs": 0.5
+ },
+ "lcas": {
+  "ischio": 1
+ },
+ "lcd": {
+  "ischio": 1
+ },
+ "revhyp": {
+  "ischio": 0.5,
+  "fessiers": 1,
+  "lombaires": 0.5
+ },
+ "kickpc": {
+  "fessiers": 1
+ },
+ "addp": {
+  "adducteurs": 1
+ },
+ "bulsm": {
+  "quadri": 1,
+  "fessiers": 0.5
+ },
+ "molah": {
+  "mollets": 1
+ },
+ "molab": {
+  "mollets": 1
+ },
+ "shrp": {
+  "trapezes": 1
+ },
+ "tirh": {
+  "deltLat": 1,
+  "trapezes": 0.5
+ },
+ "situp": {
+  "abdos": 1
+ },
+ "crm": {
+  "abdos": 1
+ },
+ "crinvp": {
+  "abdos": 1
+ },
+ "flh": {
+  "abdos": 1
+ },
+ "buch": {
+  "abdos": 1
+ },
+ "crd": {
+  "abdos": 1
+ },
+ "rjb": {
+  "abdos": 1
+ },
+ "crx": {
+  "abdos": 1
+ },
+ "velocr": {
+  "abdos": 1
+ },
+ "jack": {
+  "abdos": 1
+ },
+ "crobl": {
+  "abdos": 1
+ },
+ "talons": {
+  "abdos": 1
+ },
+ "tuck": {
+  "abdos": 1
+ },
+ "rintel": {},
+ "rintp": {},
+ "oisrot": {},
+ "cbras": {},
+ "batep": {},
+ "tdm": {},
+ "bcrois": {},
+ "chq": {},
+ "chd": {},
+ "groin": {},
+ "fig4": {},
+ "addet": {},
+ "flexd": {},
+ "hext": {},
+ "hflex": {},
+ "bascp": {},
+ "gpoit": {},
+ "croix": {},
+ "torsal": {},
+ "cgen": {},
+ "sqas": {},
+ "quadet": {},
+ "cchev": {},
+ "molmur": {},
+ "sole": {},
+ "cpoi": {},
+ "avbet": {},
+ "mentp": {},
+ "nuqinc": {},
+ "hdos": {},
+ "rotbu": {}
+}
