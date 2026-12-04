@@ -65,6 +65,9 @@ avec la date et la source (fichier de stats). Rayer ou supprimer ce qui est cont
   sur blanc, ont disparu sur l'épinglée du 25 nov.). Foncer les gris pâles (vers #C4C4C8) avant de publier, et vérifier
   l'image après une forte compression JPEG.
 
+- Photos : rien de suggestif (pas de gros plan fessiers ou poitrine, tenue normale, plan large d'exercice ou de matériel).
+  Le carrousel fessiers de la semaine 8 (couverture cadrée barre-fessiers) a peu circulé, possible restriction TikTok. (4 déc., à confirmer au relevé)
+
 ## Chiffres à demander à chaque relevé
 - TikTok : durée moyenne de visionnage, % regardé en entier, visites du profil, nouveaux followers ;
   pour un carrousel, photos vues sur 6 et temps de lecture total.
