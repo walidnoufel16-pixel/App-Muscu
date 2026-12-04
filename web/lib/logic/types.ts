@@ -127,6 +127,8 @@ export type Reponses = {
   /** Produits trouvés (scan ou recherche) pour le suivi des protéines, du plus récent au plus ancien. */
   /* tests d'entrée du street workout (tractions, pompes, dips, squats max), du plus ancien au plus récent */
   testsStreet?: { d: string; tr: number; po: number; di: number; sq: number }[];
+  /** Questionnaire Oxa Plan v3 en cours (pré-rempli depuis les réponses v2) : sert aussi à le reprendre. */
+  q3?: ReponsesV3;
   [k: string]: unknown;
 };
 
@@ -194,6 +196,9 @@ export type Etat = {
      « c|ts » pour un cardio) : gardées pour qu'un autre appareil ne les fasse pas revenir à la
      synchronisation. Une séance refaite après son retrait (le même jour) reste. */
   RETIRES?: string[];
+  /** Oxa Plan v3 (docs/oxa-plan-v3/plan.md §2), derrière l'interrupteur `repere.oxaplan3` :
+      programme en blocs, créé par le questionnaire v3. Absent pour la v2 (PLAN, wk, FINI). */
+  PROG?: Prog;
 };
 
 export type HistoCardio = { nom: string; f: FormatCardio; m: Machine; min: number; effort: number; ts: number; ref?: string; run?: boolean };
@@ -202,6 +207,8 @@ import type { FormatCardio, Machine, Niveau, Reglages, SeanceCardio } from "./ca
 import type { LigneHist } from "./historique";
 import type { PlanCourse, Sortie } from "./course";
 import type { Prevu } from "./agenda";
+import type { Prog } from "./plan3/types";
+import type { ReponsesV3 } from "./plan3/questionnaire";
 
 /* Séance de la semaine telle qu'affichée (plan IA converti, ou socle par défaut). */
 export type SeanceSemaine = {
