@@ -196,6 +196,10 @@ export function construireBloc(p: ProfilPlan, o: OptionsBloc): Bloc {
     habitudes: new Set(o.habitudes || []), eviter: new Set(o.eviter || []),
   };
   const cibles = ciblesDe(p, type, o.ajust);
+  /* jambes exclues : plus de séance bas du corps ou jambes (il n'y serait resté que les abdos), les mollets
+     sortent avec elles, et le gainage passe dans les séances haut du corps */
+  const sansJambes = (["quadri", "ischio", "fessiers"] as const).every((m) => cibles[m][1] === 0);
+  if (sansJambes) cibles.mollets = [0, 0];
   const debutant = p.niveau === "debutant" || type === "fondation";
   const R: Regles = {
     cibles, plafond: plafondHebdo(p, type), cap: plafondSeance(p, type), duree: o.duree,
@@ -204,10 +208,11 @@ export function construireBloc(p: ProfilPlan, o: OptionsBloc): Bloc {
 
   /* 1. découpage et sélection */
   const dansBloc = new Set<string>();
-  const S: SquelettePlan[] = decoupage(o.jours, o.duree, p.niveau).map(({ jour, type: t, lettre }) => {
+  const S: SquelettePlan[] = decoupage(o.jours, o.duree, p.niveau, sansJambes).map(({ jour, type: t, lettre }) => {
     const pris = new Set<string>(), ex: LigneSquelette[] = [];
     // groupes exclus : leurs créneaux sautent ; s'il ne reste aucun principal, le premier complément en devient un
-    const crs = creneaux(t, lettre.charCodeAt(0) - 65).filter((cr) => cibles[cr.m][1] > 0).map((cr) => ({ ...cr }));
+    const gab = creneaux(t, lettre.charCodeAt(0) - 65);
+    const crs = (sansJambes && t === "haut" ? [...gab, { m: lettre.charCodeAt(0) % 2 ? "abdos" : "lombaires", r: "g" } as const] : gab).filter((cr) => cibles[cr.m][1] > 0).map((cr) => ({ ...cr }));
     if (!crs.some((cr) => cr.r === "b")) { const c = crs.find((cr) => cr.r === "c"); if (c) c.r = "b"; }
     for (const cr of crs) {
       const id = choisir(cr, ctx, pris, dansBloc);

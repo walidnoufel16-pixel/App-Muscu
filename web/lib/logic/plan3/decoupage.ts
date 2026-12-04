@@ -16,9 +16,12 @@ export const MUSCLES_SEANCE: Record<TypeSeance, Muscle[]> = {
   jambes: ["quadri", "ischio", "fessiers", "mollets"],
 };
 
-/** Types de séance de la semaine, dans l'ordre conseillé, avant de les poser sur les jours. */
-export function typesSemaine(nbJours: number, duree: number, niveau: Niveau): TypeSeance[] {
+/** Types de séance de la semaine, dans l'ordre conseillé, avant de les poser sur les jours.
+    Jambes exclues (quadriceps, ischios et fessiers sans cible) : que du haut du corps, en séances complètes
+    jusqu'à trois jours, en poussée / tirage alternés au-delà (pas deux jours de suite sur les mêmes muscles). */
+export function typesSemaine(nbJours: number, duree: number, niveau: Niveau, sansJambes = false): TypeSeance[] {
   const n = Math.max(1, Math.min(7, nbJours));
+  if (sansJambes) return Array.from({ length: n }, (_, i): TypeSeance => (n <= 3 ? "haut" : i % 2 ? "pull" : "push"));
   const debutant = niveau === "debutant";
   switch (n) {
     case 1: return ["full"];
@@ -65,10 +68,10 @@ export function chevauchement(jours: number[], types: TypeSeance[]): number {
 export type JourSeance = { jour: number; type: TypeSeance; lettre: string };
 
 /** Découpage de la semaine posé sur les jours choisis (0 = lundi), lettres A, B, C par type. */
-export function decoupage(jours: number[], duree: number, niveau: Niveau): JourSeance[] {
+export function decoupage(jours: number[], duree: number, niveau: Niveau, sansJambes = false): JourSeance[] {
   const J = [...new Set(jours)].filter((j) => j >= 0 && j <= 6).sort((a, b) => a - b);
   if (!J.length) return [];
-  const types = typesSemaine(J.length, duree, niveau);
+  const types = typesSemaine(J.length, duree, niveau, sansJambes);
   let meilleur = types, cout = chevauchement(J, types);
   if (cout > 0)
     for (const p of permutations(types)) {
