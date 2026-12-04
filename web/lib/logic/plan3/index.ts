@@ -4,15 +4,20 @@
    Fonctions pures et déterministes : le hasard vient d'une graine tirée du profil et du numéro de bloc. */
 import { EX } from "@/lib/data/exercices";
 import { hasardDe } from "@/lib/logic/assistant";
-import { SECONDES_SERIE_AJOUTEE, SEMAINES_BLOC, SERIES_MIN, TENUE, type TypeBloc } from "./constantes";
+import { dateDe, decaler, exercicesFaits, jourDe, type LigneHist } from "@/lib/logic/historique";
+import { ecartJours, joursFaits, joursPrevus, perfs, signaux } from "./ajustement";
+import {
+  ASSIDUITE_PROGRES, EVOLUTION_BLOC, PROGRES_MIN, SECONDES_SERIE_AJOUTEE, SEMAINES_BLOC, SERIES_MIN, TENUE, type TypeBloc,
+} from "./constantes";
 import { decoupage, MUSCLES_SEANCE } from "./decoupage";
-import { ciblesDe, dose, estAllegement, plafondHebdo, plafondSeance, seriesDepart, seriesMax, type Dose } from "./dosage";
+import { etapeSuivante, principauxDuBloc, semainesDe } from "./blocs";
+import { ciblesDe, dose, estAllegement, plafondHebdo, plafondSeance, seriesDepart, seriesMax, type AjustCibles, type Dose } from "./dosage";
 import { MUSCLES, MUSCLES_COMPLEMENT, PETITS_MUSCLES, poidsMuscles, principaux, seriesEffectives, type Muscle } from "./muscles";
 import { choisir, creneaux, muscleFaisable, musclesDe, pool, type ContexteSelection } from "./selection";
 import { executionSerie, supersetPossible, tempsSeance, tientDans, type ElementSeance, type ExTemps } from "./temps";
-import type { Bloc, LigneSquelette, ProfilPlan, SquelettePlan } from "./types";
+import type { BilanBloc, Bloc, LigneSquelette, ProfilPlan, Prog, Raison, SquelettePlan } from "./types";
 
-export type { Bloc, LigneSquelette, ProfilPlan, SquelettePlan } from "./types";
+export type { BilanBloc, Bloc, LigneSquelette, ProfilPlan, Prog, Raison, SquelettePlan } from "./types";
 
 export type OptionsBloc = {
   /** Numéro du bloc (sert de graine). */
@@ -28,11 +33,16 @@ export type OptionsBloc = {
   habitudes?: string[];
   /** Exercices à changer (principaux qui stagnent). */
   eviter?: string[];
+  /** Durée du bloc en semaines ; par défaut celle du type (SEMAINES_BLOC). */
+  semaines?: number;
+  /** Évolution des cibles depuis le premier bloc (§3.7). */
+  ajust?: AjustCibles;
+  /** Pourquoi ce bloc ; par défaut « depart ». */
+  raison?: Raison;
 };
 
 /** Premier bloc d'un profil : fondation pour un débutant, force pour l'objectif force, sinon hypertrophie. */
-export const typeDepart = (p: ProfilPlan): TypeBloc =>
-  p.niveau === "debutant" ? "fondation" : p.objectif === 1 ? "force" : "hypertrophie";
+export const typeDepart = (p: ProfilPlan): TypeBloc => etapeSuivante(p, []).type;
 
 /* ---------------- temps et volume d'un squelette ---------------- */
 
@@ -185,7 +195,7 @@ export function construireBloc(p: ProfilPlan, o: OptionsBloc): Bloc {
     profil: p, ids, rnd, force: type === "force",
     habitudes: new Set(o.habitudes || []), eviter: new Set(o.eviter || []),
   };
-  const cibles = ciblesDe(p, type);
+  const cibles = ciblesDe(p, type, o.ajust);
   const debutant = p.niveau === "debutant" || type === "fondation";
   const R: Regles = {
     cibles, plafond: plafondHebdo(p, type), cap: plafondSeance(p, type), duree: o.duree,
@@ -246,7 +256,8 @@ export function construireBloc(p: ProfilPlan, o: OptionsBloc): Bloc {
   const sem = volumeSemaine(S);
   const sansExercice = MUSCLES.filter((m) => cibles[m][0] > 0 && !muscleFaisable(ids, m));
   const enRetard = MUSCLES.filter((m) => cibles[m][0] > 0 && !sansExercice.includes(m) && (sem[m] ?? 0) < cibles[m][0]);
-  const bloc: Bloc = { n: o.n, type, debut: o.debut, semaines: SEMAINES_BLOC[type], seances: S, cibles, raison: "depart" };
+  const bloc: Bloc = { n: o.n, type, debut: o.debut, semaines: o.semaines ?? SEMAINES_BLOC[type], seances: S, cibles, raison: o.raison ?? "depart" };
+  if (o.ajust?.prio) bloc.evol = o.ajust.prio;
   if (enRetard.length && S.length) {
     const manque = enRetard.reduce((a, m) => a + cibles[m][0] - (sem[m] ?? 0), 0);
     bloc.alerte = {
@@ -288,3 +299,97 @@ export function semaineDe(bloc: Bloc, p: ProfilPlan, duree: number, semaine: num
 
 /** Muscles suivis ayant une cible (hors compléments). */
 export const MUSCLES_CIBLES = MUSCLES.filter((m) => !MUSCLES_COMPLEMENT.has(m));
+
+/* ---------------- fin de bloc : bilan et bloc suivant ---------------- */
+
+const arrondi = (v: Partial<Record<Muscle, number>>) =>
+  Object.fromEntries(Object.entries(v).map(([m, x]) => [m, Math.round(x! * 2) / 2])) as Partial<Record<Muscle, number>>;
+
+/** Bilan d'un bloc (§5) : progrès par principal, volume réalisé et prévu, assiduité, stagnation, fatigue.
+    Compte les semaines écoulées jusqu'à la fin du bloc (ou jusqu'à `maintenant` s'il est arrêté avant). */
+export function bilanBloc(bloc: Bloc, p: ProfilPlan, duree: number, H: LigneHist[], maintenant: number): BilanBloc {
+  const de = jourDe(bloc.debut), dernier = decaler(de, 7 * bloc.semaines - 1);
+  const arret = jourDe(bloc.fin?.quand ?? maintenant), a = arret < dernier ? arret : dernier;
+  const fin = dateDe(a).getTime();
+  const L = H.filter((l) => l.d >= de && l.d <= a);
+  const ids = principauxDuBloc(bloc);
+  const progres = ids.flatMap((id) => {
+    const v = perfs(L, id);
+    if (v.length < 2 || !(v[0] > 0)) return [];
+    const apres = Math.max(...v.slice(1));
+    return [{ id, avant: v[0], apres, pct: Math.round(((apres - v[0]) / v[0]) * 1000) / 1000 }];
+  });
+  const semaines = Math.min(bloc.semaines, Math.floor(ecartJours(de, a) / 7) + 1);
+  const prevu: Partial<Record<Muscle, number>> = {};
+  for (let w = 1; w <= semaines; w++)
+    for (const [m, x] of Object.entries(volume(semaineDe(bloc, p, duree, w).flatMap((s) => s.ex.map((l) => ({ id: l.id, series: l.dose.series }))))))
+      prevu[m as Muscle] = (prevu[m as Muscle] ?? 0) + x!;
+  const realise = seriesEffectives(L.flatMap((l) => Object.entries(l.ex).map(([id, x]) => ({ id, series: x[4] }))));
+  const sig = signaux({ H: L, principaux: ids, jours: [], depuis: bloc.debut, maintenant: fin });
+  return {
+    progres,
+    volume: { prevu: arrondi(prevu), realise: arrondi(realise) },
+    assiduite: { faites: joursFaits(L, de, a).size, prevues: joursPrevus(bloc.seances.map((s) => s.jour), de, a).length },
+    stagnants: sig.stagnants,
+    fatigue: sig.fatigue,
+  };
+}
+
+export type ChoixSuivant = {
+  /** Type choisi par la personne (allègement anticipé accepté, maintien…). */
+  type?: TypeBloc;
+  /** Durée voulue d'un bloc de maintien, en semaines. */
+  semaines?: number;
+};
+
+/** Bloc suivant (§5) : type selon l'enchaînement de l'objectif (ou le choix de la personne, ou une reprise
+    après une pause), principaux qui stagnent changés, cibles qui évoluent (+1 à +2 séries aux prioritaires
+    si la personne progresse et vient, −2 sur signaux de fatigue). Jours, durée et profil : ceux de `prog`,
+    que la personne a pu changer au bilan. */
+export function blocSuivant(prog: Pick<Prog, "profil" | "jours" | "duree" | "blocs">, H: LigneHist[], maintenant: number, choix: ChoixSuivant = {}): Bloc {
+  const p = prog.profil, prec = prog.blocs[prog.blocs.length - 1];
+  const sig = signaux({
+    H, principaux: prec ? principauxDuBloc(prec) : [], jours: prog.jours,
+    depuis: prog.blocs[0]?.debut ?? maintenant, maintenant,
+  });
+  const bilan = prec ? prec.fin?.bilan ?? bilanBloc(prec, p, prog.duree, H, maintenant) : undefined;
+
+  let type: TypeBloc, semaines: number, raison: Raison;
+  if (choix.type) {
+    type = choix.type; semaines = semainesDe(type, choix.semaines);
+    raison = type === "allegement" && sig.fatigue ? "fatigue" : "choix";
+  } else if (prec && sig.pause) {
+    type = "allegement"; semaines = SEMAINES_BLOC.allegement; raison = "pause";
+  } else {
+    ({ type, semaines } = etapeSuivante(p, prog.blocs));
+    raison = prec ? "suite" : "depart";
+  }
+
+  /* évolution des cibles : seulement sur un bloc de travail ; le cumul reste pour plus tard sinon */
+  const avant = [...prog.blocs].reverse().find((b) => b.evol !== undefined)?.evol ?? 0;
+  const travail = type !== "allegement" && type !== "maintien";
+  const fatigue = sig.fatigue || !!bilan?.fatigue;
+  const progressent = bilan ? bilan.progres.filter((x) => x.pct >= PROGRES_MIN).length : 0;
+  const { faites, prevues } = bilan?.assiduite ?? { faites: 0, prevues: 0 };
+  const progresse = !fatigue && !!bilan?.progres.length && progressent * 2 >= bilan.progres.length
+    && prevues > 0 && faites / prevues >= ASSIDUITE_PROGRES;
+  let evol = avant;
+  if (travail && prec) {
+    if (progresse) evol += EVOLUTION_BLOC.progres[progressent === bilan!.progres.length ? 1 : 0];
+    if (fatigue) evol = Math.max(0, evol + EVOLUTION_BLOC.fatigue);
+  }
+  if (raison === "suite") {
+    if (fatigue) raison = "fatigue";
+    else if (sig.stagnants.length) raison = "stagnation";
+    else if (evol > avant && musclesDe(p.prio).length) raison = "progres";
+  }
+
+  const b = construireBloc(p, {
+    n: (prec?.n ?? 0) + 1, debut: maintenant, jours: prog.jours, duree: prog.duree, type, semaines, raison,
+    habitudes: exercicesFaits(H).map((x) => x.id),
+    eviter: [...new Set([...sig.stagnants, ...(bilan?.stagnants ?? [])])],
+    ajust: travail ? { prio: evol, tous: fatigue && prec ? EVOLUTION_BLOC.fatigue : 0 } : {},
+  });
+  if (!travail && evol) b.evol = evol;
+  return b;
+}

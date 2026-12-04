@@ -1,0 +1,74 @@
+{
+ "0-debutant": [
+  "fondation:4",
+  "hypertrophie:5",
+  "hypertrophie:5",
+  "force:4",
+  "hypertrophie:5",
+  "hypertrophie:5",
+  "force:4"
+ ],
+ "0-intermediaire": [
+  "hypertrophie:5",
+  "hypertrophie:5",
+  "force:4",
+  "hypertrophie:5",
+  "hypertrophie:5",
+  "force:4",
+  "hypertrophie:5"
+ ],
+ "1-debutant": [
+  "fondation:4",
+  "force:5",
+  "hypertrophie:4",
+  "force:5",
+  "hypertrophie:4",
+  "force:5",
+  "hypertrophie:4"
+ ],
+ "1-intermediaire": [
+  "force:5",
+  "hypertrophie:4",
+  "force:5",
+  "hypertrophie:4",
+  "force:5",
+  "hypertrophie:4",
+  "force:5"
+ ],
+ "2-debutant": [
+  "fondation:4",
+  "hypertrophie:5",
+  "hypertrophie:5",
+  "force:4",
+  "hypertrophie:5",
+  "hypertrophie:5",
+  "force:4"
+ ],
+ "2-intermediaire": [
+  "hypertrophie:5",
+  "hypertrophie:5",
+  "force:4",
+  "hypertrophie:5",
+  "hypertrophie:5",
+  "force:4",
+  "hypertrophie:5"
+ ],
+ "3-debutant": [
+  "fondation:4",
+  "hypertrophie:5",
+  "force:4",
+  "hypertrophie:5",
+  "force:4",
+  "hypertrophie:5",
+  "force:4"
+ ],
+ "3-intermediaire": [
+  "hypertrophie:5",
+  "force:4",
+  "hypertrophie:5",
+  "force:4",
+  "hypertrophie:5",
+  "force:4",
+  "hypertrophie:5"
+ ]
+}

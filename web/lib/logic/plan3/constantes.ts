@@ -124,3 +124,51 @@ export const RETRAIT_SPORT = 2;
 
 /** Message « pas assez de temps » : temps moyen d'une série à ajouter, en secondes. */
 export const SECONDES_SERIE_AJOUTEE = 130;
+
+/* ---------------- §5 Enchaînement des blocs ---------------- */
+
+/** Une étape du cycle : type de bloc et, au besoin, une durée plus courte que SEMAINES_BLOC. */
+export type EtapeCycle = { type: Exclude<TypeBloc, "allegement" | "maintien" | "fondation">; semaines?: number };
+
+/** Enchaînement par objectif (0 muscle, 1 force, 2 s'affiner, 3 forme), après la fondation éventuelle ;
+    le cycle recommence au début une fois fini. « Force courte » : 4 semaines, allègement compris. */
+export const CYCLE_OBJECTIF: EtapeCycle[][] = [
+  [{ type: "hypertrophie" }, { type: "hypertrophie" }, { type: "force", semaines: 4 }],
+  [{ type: "force" }, { type: "hypertrophie", semaines: 4 }],
+  [{ type: "hypertrophie" }, { type: "hypertrophie" }, { type: "force", semaines: 4 }],
+  [{ type: "hypertrophie" }, { type: "force", semaines: 4 }],
+];
+
+/** Durée d'un bloc de maintien choisi par la personne, en semaines (au moins 1, au plus). */
+export const SEMAINES_MAINTIEN: [number, number] = [1, 12];
+
+/* ---------------- §5 Signaux (ajustement continu) ---------------- */
+
+/** Stagnation : 1RM estimé d'un principal sans progrès sur ce nombre de séances
+    (comparé aux séances juste avant) → ce principal change au bloc suivant. */
+export const STAGNATION_SEANCES = 3;
+
+/** Fatigue : performance en baisse de plus de cette part, sur FATIGUE_SEANCES séances d'affilée… */
+export const FATIGUE_BAISSE = 0.05;
+export const FATIGUE_SEANCES = 2;
+/** …ou ce nombre de séances notées « dur » d'affilée (la moitié des exercices au moins jugés trop durs). */
+export const SEANCES_DURES = 2;
+
+/** Séances de référence avant celles qu'on juge (stagnation, baisse de performance). */
+export const SEANCES_REFERENCE = 3;
+
+/** Assiduité : en dessous de cette part de séances faites sur ASSIDUITE_SEMAINES semaines,
+    proposer moins de jours ou une durée plus courte. */
+export const ASSIDUITE_MIN = 0.7;
+export const ASSIDUITE_SEMAINES = 2;
+
+/** Pause : plus de ce nombre de jours sans séance → semaine de reprise allégée. */
+export const PAUSE_JOURS = 10;
+
+/** Au moins ce nombre de jours d'entraînement quand on propose d'en retirer un. */
+export const JOURS_MIN = 2;
+
+/** Bilan : un principal « progresse » si son 1RM estimé monte d'au moins cette part sur le bloc. */
+export const PROGRES_MIN = 0.02;
+/** Le bloc suivant ajoute des séries aux prioritaires si l'assiduité du bloc atteint ce niveau. */
+export const ASSIDUITE_PROGRES = 0.8;

@@ -1,0 +1,96 @@
+{
+ "progres": [
+  {
+   "id": "hack",
+   "avant": 80,
+   "apres": 88,
+   "pct": 0.1
+  },
+  {
+   "id": "chpm",
+   "avant": 80,
+   "apres": 88,
+   "pct": 0.1
+  },
+  {
+   "id": "tpsu",
+   "avant": 80,
+   "apres": 88,
+   "pct": 0.1
+  },
+  {
+   "id": "rm",
+   "avant": 80,
+   "apres": 88,
+   "pct": 0.1
+  },
+  {
+   "id": "rwhm",
+   "avant": 80,
+   "apres": 88,
+   "pct": 0.1
+  },
+  {
+   "id": "dmhd",
+   "avant": 80,
+   "apres": 88,
+   "pct": 0.1
+  },
+  {
+   "id": "sq",
+   "avant": 80,
+   "apres": 88,
+   "pct": 0.1
+  },
+  {
+   "id": "dh",
+   "avant": 80,
+   "apres": 88,
+   "pct": 0.1
+  }
+ ],
+ "volume": {
+  "prevu": {
+   "quadri": 41.5,
+   "fessiers": 43.5,
+   "pec": 42,
+   "triceps": 46,
+   "deltAnt": 44,
+   "dorsal": 45,
+   "biceps": 45,
+   "dosEp": 45,
+   "ischio": 32,
+   "lombaires": 25,
+   "deltLat": 39,
+   "avantBras": 4.5,
+   "mollets": 36,
+   "abdos": 32,
+   "deltPost": 45,
+   "adducteurs": 4.5
+  },
+  "realise": {
+   "quadri": 45,
+   "fessiers": 47.5,
+   "pec": 45,
+   "triceps": 50,
+   "deltAnt": 47.5,
+   "dorsal": 50,
+   "biceps": 50,
+   "dosEp": 50,
+   "ischio": 35,
+   "lombaires": 27.5,
+   "deltLat": 42.5,
+   "avantBras": 5,
+   "mollets": 40,
+   "abdos": 35,
+   "deltPost": 50,
+   "adducteurs": 5
+  }
+ },
+ "assiduite": {
+  "faites": 15,
+  "prevues": 15
+ },
+ "stagnants": [],
+ "fatigue": false
+}

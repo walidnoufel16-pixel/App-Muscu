@@ -60,7 +60,27 @@ export type AlerteVolume = {
   jourEnPlus: boolean;
 };
 
-export type BilanBloc = Record<string, unknown>;
+/** Progrès d'un exercice principal sur le bloc (1RM estimé, ou répétitions au poids du corps). */
+export type ProgresPrincipal = { id: string; avant: number; apres: number; /** part gagnée (0,05 = +5 %) */ pct: number };
+
+/** Bilan de fin de bloc (docs/oxa-plan-v3/plan.md §5). */
+export type BilanBloc = {
+  /** Progrès par principal fait au moins deux fois pendant le bloc. */
+  progres: ProgresPrincipal[];
+  /** Séries effectives par muscle sur tout le bloc : prévues et réalisées. */
+  volume: { prevu: Partial<Record<Muscle, number>>; realise: Partial<Record<Muscle, number>> };
+  /** Séances faites et prévues (sur les semaines écoulées). */
+  assiduite: { faites: number; prevues: number };
+  /** Principaux qui stagnent (changés au bloc suivant). */
+  stagnants: string[];
+  fatigue: boolean;
+};
+
+/** Pourquoi ce bloc (le texte est écrit à l'écran ou par l'IA) :
+    depart (premier bloc), suite (enchaînement de l'objectif), progres (séries en plus aux prioritaires),
+    stagnation (principaux changés), fatigue (allègement ou séries en moins), pause (reprise après une pause),
+    choix (type choisi par la personne). */
+export type Raison = "depart" | "suite" | "progres" | "stagnation" | "fatigue" | "pause" | "choix";
 
 export type Bloc = {
   n: number;
@@ -70,10 +90,25 @@ export type Bloc = {
   seances: SquelettePlan[];
   /** Séries effectives par semaine visées, par muscle. */
   cibles: Record<Muscle, [number, number]>;
-  raison: string;
+  raison: Raison;
+  /** Séries ajoutées aux muscles prioritaires d'un bloc à l'autre (cumul, §3.7). */
+  evol?: number;
   /** Pas assez de temps pour la cible. */
   alerte?: AlerteVolume;
   /** Muscles qu'aucun exercice disponible ne travaille (matériel, blessures, exclusions). */
   sansExercice?: Muscle[];
   fin?: { quand: number; bilan: BilanBloc };
+};
+
+/** Programme v3 (futur `Etat.PROG`, lot 4). */
+export type Prog = {
+  v: 3;
+  cree: number;
+  profil: ProfilPlan;
+  /** Jours d'entraînement (0 = lundi). */
+  jours: number[];
+  /** Minutes par séance. */
+  duree: number;
+  /** Historique des blocs, le dernier est en cours. */
+  blocs: Bloc[];
 };
