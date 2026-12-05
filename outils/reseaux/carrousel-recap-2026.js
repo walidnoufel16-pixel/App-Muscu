@@ -1,4 +1,4 @@
-// Carrousel « Ton année à la salle en 3 chiffres » (récap de fin d'année, semaine 10) · 4 slides 1080×1350.
+// Carrousel « Ton année à la salle en 3 chiffres » (« Wrapped 2026 » de la salle, semaine 10) · 4 slides 1080×1350.
 // Nouveau style : fonds en dégradés colorés et gros chiffres (format « récap de l'année »), dernière slide sombre Oxa.
 // Lancer : NODE_PATH=$(npm root -g) node outils/reseaux/carrousel-recap-2026.js
 const { chromium } = require("playwright");
@@ -11,7 +11,7 @@ const nb = (t = "") => t.replace(/ ([?!:;%»])/g, "&nbsp;$1").replace(/« /g, "�
 
 const S = [
   { fond: "linear-gradient(160deg,#2dd4bf 0%,#0e7490 45%,#312e81 100%)", html: `
-    <div class="etiq">Récap 2026</div>
+    <div class="etiq">Wrapped 2026</div>
     <h1>Ton année à la salle, en <span class="gros">3</span> chiffres.</h1>
     <p class="s">Réponds de tête. Sans tricher 👀</p>`, bas: `<div class="glisse">Glisse →</div>` },
   { fond: "linear-gradient(160deg,#f97316 0%,#db2777 55%,#7c3aed 100%)", html: `
