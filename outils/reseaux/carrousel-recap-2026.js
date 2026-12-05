@@ -1,4 +1,4 @@
-// Carrousel « Ton année à la salle en 3 chiffres » (récap de fin d'année, semaine 10) · 4 slides 1080×1350.
+// Carrousel « Ton année à la salle en 3 chiffres » (« Wrapped 2026 » de la salle, semaine 10) · 4 slides 1080×1350.
 // Nouveau style : fonds en dégradés colorés et gros chiffres (format « récap de l'année »), dernière slide sombre Oxa.
 // Lancer : NODE_PATH=$(npm root -g) node outils/reseaux/carrousel-recap-2026.js
 const { chromium } = require("playwright");
@@ -11,7 +11,7 @@ const nb = (t = "") => t.replace(/ ([?!:;%»])/g, "&nbsp;$1").replace(/« /g, "�
 
 const S = [
   { fond: "linear-gradient(160deg,#2dd4bf 0%,#0e7490 45%,#312e81 100%)", html: `
-    <div class="etiq">Récap 2026</div>
+    <div class="etiq">Wrapped 2026</div>
     <h1>Ton année à la salle, en <span class="gros">3</span> chiffres.</h1>
     <p class="s">Réponds de tête. Sans tricher 👀</p>`, bas: `<div class="glisse">Glisse →</div>` },
   { fond: "linear-gradient(160deg,#f97316 0%,#db2777 55%,#7c3aed 100%)", html: `
@@ -24,11 +24,13 @@ const S = [
     <div class="ex">Exemple</div>
     <div class="q">Ton nombre de séances&nbsp;? 👇</div>`, bas: `<div class="glisse">→</div>` },
   { fond: "linear-gradient(160deg,#a78bfa 0%,#6d28d9 50%,#1e1b4b 100%)", html: `
-    <h2>Bloqué dès le 1<sup>er</sup> chiffre&nbsp;?</h2>
-    <p class="p">Sans trace, ton année s'efface.<br>Et tes progrès avec.</p>`, bas: `<div class="glisse">→</div>` },
+    <h2 style="font-size:84px">Tes séances en 2026&nbsp;?</h2>
+    <div style="margin-top:50px">${[["1", "Moins de 50"], ["2", "50 à 100"], ["3", "Plus de 100"], ["4", "Aucune idée 😅"]].map(([n, t]) => `
+      <div class="choix"><span>${n}</span>${t}</div>`).join("")}</div>
+    <p class="p" style="margin-top:34px;font-size:46px">Réponds avec un chiffre 👇</p>`, bas: `<div class="glisse">→</div>` },
   { fond: "radial-gradient(120% 70% at 50% 0%,#17322f 0%,#0d0f13 55%,#0a0a0c 100%)", html: `
     <h2>Note tes séances sur Oxa.<br>En 2027, tu auras <em>tes chiffres</em>.</h2>
-    <div class="q" style="background:rgba(45,212,191,.12);border-color:rgba(45,212,191,.5)">Tes séances en 2026&nbsp;? Un chiffre 👇</div>`,
+    <div class="q" style="background:rgba(45,212,191,.12);border-color:rgba(45,212,191,.5)">1, 2, 3 ou 4&nbsp;? 👇</div>`,
     bas: `<div class="cta"><div style="color:#a1a1aa">Lien dans la bio</div><span>oxafit.app</span></div>` },
 ];
 
@@ -54,6 +56,8 @@ h2{font-size:92px;line-height:1.06;font-weight:800;letter-spacing:-2.4px}
 .col .v{font-size:84px;letter-spacing:-2px;margin-bottom:26px;white-space:nowrap}
 .ex{margin-top:14px;font-size:26px;color:rgba(255,255,255,.7);text-align:right}
 .ligne{margin-bottom:40px}
+.choix{display:flex;align-items:center;gap:32px;margin-bottom:26px;padding:26px 36px;border-radius:32px;background:rgba(0,0,0,.25);font-size:58px;font-weight:800}
+.choix span{width:86px;height:86px;border-radius:50%;background:#fff;color:#4c1d95;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:900;flex:none}
 .l{font-size:44px;font-weight:700;color:rgba(255,255,255,.85);text-transform:uppercase;letter-spacing:1px}
 .v{font-size:150px;line-height:1;font-weight:900;letter-spacing:-4px}
 .q{margin-top:30px;padding:34px 44px;border-radius:36px;background:rgba(0,0,0,.28);border:3px solid rgba(255,255,255,.45);font-size:56px;line-height:1.2;font-weight:800}
