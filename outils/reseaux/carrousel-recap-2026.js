@@ -15,8 +15,13 @@ const S = [
     <h1>Ton année à la salle, en <span class="gros">3</span> chiffres.</h1>
     <p class="s">Réponds de tête. Sans tricher 👀</p>`, bas: `<div class="glisse">Glisse →</div>` },
   { fond: "linear-gradient(160deg,#f97316 0%,#db2777 55%,#7c3aed 100%)", html: `
-    ${[["Séances en 2026", "??"], ["Ton exercice n°1", "??"], ["Ton plus gros record", "?? kg"]].map(([l, v]) => `
-      <div class="ligne"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("")}
+    <div class="cols">
+      <div class="col"><div class="tete">Sans Oxa</div>
+        ${["Séances", "Exercice n°1", "Record"].map((l) => `<div class="l">${l}</div><div class="v">??</div>`).join("")}</div>
+      <div class="col avec"><div class="tete">Avec Oxa</div>
+        ${[["Séances", "87"], ["Exercice n°1", "Squat"], ["Record", "100&nbsp;kg"]].map(([l, v]) => `<div class="l">${l}</div><div class="v">${v}</div>`).join("")}</div>
+    </div>
+    <div class="ex">Exemple</div>
     <div class="q">Ton nombre de séances&nbsp;? 👇</div>`, bas: `<div class="glisse">→</div>` },
   { fond: "linear-gradient(160deg,#a78bfa 0%,#6d28d9 50%,#1e1b4b 100%)", html: `
     <h2>Bloqué dès le 1<sup>er</sup> chiffre&nbsp;?</h2>
@@ -40,6 +45,14 @@ h1{font-size:112px;line-height:1.03;font-weight:800;letter-spacing:-3.5px}
 h2{font-size:92px;line-height:1.06;font-weight:800;letter-spacing:-2.4px}
 .s{margin-top:48px;font-size:52px;font-weight:600;color:rgba(255,255,255,.9)}
 .p{margin-top:56px;font-size:56px;line-height:1.3;font-weight:600;color:rgba(255,255,255,.9)}
+.cols{display:flex;gap:28px}
+.col{flex:1;padding:36px 34px 10px;border-radius:36px;background:rgba(0,0,0,.25)}
+.col.avec{background:#0a0a0c;border:4px solid #2dd4bf}
+.tete{font-size:46px;font-weight:900;margin-bottom:26px}
+.avec .tete{color:#2dd4bf}
+.col .l{font-size:30px}
+.col .v{font-size:84px;letter-spacing:-2px;margin-bottom:26px;white-space:nowrap}
+.ex{margin-top:14px;font-size:26px;color:rgba(255,255,255,.7);text-align:right}
 .ligne{margin-bottom:40px}
 .l{font-size:44px;font-weight:700;color:rgba(255,255,255,.85);text-transform:uppercase;letter-spacing:1px}
 .v{font-size:150px;line-height:1;font-weight:900;letter-spacing:-4px}
